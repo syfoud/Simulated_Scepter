@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock
 
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 from core.currency.settings import normalize_currency_settings
 from core.currency.strategies import (
     MIN_PLANE,

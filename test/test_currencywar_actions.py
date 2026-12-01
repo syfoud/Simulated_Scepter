@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from core.common.engine import StateKernel
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 from core.currency.run_history import RUN_END_ACTION
 
 

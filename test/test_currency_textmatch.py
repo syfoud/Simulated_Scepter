@@ -1,6 +1,6 @@
 import unittest
 
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 from core.currency.envirs import ENVIR_NAMES
 from core.currency.textmatch import best_match, normalize, similar
 

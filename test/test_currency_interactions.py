@@ -5,7 +5,7 @@ import numpy as np
 from collections import Counter
 from unittest.mock import MagicMock, Mock, call, patch
 
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 
 
 def _protagonist_click_text(panel_after=1):
@@ -52,8 +52,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         ]
         return currency
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_fallback_uses_first_and_last_priority_groups(self, manager, _sleep):
         for groups in [[["一级"], [], [], ["四级"]], [[], [], [], ["一级"]]]:
             with self.subTest(groups=groups):
@@ -82,8 +82,8 @@ class CurrencyInteractionTests(unittest.TestCase):
                 )
                 currency.update_state.assert_called_once_with("1-1")
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blue_ocean_selects_unique_extra_environment_and_confirms(
         self, manager, _sleep
     ):
@@ -100,19 +100,20 @@ class CurrencyInteractionTests(unittest.TestCase):
             [
                 call.click_point(957, 394, box=currency.ENVIR_BOXES[1]),
                 call.wait(),
-                call.click_point(1080, 982, box=currency.ENVIRONMENT_CONFIRM_BOX),
+                # 环境卡片确认按钮 [1053, 967, 1108, 998] 的中心。
+                call.click_point(1080, 982, box=[1053, 967, 1108, 998]),
                 call.wait(),
             ],
         )
         currency.click_text.assert_called_once_with(
             text="投资环境",
-            box=currency.ENVIRONMENT_TITLE_BOX,
+            box=[897, 80, 1018, 114],
             click=False,
             allow_fail=True,
         )
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blue_ocean_does_not_reselect_three_option_screen(
         self, manager, _sleep
     ):
@@ -124,8 +125,8 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         manager.click_point.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blue_ocean_advances_state_only_after_extra_choice(
         self, _manager, _sleep
     ):
@@ -151,8 +152,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.investment_tracker.reset.assert_called_once_with()
         currency.update_state.assert_called_once_with("1-1")
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blue_ocean_failure_does_not_advance_state(self, _manager, _sleep):
         currency = self.make_currency()
         currency.envir = [["蓝海"], [], [], []]
@@ -173,8 +174,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.investment_tracker.reset.assert_not_called()
         currency.update_state.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_refresh_retries_only_unchanged_middle_option(self, manager, _sleep):
         currency = self.make_currency()
         currency.recognize_options = Mock(
@@ -187,7 +188,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         result = currency._refresh_investment_options(["旧左", "旧中", "旧右"])
 
         self.assertEqual(result, ["新左", "新中", "新右"])
-        # 三个刷新按钮的坐标来自 BLESS_REFRESH_POSITIONS（1920x1080 像素），
+        # 三个刷新按钮的 1920x1080 像素坐标，
         # 第一轮三个都点，第二轮只重试文字没变的中间那个，故共 4 次 click_point。
         self.assertEqual(
             manager.click_point.call_args_list,
@@ -200,7 +201,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         )
         self.assertEqual(manager.wait.call_count, 4)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blank_prompt_clicks_detected_text_and_exits_after_envir(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -233,7 +234,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertTrue(currency.exit_requested)
         currency.update_state.assert_called_once_with("exit")
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blank_prompt_does_nothing_when_text_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -270,8 +271,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.affixes_recorded = False
         return currency
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affix_waits_until_four_are_visible(self, manager, _sleep):
         """词缀从左往右渐显，认到一两条就点下一步会漏采。"""
         currency = self._affix_currency(Mock(side_effect=[
@@ -286,15 +287,15 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         currency.affix_sampler.record.assert_called_once_with(
             ["侵蚀·第一位面强化", "冷冻冬眠", "紧急止血", "战个痛快"], [])
-        manager.click_point.assert_called_once_with(*SimulatedCurrency.AFFIX_NEXT_POSITION)
+        manager.click_point.assert_called_once_with(1397, 981)
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affix_partial_result_is_retried_before_accepting(self, manager, _sleep):
         currency = self._affix_currency(Mock(return_value=["侵蚀·第一位面强化"]))
         manager.reset_mock()
 
-        rounds = SimulatedCurrency.AFFIX_PARTIAL_RETRY_ROUNDS
+        rounds = 3
         for _ in range(rounds - 1):
             self.assertEqual(currency.read_affixes_and_continue(), 1)
             manager.click_point.assert_not_called()
@@ -303,10 +304,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最后一轮放弃等待，按现有结果记一笔并继续
         self.assertEqual(currency.read_affixes_and_continue(), 1)
         currency.affix_sampler.record.assert_called_once_with(["侵蚀·第一位面强化"], [])
-        manager.click_point.assert_called_once_with(*SimulatedCurrency.AFFIX_NEXT_POSITION)
+        manager.click_point.assert_called_once_with(1397, 981)
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affix_click_is_skipped_when_nothing_is_recognised(self, manager, _sleep):
         currency = self._affix_currency(Mock(return_value=[]))
         manager.reset_mock()
@@ -316,7 +317,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.affix_sampler.record.assert_not_called()
         manager.click_point.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
+    @patch("core.currency.engine.time.sleep")
     def test_environment_wait_retries_until_cards_are_rendered(self, _sleep):
         currency = object.__new__(SimulatedCurrency)
         currency.get_screen = Mock(return_value="frame")
@@ -327,7 +328,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(
             currency.wait_environments(), ["黄金时代", "尾彩", "轮岗"])
 
-    @patch("core.currency.automation.time.sleep")
+    @patch("core.currency.engine.time.sleep")
     def test_environment_wait_gives_up_after_attempts(self, _sleep):
         currency = object.__new__(SimulatedCurrency)
         currency.get_screen = Mock(return_value="frame")
@@ -337,11 +338,11 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.wait_environments(), ["二手市场", "", ""])
         self.assertEqual(
             currency.recognize_options.call_count,
-            SimulatedCurrency.ENVIR_WAIT_ATTEMPTS,
+            8,
         )
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_gather_mode_waits_inline_for_curiosity_then_exits(self, manager, _sleep):
         """1-1 奖励屏比奇遇先出现，必须在动作里就地等，否则别的动作会绕过等待去开战。"""
         currency = object.__new__(SimulatedCurrency)
@@ -367,8 +368,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.update_state.assert_called_once_with("exit")
         currency.preparation.reset_members.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_gather_mode_exits_when_curiosity_never_shows(self, _manager, _sleep):
         currency = object.__new__(SimulatedCurrency)
         currency.gather_mode = True
@@ -388,8 +389,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.update_state.assert_called_once_with("exit")
         currency.preparation.reset_members.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affixes_are_recorded_once_per_run(self, manager, _sleep):
         """词缀一局只出现一次，切界面时文字还挂着不该重复识别。"""
         currency = self._affix_currency(
@@ -400,7 +401,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.read_affixes_and_continue()
 
         currency.affix_sampler.record.assert_called_once()
-        manager.click_point.assert_called_once_with(*SimulatedCurrency.AFFIX_NEXT_POSITION)
+        manager.click_point.assert_called_once_with(1397, 981)
 
     def test_read_affixes_keeps_only_known_names(self):
         """词缀条只保留能对齐到 53 条已知名的结果：UI 文案、数字、乱码统统丢掉。"""
@@ -430,8 +431,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(
             currency.read_affixes(), ["榜样激励", "首领强化", "战个痛快"])
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_single_environment_card_is_treated_as_extra_environment(self, _manager, _sleep):
         """环境只有三张卡或蓝海的单张卡，没有两张的情况。"""
         currency = self.make_currency()
@@ -447,8 +448,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.update_state.assert_called_once_with("1-1")
         self.assertTrue(currency.envir_selected)
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_select_protagonist_runs_full_panel_flow(self, manager, _sleep):
         """4.7 新 UI：点按钮 → 等面板 → 拖角色 → 选光环 → 确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -462,7 +463,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 第一次点击是「选择主角」按钮（中心 1816,750）
         self.assertEqual(
             calls[0],
-            call.click_point(1816, 750, box=SimulatedCurrency.PROTAGONIST_BUTTON_BOX),
+            call.click_point(1816, 750, box=[1755, 732, 1877, 768]),
         )
         # 拖拽第一个角色到主角位
         self.assertIn(call.drag_point(805, 612, 960, 445), calls)
@@ -471,11 +472,11 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最后点确认（中心 968,953）
         self.assertEqual(
             calls[-2],
-            call.click_point(968, 953, box=SimulatedCurrency.PROTAGONIST_CONFIRM_BOX),
+            call.click_point(968, 953, box=[941, 938, 995, 968]),
         )
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_select_protagonist_gives_up_when_panel_never_shows(self, manager, _sleep):
         currency = object.__new__(SimulatedCurrency)
         currency.click_text = Mock(return_value=False)
@@ -487,8 +488,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.drag_point.assert_not_called()
         self.assertEqual(manager.click_point.call_count, 1)
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_select_protagonist_confirms_aura_replacement(self, manager, _sleep):
         """一局两次主角面板，第二次角色已有光环会弹替换确认，直接点确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -506,11 +507,11 @@ class CurrencyInteractionTests(unittest.TestCase):
                         calls.index(call.click_point(1189, 671)))
         self.assertEqual(
             calls[-2],
-            call.click_point(968, 953, box=SimulatedCurrency.PROTAGONIST_CONFIRM_BOX),
+            call.click_point(968, 953, box=[941, 938, 995, 968]),
         )
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_select_protagonist_skips_replacement_when_no_dialog(self, manager, _sleep):
         """第一次选主角不会弹替换确认，别去点那个坐标。"""
         currency = object.__new__(SimulatedCurrency)
@@ -525,7 +526,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertNotIn(call.click_point(1189, 671), clicked)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_blank_prompt_clicks_the_detected_text_wherever_it_is(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -543,9 +544,9 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.click_blank_prompt(), 1)
 
         currency.click_box.assert_called_once_with([908, 735, 1052, 760])
-        currency.ts.find_with_box.assert_called_once_with(SimulatedCurrency.BLANK_PROMPT_BOX)
+        currency.ts.find_with_box.assert_called_once_with([800, 640, 1140, 1010])
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_tea_option_clicks_candidates_in_turn(self, manager):
         """选项区混着气泡和说明：轮流点不同候选，避免死盯同一条无效文本。"""
         currency = object.__new__(SimulatedCurrency)
@@ -565,7 +566,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_tea_break_option(), 1)
         # 点击横坐标固定落在行内右侧空白区，纵向跟随候选行
         clicked = currency.click_box.call_args.args[0]
-        self.assertEqual(clicked[0], SimulatedCurrency.TEA_OPTION_CLICK_X)
+        self.assertEqual(clicked[0], 1520)
         self.assertEqual((clicked[1], clicked[3]), (460, 490))
 
         # 下一次换成第二条候选（第一条可能点是气泡/说明，没反应）
@@ -573,7 +574,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         clicked = currency.click_box.call_args.args[0]
         self.assertEqual((clicked[1], clicked[3]), (620, 650))
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_tea_option_attempt_counter_wraps(self, manager):
         """轮完一圈要回到第一条，不能无限往下数。"""
         currency = object.__new__(SimulatedCurrency)
@@ -594,7 +595,7 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertLessEqual(currency.tea_option_attempt, 2)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_tea_option_gives_up_when_nothing_recognised(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -688,7 +689,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertFalse(currency.exit_requested)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_hack_effect_picks_rightmost_option_then_confirms(self, manager):
         """银狼面板的选项名字会变，按位置取最右边那张，再点确认选择。"""
         currency = object.__new__(SimulatedCurrency)
@@ -711,12 +712,12 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.click_box.assert_called_once_with([1090, 377, 1264, 404])
         currency.click_text.assert_called_once_with(
             text="确认选择",
-            box=SimulatedCurrency.HACK_CONFIRM_BOX,
+            box=[1430, 575, 1560, 620],
             click=True,
             allow_fail=True,
         )
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_hack_effect_falls_back_to_fixed_position(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -734,9 +735,9 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         currency.click_box.assert_not_called()
         self.assertIn(
-            call.click_point(*SimulatedCurrency.HACK_FALLBACK_POSITION), manager.mock_calls)
+            call.click_point(1288, 284), manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_hack_effect_reports_failure_when_confirm_not_found(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -755,7 +756,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_hack_effect(), 0)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_clara_enhance_clicks_above_leftmost_detail(self, manager):
         """选项数量会变，用「详情」按钮当锚点：点最左那个详情正上方 60px。"""
         currency = object.__new__(SimulatedCurrency)
@@ -778,10 +779,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最左边那个详情中心 x=(586+635)//2=610，y=410-60=350
         self.assertIn(call.click_point(610, 350), manager.mock_calls)
         currency.click_text.assert_called_once_with(
-            text="确认选择", box=SimulatedCurrency.CLARA_CONFIRM_BOX,
+            text="确认选择", box=[1430, 560, 1560, 610],
             click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_clara_enhance_falls_back_without_detail_anchor(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -796,10 +797,10 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_clara_enhance(), 1)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.CLARA_FALLBACK_POSITION),
+            call.click_point(610, 350),
             manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_clara_enhance_reports_failure_when_confirm_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -815,7 +816,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_clara_enhance(), 0)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_dragon_bond_clicks_above_leftmost_detail(self, manager):
         """四张卡位置固定，但仍用「详情」锚点，避免以后重排点空。"""
         currency = object.__new__(SimulatedCurrency)
@@ -837,10 +838,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最左详情中心 x=(673+721)//2=697，y=392-60=332
         self.assertIn(call.click_point(697, 332), manager.mock_calls)
         currency.click_text.assert_called_once_with(
-            text="确认选择", box=SimulatedCurrency.DRAGON_CONFIRM_BOX,
+            text="确认选择", box=[1430, 575, 1560, 620],
             click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_dragon_bond_falls_back_without_detail_anchor(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -855,10 +856,10 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_dragon_enhance(), 1)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.DRAGON_FALLBACK_POSITION),
+            call.click_point(697, 332),
             manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_dragon_bond_reports_failure_when_confirm_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -874,8 +875,8 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_dragon_enhance(), 0)
 
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_black_market_closes_with_escape(self, manager, _sleep):
         """翡翠的黑市面板不用点任何东西，ESC 一下并确认它真的消失。"""
         currency = object.__new__(SimulatedCurrency)
@@ -887,13 +888,13 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.press.assert_called_once_with("esc")
         currency.click_text.assert_called_once_with(
             text="黑市主理人",
-            box=SimulatedCurrency.BLACK_MARKET_TITLE_BOX,
+            box=[940, 50, 1120, 100],
             click=False,
             allow_fail=True,
         )
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_black_market_reports_failure_when_panel_remains(self, manager, _sleep):
         currency = object.__new__(SimulatedCurrency)
         currency.click_text = Mock(return_value=True)    # ESC 之后标题还在
@@ -902,7 +903,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.close_black_market(), 0)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_ranger_hero_clicks_above_leftmost_detail(self, manager):
         """巡海游侠四张卡位置固定，仍用「详情」锚点，避免重排点空。"""
         currency = object.__new__(SimulatedCurrency)
@@ -924,10 +925,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最左详情中心 x=(675+725)//2=700，y=394-60=334
         self.assertIn(call.click_point(700, 334), manager.mock_calls)
         currency.click_text.assert_called_once_with(
-            text="确认选择", box=SimulatedCurrency.RANGER_CONFIRM_BOX,
+            text="确认选择", box=[1430, 575, 1560, 620],
             click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_ranger_hero_falls_back_without_detail_anchor(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -942,10 +943,10 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_ranger_hero(), 1)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.RANGER_FALLBACK_POSITION),
+            call.click_point(700, 334),
             manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_ranger_hero_reports_failure_when_confirm_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -961,7 +962,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_ranger_hero(), 0)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_beast_panel_clicks_above_leftmost_detail(self, manager):
         """三张宽卡，用「详情」锚点：点最左详情正上方 60px 再确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -983,10 +984,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最左详情中心 x=(735+788)//2=761，y=437-60=377
         self.assertIn(call.click_point(761, 377), manager.mock_calls)
         currency.click_text.assert_called_once_with(
-            text="确认选择", box=SimulatedCurrency.BEAST_CONFIRM_BOX,
+            text="确认选择", box=[1430, 575, 1560, 620],
             click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_beast_panel_falls_back_without_detail_anchor(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -1001,10 +1002,10 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_beast_chimera(), 1)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.BEAST_FALLBACK_POSITION),
+            call.click_point(761, 377),
             manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_beast_panel_reports_failure_when_confirm_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -1020,7 +1021,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_beast_chimera(), 0)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_card_picker_uses_leftmost_detail_anchor(self, manager):
         """通用方法：点最左「详情」正上方 60px，再点确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1045,7 +1046,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.click_text.assert_called_once_with(
             text="确认选择", box=[1430, 552, 1560, 600], click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_card_picker_falls_back_and_can_fail(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.auto_exit_plane = False        # __init__ 里设的字段，替身手动补
@@ -1064,21 +1065,21 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn(call.click_point(111, 222), manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_dream_weave_delegates_to_picker(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.pick_card_above_detail = Mock(return_value=1)
 
         self.assertEqual(currency.choose_dream_weave(), 1)
         currency.pick_card_above_detail.assert_called_once_with(
-            SimulatedCurrency.DREAM_DETAIL_BOX,
-            SimulatedCurrency.DREAM_CONFIRM_BOX,
-            SimulatedCurrency.DREAM_FALLBACK_POSITION,
+            [880, 390, 1250, 435],
+            [1430, 552, 1560, 600],
+            (938, 339),
             count=2,
             label="梦境交织",
         )
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_card_picker_clicks_both_cards_when_count_is_two(self, manager):
         """梦境交织要选两个角色：最左两张卡都要点，再确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1105,7 +1106,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertIn(call.click_point(1176, 339), clicked)   # 第二张 (1153+1199)//2=1176
         self.assertEqual(len(clicked), 2)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_strategy_collection_skips_affix_wait(self, manager):
         """收集策略时低难度局没有词缀：读不到就直接点下一步，不卡在这里。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1121,11 +1122,11 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 不置「已记录」：没点掉时下一帧还要能接着点
         self.assertFalse(currency.affixes_recorded)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.AFFIX_NEXT_POSITION),
+            call.click_point(1397, 981),
             manager.mock_calls,
         )
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affix_gathering_still_waits_when_word_missing(self, manager):
         """没在收集策略时保持旧行为：读不到词缀就等下一轮，不点下一步。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1140,11 +1141,11 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertFalse(currency.affixes_recorded)
         self.assertNotIn(
-            call.click_point(*SimulatedCurrency.AFFIX_NEXT_POSITION),
+            call.click_point(1397, 981),
             manager.mock_calls,
         )
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_affix_is_not_read_when_collection_is_off(self, manager):
         """没开词缀收集模式时不该花十几秒读词缀，直接点下一步（配了目标词缀也一样）。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1157,7 +1158,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.read_affixes_and_continue(), 1)
 
         currency.wait_affixes.assert_not_called()
-        self.assertIn(call.click_point(*SimulatedCurrency.AFFIX_NEXT_POSITION),
+        self.assertIn(call.click_point(1397, 981),
                       manager.mock_calls)
 
     def test_auto_clear_only_unchecks_the_chosen_target(self):
@@ -1185,7 +1186,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertFalse(currency.auto_clear_target("免费午餐"))
         self.assertEqual(currency.strategy_targets, ["免费午餐"])
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_master_panel_picks_first_card_then_confirms(self, manager):
         """「从师」面板没有详情行，直接点卡片本体再确认。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1203,10 +1204,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         # 最左卡名 绯英 中心 x=766，往上 90px 点卡身
         self.assertIn(call.click_point(766, 250), manager.mock_calls)
         currency.click_text.assert_called_once_with(
-            text="确认选择", box=SimulatedCurrency.MASTER_CONFIRM_BOX,
+            text="确认选择", box=[1400, 505, 1580, 570],
             click=True, allow_fail=True)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_master_panel_falls_back_when_names_not_recognised(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.ts = Mock()
@@ -1215,10 +1216,10 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.reset_mock()
 
         self.assertEqual(currency.choose_master(), 1)
-        self.assertIn(call.click_point(*SimulatedCurrency.MASTER_CARD_POSITION),
+        self.assertIn(call.click_point(625, 240),
                       manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_master_panel_reports_failure_when_confirm_missing(self, manager):
         currency = object.__new__(SimulatedCurrency)
         currency.ts = Mock()
@@ -1228,7 +1229,7 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_master(), 0)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_second_protagonist_panel_drags_second_character(self, manager):
         """一局两次主角面板：第二次那个角色已有光环，要拖第二个。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1249,12 +1250,12 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.strategy_targets = ["免费午餐", "市场干预"]
         currency.auto_clear_targets = True
 
-        with patch("core.currency.automation.save_currency_settings") as save:
+        with patch("core.currency.engine.save_currency_settings") as save:
             self.assertTrue(currency.auto_clear_target("市场干预"))
 
         save.assert_called_once_with({"strategy_targets": ["免费午餐"]})
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_enter_battle_mode_clicks_enter_currency_war_first(self, manager):
         """还没进货币战争时，右下角是「进入货币战争」，先点它。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1265,11 +1266,11 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.enter_battle_mode(), 1)
         self.assertIn(
-            call.click_point(*SimulatedCurrency.MODE_ENTER_POSITION,
-                             box=SimulatedCurrency.BATTLE_MODE_BUTTON_BOX),
+            call.click_point(1637, 960,
+                             box=[1400, 925, 1900, 1005]),
             manager.mock_calls)
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_enter_battle_mode_does_nothing_on_difficulty_screen(self, manager):
         """已经在难度界面（右下角是「开始对局」）时，不能再按模式卡片的坐标乱点。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1283,7 +1284,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.click_point.assert_not_called()
         currency.update_state.assert_called_once_with("difficulty_select")
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_mode_button_ocr_noise_still_selects_overclock(self, manager):
         """OCR 把「超频博弈」读成「超预博到」「超频博弃」也要认出来。"""
         for noisy in ("进入超预博到", "进入超频博弃", "进入超频博奔"):
@@ -1297,19 +1298,19 @@ class CurrencyInteractionTests(unittest.TestCase):
                 self.assertEqual(currency.enter_battle_mode(), 1)
                 # 认出来了：直接点进入按钮，不去点模式卡片
                 self.assertIn(
-                    call.click_point(*SimulatedCurrency.MODE_ENTER_POSITION,
-                                     box=SimulatedCurrency.BATTLE_MODE_BUTTON_BOX),
+                    call.click_point(1637, 960,
+                                     box=[1400, 925, 1900, 1005]),
                     manager.mock_calls)
 
     def test_count_number_ignores_empty_patch(self):
         """切分点贴边会切出空数组，此时不能拿去 OCR（会 cv2 断言崩掉）。"""
-        from core.currency.automation import read_count_number
+        from core.currency.engine import read_count_number
 
         recognizer = Mock()
         self.assertIsNone(read_count_number(recognizer, np.zeros((0, 0, 3), np.uint8)))
         recognizer.ocr_one_row.assert_not_called()
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_mode_entry_clicks_nothing_when_button_unreadable(self, manager):
         """按钮读不到时一个坐标都不能点——盲点会点到攻略/图例上。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1344,7 +1345,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertFalse(currency.exit_requested)
 
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_battle_short_handed_clicks_confirm_directly(self, manager):
         """直接点确认的固定位置：后台捕获帧滞后时「先识别再点」会一直点不掉。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1353,11 +1354,11 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.confirm_battle_short_handed(), 1)
 
-        self.assertIn(call.click_point(*SimulatedCurrency.BATTLE_FEWER_CONFIRM_POSITION),
+        self.assertIn(call.click_point(1187, 671),
                       manager.mock_calls)
         currency.click_text.assert_not_called()
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_protagonist_falls_back_to_bench_after_two_failures(self, manager):
         """前台 2 号位可能是空的：连试两次不成，改从后台第一个角色拖。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1373,7 +1374,7 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertIn(call.drag_point(709, 750, 964, 441), manager.mock_calls)
         self.assertEqual(currency.protagonist_drag_attempts, 0)   # 选完清零
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_prepare_battle_dismisses_front_empty_warning_first(self, manager):
         """游戏提示「前台区域无角色」时，格子被盖住，不能据此判"阵容就位"。"""
         currency = object.__new__(SimulatedCurrency)
@@ -1387,12 +1388,12 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.prepare_battle(), 0)
 
-        self.assertIn(call.click_point(*SimulatedCurrency.FRONT_EMPTY_DISMISS),
+        self.assertIn(call.click_point(978, 671),
                       manager.mock_calls)
         currency.update_state = Mock()
         currency.update_state.assert_not_called()      # 不能判成 battle_ready
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_pair_strategy_layout_is_detected_by_label(self, manager):
         """「一个选择 + 两个都带走」版式靠标签识别，不能把普通三卡也当过去。"""
         currency = object.__new__(SimulatedCurrency)

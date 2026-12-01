@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, call, patch
 
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 
 
 class CurrencyActionDispatchTests(unittest.TestCase):
@@ -146,8 +146,8 @@ class CurrencyActionDispatchTests(unittest.TestCase):
         ]
         self.assertEqual(currency.run_static(), ("choice", 1))
 
-    @patch("core.currency.automation.cv2.imwrite")
-    @patch("core.currency.automation.CUS_LOGGER")
+    @patch("core.currency.engine.cv2.imwrite")
+    @patch("core.currency.engine.CUS_LOGGER")
     @patch("core.common.engine.time.time", side_effect=[0, 5, 11, 15, 17])
     def test_loop_reports_screen_text_when_nothing_matches(self, _time, logger, imwrite):
         """回归：整屏无命中超过10秒时，记录屏幕文字并留一张截图备查。"""
@@ -186,8 +186,8 @@ class CurrencyActionDispatchTests(unittest.TestCase):
         )
         imwrite.assert_called_once()
 
-    @patch("core.currency.automation.cv2.imwrite")
-    @patch("core.currency.automation.CUS_LOGGER")
+    @patch("core.currency.engine.cv2.imwrite")
+    @patch("core.currency.engine.CUS_LOGGER")
     @patch("core.common.engine.time.time", side_effect=[0, 5, 11, 15, 17])
     def test_loop_skips_report_while_in_battle(self, _time, logger, imwrite):
         """等待战斗的状态允许长时间无触发，不做诊断也不存图。"""
