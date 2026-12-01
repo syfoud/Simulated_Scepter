@@ -2424,36 +2424,12 @@ class AnyFateUniverse(FateUtils):
             except Exception as e:
                 CUS_LOGGER.error(f'异常关闭窗口{e}')
 
-    def goto_herta_office(self):
+    def goto_universive(self):
         """
-        前往黑塔办公室
-
-        该函数负责自动导航到黑塔办公室，主要流程包括：
-        1. 检查是否已经在办公室内
-        2. 如果不在办公室，则通过地图导航到黑塔办公室
-        3. 进行传送操作并移动到最终目的地
-
-        函数会利用一系列图像识别和文本识别来确定当前位置，
-        并执行相应的点击、拖拽和键盘操作来完成导航。
+        不在模拟宇宙中，通过星际和平指南传送至模拟宇宙
         """
-        if self.state=="init2":
-            return
-        self.update_state("init")
-        if self.click_text(text="模拟宇宙",box=[1231, 595, 1360, 631],click=False,allow_fail= True):
-            CUS_LOGGER.info("已在办公室，打开模拟宇宙")
-            key_mouse_manager.press("interact")
-            return
-        CUS_LOGGER.info("前往黑塔办公室：打开地图")
-        key_mouse_manager.press("map")
-
-    def goto_survival_room(self):
-        key_mouse_manager.turn(15)
-        key_mouse_manager.keyDown("move_w")
-        sprint()
-        key_mouse_manager.sleep(4)
-        key_mouse_manager.keyUp("move_w")
-        key_mouse_manager.wait()
-        self.update_state("survival_room")
+        CUS_LOGGER.info("处于大世界中，前往模拟宇宙")
+        key_mouse_manager.press("interastral_peace_guide")
 
     def get_adventure(self):
         """

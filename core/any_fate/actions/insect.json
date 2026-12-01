@@ -663,37 +663,6 @@
             }
         ]
     },
-{
-        "name": "打开模拟宇宙",
-        "trigger":{
-            "text": "黑塔的办公室",
-            "box": [55, 11, 187, 42],
-            "redundancy": 30,
-            "condition": "init2"
-        },
-        "actions":
-        [
-        "goto_survival_room"
-        ]
-    },
-    {
-        "name": "打开地图6",
-        "trigger":{
-            "text": "传送",
-            "box": [1623, 951, 1687, 990],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [
-           {
-                "position": [1655, 970]
-            },
-            {
-                "set_state": "init2"
-            }
-        ]
-    },
     {
         "name": "确认",
         "trigger":{
@@ -705,99 +674,6 @@
         "actions":
         [
             "confirm_yes"
-        ]
-    },
-    {
-        "name": "打开地图5",
-        "trigger":{
-            "text": "黑塔的办公室",
-            "box": [844, 739, 998, 768],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [
-           {
-                "position": [921, 754]
-            }
-        ]
-    },
-    {
-        "name": "打开地图4",
-        "trigger":{
-            "photo": "herta_office",
-            "threshold":0.95
-        },
-        "actions":
-        [
-           {
-                "photo": "herta_office"
-            }
-        ]
-    },
-    {
-        "name": "打开地图3",
-        "trigger":{
-            "text": "主控舱段",
-            "box": [1463, 336, 1599, 369],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [
-           {
-                "position": [1528, 353]
-            },
-            {
-                "scroll": -10
-            },
-           {
-                "drag": [960, 916, 960, 149]
-            }
-        ]
-    },
-    {
-        "name": "打开地图2",
-        "trigger":{
-            "text": "空间站",
-            "box": [0, 540, 1920, 1080],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [
-           {
-                "text": "空间站"
-            }
-        ]
-    },
-    {
-        "name": "拖拽地图",
-        "trigger":{
-            "text": "星轨航图",
-            "box": [93, 55, 196, 88],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [
-           {
-                "drag": [284, 473, 1628, 473]
-            }
-        ]
-    },
-    {
-        "name": "打开地图",
-        "trigger":{
-            "text": "星轨航图",
-            "box": [1585, 135, 1692, 167],
-            "redundancy": 30,
-            "condition": "init"
-        },
-        "actions":
-        [   {
-                "position": [1678, 160]
-            }
         ]
     },
     {
@@ -881,18 +757,66 @@
         ]
     },
     {
+        "name": "前往模拟宇宙",
+        "trigger": {
+            "text": "前往模拟宇宙",
+            "box": [722, 353, 873, 388],
+            "redundancy": 30,
+            "interval": 1
+        },
+        "actions": [
+            {
+                "position": [797, 370]
+            },
+            {
+                "set_state": "enter_universe"
+            }
+        ]
+    },
+    {
+        "name": "旷宇纷争界面",
+        "trigger": {
+            "text": "旷宇纷争",
+            "box": [99, 62, 205, 99],
+            "redundancy": 30,
+            "interval": 1
+        },
+        "actions": [
+            {
+                "position": [364, 476]
+            }
+        ]
+    },
+    {
+        "name": "打开矿宇纷争界面",
+        "trigger": {
+            "text": "星际和平指南",
+            "box": [100, 35, 222, 66],
+            "redundancy": 30,
+            "interval": 1
+        },
+        "actions": [
+            {
+                "position": [593, 212]
+            }
+        ]
+    },
+    {
         "name": "大世界",
         "trigger":{
             "photo": "smartphone",
             "pos": {"x":32,"y":67},
             "threshold":0.96
         },
-        "actions":
-        [
-            "goto_herta_office"
+        "actions": [
+            {
+                "set_state": "goto_universive"
+            },
+            "goto_universive"
         ]
-    },{
-        "name": "可能处于模拟宇宙中",
+    },
+    {
+        "name": "处于模拟宇宙中",
         "trigger":{
             "photo": "big_world",
             "pos": {"x":1801,"y":941},
