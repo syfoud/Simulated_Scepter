@@ -57,6 +57,8 @@ def sprint():
 class ScriptKernel(StateKernel):
     # 等待游戏窗口出现的上限（秒）。测试场景由子类下调，正式运行保持 300。
     window_timeout = 300
+    # 初始化时是否先把游戏窗口切到前台；由主循环自己抢焦点的内核可以关掉。
+    focus_on_init = True
 
     def __init__(self):
         super().__init__()
@@ -84,48 +86,73 @@ class ScriptKernel(StateKernel):
         self.dpi_scale = 1.0
         self.ts = self.create_ts()
         # 前台模式先发一次空按键绕开 Windows 的后台抢焦点限制；后台模式不抢焦点
-        if not self.background_mode:
+        if not self.background_mode and self.focus_on_init:
             set_forground()
+        self.wait_game_window()
+        if self._stop:
+            return
+        self.sct = self.create_screen()
+        self.multi = get_multi()
+        self.dpi_scale = self._dpi_scale()
+        key_mouse_manager.set_config(self)
+        key_mouse_manager.set_screen_params(self.x1, self.y1, self.xx, self.yy)
+        # 后台模式按键改投窗口消息；前台模式恢复 pyautogui 注入
+        key_mouse_manager.set_background_keyboard(
+            self.hwnd if self.background_mode else None)
+        # 转身速度异常时据此判断是 DPI 还是校准值的问题
+        CUS_LOGGER.debug(f"DPI: {self.dpi_scale} A: {int(self.multi * 100) / 100}")
+
+    def wait_game_window(self):
+        """等待游戏窗口出现并记录客户区坐标。
+
+        `find_window()` 与 `bind_window()` 是子类的窗口差异点；这里只负责轮询、
+        超时与用户中断。用户中断时不复位全局停止标志，由任务监控线程统一处理。
+        """
         deadline = time.monotonic() + self.window_timeout
         while not get_global_stop_flag():
-            if self.background_mode:
-                window = find_game_window()
-            else:
-                window = get_foreground_game_window()
-            if window is not None:
-                if not is_supported_resolution(window.kind, window.client_width, window.client_height):
-                    raise ValueError(
-                        f"当前游戏窗口为 {window.client_width} × {window.client_height}，"
-                        f"请调整到 1920 × 1080 后重新运行。"
-                    )
-                self.x0, self.y0, _, _ = get_client_screen_rect(window.hwnd)
-                self.hwnd = window.hwnd
-                self.x1, self.y1 = self.x0 + self.xx, self.y0 + self.yy
-                self.full = self.x0 == 0 and self.y0 == 0
-                self.sct = self.create_screen(window)
-                self.multi = get_multi()
-                self.dpi_scale = self._dpi_scale()
-                key_mouse_manager.set_config(self)
-                key_mouse_manager.set_screen_params(self.x1, self.y1, self.xx, self.yy)
-                # 后台模式按键改投窗口消息；前台模式恢复 pyautogui 注入
-                key_mouse_manager.set_background_keyboard(
-                    window.hwnd if self.background_mode else None)
-                # 转身速度异常时据此判断是 DPI 还是校准值的问题
-                CUS_LOGGER.debug(f"DPI: {self.dpi_scale} A: {int(self.multi * 100) / 100}")
+            window = self.find_window()
+            if window is not None and self.bind_window(window):
                 return
             if time.monotonic() >= deadline:
-                if self.background_mode:
-                    raise TimeoutError(
-                        "等待游戏窗口超过 300 秒，请启动游戏并保持窗口可见、不要最小化。")
-                raise TimeoutError("等待游戏窗口超过 300 秒，请启动游戏并将游戏窗口置于前台。")
+                raise self.window_timeout_error()
             time.sleep(0.3)
         self._stop = True
 
-    def create_screen(self, window):
+    def find_window(self):
+        """找一个可用的游戏窗口；前台模式要求游戏当前就在前台。"""
+        if self.background_mode:
+            return find_game_window()
+        return get_foreground_game_window()
+
+    def bind_window(self, window):
+        """校验窗口并把截图区域写进内核。
+
+        Returns:
+            窗口可用返回 True；子类需要继续等待（例如分辨率暂时不符）时返回 False。
+        """
+        if not is_supported_resolution(window.kind, window.client_width, window.client_height):
+            raise ValueError(
+                f"当前游戏窗口为 {window.client_width} × {window.client_height}，"
+                f"请调整到 1920 × 1080 后重新运行。"
+            )
+        self.hwnd = window.hwnd
+        self.x0, self.y0, _, _ = get_client_screen_rect(window.hwnd)
+        self.x1, self.y1 = self.x0 + self.xx, self.y0 + self.yy
+        self.full = self.x0 == 0 and self.y0 == 0
+        return True
+
+    def window_timeout_error(self):
+        """等待窗口超时时返回异常；前台/后台给出不同的用户提示。"""
+        if self.background_mode:
+            return TimeoutError(
+                "等待游戏窗口超过 300 秒，请启动游戏并保持窗口可见、不要最小化。")
+        return TimeoutError("等待游戏窗口超过 300 秒，请启动游戏并将游戏窗口置于前台。")
+
+    def create_screen(self):
         """按配置创建截图器：前台整屏截屏，后台模式换窗口捕获。"""
         if self.capture_backend == "screen":
             return Screen(self.xx, self.yy)
-        return create_window_capture(self.capture_backend, window.hwnd, self.xx, self.yy)
+        return create_window_capture(self.capture_backend, self.hwnd, self.xx, self.yy)
 
     def _dpi_scale(self):
         """当前窗口的 DPI 缩放比（96 DPI 为 1.0），仅用于诊断日志。"""
@@ -173,9 +200,13 @@ class ScriptKernel(StateKernel):
                     self.sct.close()
                     self.sct = None
 
+    def screen_released(self):
+        """截图器是否已经释放；释放后返回最后一帧，避免访问已关闭句柄。"""
+        return self._stop
+
     def get_screen(self):
         with self._screen_lock:
-            if self._stop:
+            if self.screen_released():
                 return self.screen
             return super().get_screen()
 
