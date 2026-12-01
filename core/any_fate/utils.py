@@ -801,7 +801,7 @@ class FateUtils(RouteKernel):
     #0.2~0.25s
     def is_run(self,check=True):
         if check:
-            if not self.check("big_world",1801,941, threshold=0.98, fresh=True):
+            if not self.check("big_world",1875.5,332.5, threshold=0.96, fresh=True, pad=1):
                 self.update_state("no_run")
                 return False
             # 主页标志命中即确认在模拟宇宙大世界里：动作脚本里「大世界」（smartphone）排在

@@ -468,7 +468,7 @@ class UniverseEnteredTest(unittest.TestCase):
         self.assertTrue(engine.is_run())
 
         self.assertEqual(IronBloodUniverse.MAP_ANALYSIS_NO_INIT, engine.first_plane_weight)
-        engine.check.assert_called_once_with("big_world", 1801, 941, threshold=0.98, fresh=True)
+        engine.check.assert_called_once_with("big_world", 1875.5, 332.5, threshold=0.96, fresh=True, pad=1)
 
     def test_staying_outside_the_universe_keeps_not_started(self):
         engine = self.make_engine(big_world=False)
