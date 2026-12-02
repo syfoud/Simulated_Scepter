@@ -3,6 +3,7 @@
 import os
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -82,6 +83,33 @@ class WgcScreenTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "客户区"):
                 WgcScreen(7, 64, 32)
         self.assertTrue(instance and instance[0].stopped)
+
+
+class WgcCaptureReadTests(unittest.TestCase):
+    """没有新画面时，录制取帧要沿用上一帧而不是报错。"""
+
+    def make_capture(self):
+        from tool.window_recorder.wgc_capture import WgcCapture
+
+        # 不调用 start()：直接喂回调数据，验证取帧语义
+        return WgcCapture(0, (0, 0, 4, 4), 0.1)
+
+    def push_frame(self, capture, value):
+        buffer = np.full((4, 4, 4), value, dtype=np.uint8)
+        capture.on_frame_arrived(SimpleNamespace(frame_buffer=buffer), None)
+
+    def test_read_reuses_last_frame_when_no_new_frame(self):
+        capture = self.make_capture()
+        self.push_frame(capture, 7)
+
+        first = capture.read()
+        reused = capture.read()
+
+        np.testing.assert_array_equal(reused, first)
+        # 必须给调用方副本：录制会就地叠加时间戳/地图，不能污染缓存
+        self.assertIsNot(reused, first)
+        reused[:] = 0
+        np.testing.assert_array_equal(capture.read(), first)
 
 
 class PrintWindowCaptureTests(unittest.TestCase):

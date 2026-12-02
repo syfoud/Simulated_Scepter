@@ -8,7 +8,7 @@ import time
 import types
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from tool.window_recorder.recorder_writer import RecorderWriter as RealRecorderWriter
 
@@ -62,6 +62,8 @@ class FakeWgcCapture:
     height = 1136
     frame_reader = None
     start_error = None
+    # 距上一帧新画面的秒数；0 表示画面持续在更新
+    frame_age = 0.0
 
     def __init__(self, hwnd, region, interval):
         self.hwnd = hwnd
@@ -69,6 +71,7 @@ class FakeWgcCapture:
         self.interval = interval
         self.start_calls = 0
         self.stop_calls = 0
+        self.read_calls = 0
         FakeWgcCapture.instances.append(self)
 
     def start(self):
@@ -77,6 +80,7 @@ class FakeWgcCapture:
             raise FakeWgcCapture.start_error
 
     def read(self):
+        self.read_calls += 1
         return FakeWgcCapture.frame_reader()
 
     def stop(self):
@@ -183,6 +187,7 @@ class WindowRecorderTests(unittest.TestCase):
         FakeRecorderWriter.instances = []
         FakeWgcCapture.instances = []
         FakeWgcCapture.start_error = None
+        FakeWgcCapture.frame_age = 0.0
 
         import numpy as np
 
@@ -210,6 +215,7 @@ class WindowRecorderTests(unittest.TestCase):
         game_window.get_client_screen_rect = lambda hwnd: FAKE_WINDOW_RECT
         game_window.get_window_kind = lambda hwnd: "local"
         game_window.is_usable_game_window = lambda hwnd: True
+        game_window.get_game_window_state = lambda hwnd: "foreground"
 
         logger = types.ModuleType("tool.log")
         logger.CUS_LOGGER = Mock()
@@ -401,6 +407,112 @@ class WindowRecorderTests(unittest.TestCase):
         self.assertEqual(FakeRecorderWriter.instances, [])
         self.assertEqual(FakeWgcCapture.instances[-1].stop_calls, 1)
         self.assertFalse(os.path.exists(self.output_file))
+
+    def test_capture_window_background_releases_borrowed_window_dc(self):
+        # GetWindowDC 借来的窗口 DC 只能 ReleaseDC；对它 DeleteDC 是错的，窗口
+        # 在采集途中关闭时还会稳定抛出“DeleteDC failed”。
+        win32gui = self.stubs["win32gui"]
+        win32gui.GetWindowDC = Mock(return_value=4321)
+        win32gui.ReleaseDC = Mock(return_value=1)
+        mfc_dc = Mock()
+        self.module.win32ui.CreateDCFromHandle = Mock(return_value=mfc_dc)
+        self.module.windll = types.SimpleNamespace(
+            user32=types.SimpleNamespace(PrintWindow=lambda *args: 0))
+
+        self.recorder.capture_window_background(1234)
+
+        mfc_dc.DeleteDC.assert_not_called()
+        win32gui.ReleaseDC.assert_called_once_with(1234, 4321)
+
+    def test_minimized_window_pauses_frame_writes(self):
+        # 最小化时 WGC 不送帧，主程序会等待；录像应暂停写入，而不是每拍报错或补帧
+        self.recorder.start_recording(1)
+        capture = FakeWgcCapture.instances[-1]
+        calls = []
+
+        def state(_hwnd):
+            calls.append(True)
+            if len(calls) >= 3:
+                self.recorder.stop_event.set()
+            return "minimized"
+
+        self.module.get_game_window_state = state
+
+        self.recorder._record_window()
+
+        self.assertEqual(capture.read_calls, 0)
+        self.assertEqual(self.writer.frames_written, 0)
+        self.module.CUS_LOGGER.info.assert_any_call(
+            "游戏窗口已最小化，录像暂停写入画面，等待恢复")
+
+    def test_probe_window_change_detects_motion(self):
+        import numpy as np
+
+        self.recorder.capture = types.SimpleNamespace(frame_age=6.0)
+        first = np.zeros((10, 10, 3), np.uint8)
+        second = np.full((10, 10, 3), 200, np.uint8)
+        self.recorder.capture_window_background = Mock(side_effect=[first, second])
+        self.module.cv2 = types.SimpleNamespace(
+            COLOR_BGR2GRAY=0,
+            cvtColor=lambda image, _code: image.mean(axis=2).astype(np.uint8),
+            resize=lambda image, size: np.resize(image, (size[1], size[0])),
+        )
+
+        with patch.object(self.module.time, "sleep"):
+            self.assertTrue(self.recorder._probe_window_change())
+
+    def test_probe_window_change_reports_static_when_frames_match(self):
+        import numpy as np
+
+        self.recorder.capture = types.SimpleNamespace(frame_age=6.0)
+        frame = np.full((10, 10, 3), 100, np.uint8)
+        self.recorder.capture_window_background = Mock(
+            side_effect=[frame, frame.copy()])
+        self.module.cv2 = types.SimpleNamespace(
+            COLOR_BGR2GRAY=0,
+            cvtColor=lambda image, _code: image.mean(axis=2).astype(np.uint8),
+            resize=lambda image, size: np.resize(image, (size[1], size[0])),
+        )
+
+        with patch.object(self.module.time, "sleep"):
+            self.assertFalse(self.recorder._probe_window_change())
+
+    def test_stalled_capture_probe_warns_once(self):
+        # 连续 5 秒没有新画面、但 PrintWindow 证明画面仍在变化：只告警一次并退避
+        fake_time = types.ModuleType("time")
+        clock = [100.0]
+        ticks = [0]
+        recorder_ref = []
+        fake_time.monotonic = lambda: clock[0]
+
+        def sleep(seconds):
+            clock[0] += seconds
+            ticks[0] += 1
+            if ticks[0] >= 4 and recorder_ref:
+                recorder_ref[0].stop_event.set()
+
+        fake_time.sleep = sleep
+        self.stubs["time"] = fake_time
+        module = load_recorder_module(self.stubs)
+        recorder = module.WindowRecorder(
+            output_path=self.output_path,
+            window_title="崩坏：星穹铁道",
+            window_class_name="UnityWndClass",
+        )
+        recorder_ref.append(recorder)
+        module.get_game_window_state = lambda hwnd: "foreground"
+        FakeWgcCapture.frame_age = 6.0
+        detector = Mock(return_value=True)
+        recorder._probe_window_change = detector
+
+        recorder.start_recording(1)
+        recorder.stop_event.clear()
+        recorder._record_window()
+
+        self.assertEqual(detector.call_count, 1)
+        module.CUS_LOGGER.warning.assert_any_call(
+            "连续 6.0 秒没有新画面，但 PrintWindow 显示游戏画面仍在变化，"
+            "WGC 捕获可能已停滞（窗口状态: foreground）")
 
     def test_stop_releases_capture_even_when_thread_stuck(self):
         # 录制线程卡在取帧里时，停止流程仍须释放采集会话，否则窗口被一直占用
