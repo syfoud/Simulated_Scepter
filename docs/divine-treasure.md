@@ -1,16 +1,16 @@
 # 神赐珍宝逐段验证
 
-开发目录：`E:/srironblood/Simulated_Scepter-divine-treasure`，分支：`divine-treasure`。入场入口留在仓库根目录（`ROOT` 依赖其位置）；面具流程与图鉴采集在 `tool/divine_treasure/` 子包内。
+开发目录：`E:/srironblood/Simulated_Scepter-divine-treasure`，分支：`divine-treasure`。全部代码位于 `core/divergent/`：入场入口为 `core/divergent/divine_treasure_entry.py`，面具流程与图鉴采集平铺在同一目录。
 
 ## 已确认入场
 
-`divine_treasure_entry.py --run`：开始游戏 → 常规演算 → 进入星阶模式 → 练习模式 → 确认协议5 → 启动 → 面具页停止。2026-09-10 用户确认实机测试通过；作为正式入场实现保留，不再迁回旧模拟宇宙主类。
+`core/divergent/divine_treasure_entry.py --run`：开始游戏 → 常规演算 → 进入星阶模式 → 练习模式 → 确认协议5 → 启动 → 面具页停止。2026-09-10 用户确认实机测试通过；作为正式入场实现保留，不再迁回旧模拟宇宙主类。
 
-2026-10-31 起入场改为状态驱动（`tool/divine_treasure/flow.py`）：每帧只识别当前界面再分发，不再依赖「下一步应该是哪个页面」。
+2026-10-31 起入场改为状态驱动（`core/divergent/divine_treasure_entry.py`）：每帧只识别当前界面再分发，不再依赖「下一步应该是哪个页面」。
 
 ## 使用前提：预置一支队伍
 
-「常规演算」页底部有 4 个队伍槽位，全空时无法开始对局。脚本会检测空槽位（模板 `tool/divine_treasure/assets/team_empty_slot.png`），命中就依次点击「空槽位 → 预设编队标签 → 预设列表第一个」。
+「常规演算」页底部有 4 个队伍槽位，全空时无法开始对局。脚本会检测空槽位（模板 `core/divergent/divine_treasure_assets/team_empty_slot.png`），命中就依次点击「空槽位 → 预设编队标签 → 预设列表第一个」。
 
 **因此首次使用前需要在游戏里做一次配置**：
 
@@ -27,7 +27,7 @@
 游戏停在「常规演算」页（底部队伍槽位为空），**不必从首页开始**：
 
 ```bash
-python -m uv run python divine_treasure_entry.py --run --stage team
+python -m uv run python core/divergent/divine_treasure_entry.py --run --stage team
 ```
 
 走的是「识别 regular → 空槽位 → 预设编队 → 第一个预设 → 进入星阶模式 → 到达星阶页」这一段：
@@ -36,12 +36,12 @@ python -m uv run python divine_treasure_entry.py --run --stage team
 - 队伍已满：`Team already filled` → `Click: regular -> ranked`
 - 成功标志：`SUCCESS: team ready, ranked page reached`，证据图 `00-regular` / `01-team-filled` / `02-ranked`
 
-整条入场仍然用 `--stage entry`：`python -m uv run python divine_treasure_entry.py --run --stage entry`
+整条入场仍然用 `--stage entry`：`python -m uv run python core/divergent/divine_treasure_entry.py --run --stage entry`
 
 ### 阈值协议（`--protocol`）
 
 ```bash
-python -m uv run python divine_treasure_entry.py --run --stage entry --protocol 4
+python -m uv run python core/divergent/divine_treasure_entry.py --run --stage entry --protocol 4
 ```
 
 - 取值 1~9，默认 **4**；越界会钳制到范围内
@@ -55,7 +55,7 @@ python -m uv run python divine_treasure_entry.py --run --stage entry --protocol 
 从 Mask-Selection 第1或第3张所示的未选面具界面运行：
 
 ```powershell
-& 'E:\srironblood\Simulated_Scepter\.venv\Scripts\python.exe' 'E:\srironblood\Simulated_Scepter-divine-treasure\divine_treasure_entry.py' --run --stage masks
+& 'E:\srironblood\Simulated_Scepter\.venv\Scripts\python.exe' 'E:\srironblood\Simulated_Scepter-divine-treasure\core\divergent\divine_treasure_entry.py' --run --stage masks
 ```
 
 启动后5秒内切回游戏。优先雪鸮面具；没有则按可见额度刷新一次；仍没有则选一个非点子王普通面具完成开局，并在首区结束结算。若拿到雪鸮，任选中央方程，领取祝福，再筛选首次惊世奇迹。
@@ -82,7 +82,7 @@ python -m uv run python divine_treasure_entry.py --run --stage entry --protocol 
 把游戏停在 ex 截图所示图鉴位置，保证两行十个雪鸮分支全部可见，执行：
 
 ```powershell
-& 'E:\srironblood\Simulated_Scepter\.venv\Scripts\python.exe' 'E:\srironblood\Simulated_Scepter-divine-treasure\tool\divine_treasure\collect_snow_masks.py' --run
+& 'E:\srironblood\Simulated_Scepter\.venv\Scripts\python.exe' 'E:\srironblood\Simulated_Scepter-divine-treasure\core\divergent\collect_snow_masks.py' --run
 ```
 
 逐项打开详情，每项名称与效果连续两帧一致后保存截图及 OCR；至多十次选择，不滚动或离开图鉴。完整或部分结果仅保存在 `logs/divine-gallery-*/snow-mask-effects.md`，不会自动更新手录的 `docs/snow-mask-effects.md`。用户反馈采集未正确记录，工具仍属实验性质，输出需人工对照截图校对。
