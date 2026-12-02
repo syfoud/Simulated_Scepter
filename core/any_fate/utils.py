@@ -37,8 +37,8 @@ from tool.utils.minimap_util import (
     re_get_position,
 )
 from tool.utils.mminimap import PositionPredict
-from tool.utils.ocr_num import match_skill_numbers_in_region
-from tool.utils.predict import get_text_position, predict
+from core.any_fate.ocr_num import match_skill_numbers_in_region
+from core.any_fate.predict import get_text_position, predict
 from tool.utils.tool import get_dis, get_hwnd_and_text
 
 

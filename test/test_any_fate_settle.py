@@ -19,7 +19,7 @@ from pathlib import Path
 from tool.utils.image_tool import load_all_images_from_directory
 
 ROOT = Path(__file__).resolve().parents[1]
-# 内核在导入期就会读图像记忆切片（例如 tool/utils/predict.py），需要先装载图像缓存
+# 内核在导入期就会读图像记忆切片（例如 core/any_fate/predict.py），需要先装载图像缓存
 load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 
 from core.any_fate.engine import AnyFateUniverse  # noqa: E402

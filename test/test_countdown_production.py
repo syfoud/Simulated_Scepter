@@ -123,7 +123,7 @@ class CountdownProductionTests(unittest.TestCase):
         import cv2
         import numpy as np
 
-        from tool.utils.analysis_map import detect_infectable_nodes
+        from core.any_fate.analysis_map import detect_infectable_nodes
 
         image = np.zeros((160, 320, 3), np.uint8)
         matches = [{"location": (40, 40), "size": (60, 60)},
@@ -138,7 +138,7 @@ class CountdownProductionTests(unittest.TestCase):
         import cv2
         import numpy as np
 
-        from tool.utils.analysis_map import detect_infectable_nodes
+        from core.any_fate.analysis_map import detect_infectable_nodes
 
         image = np.full((120, 120, 3), (80, 45, 75), np.uint8)
         matches = [{"location": (35, 35), "size": (50, 50)}]

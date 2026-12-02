@@ -1,6 +1,6 @@
 from tool.GLOBAL import key_mouse_manager
 from tool.log import CUS_LOGGER
-from tool.utils.ocr_num import match_skill_numbers_in_region
+from core.any_fate.ocr_num import match_skill_numbers_in_region
 
 
 class SilverWolfManager:

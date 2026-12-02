@@ -110,6 +110,7 @@ class CalculatedRollTest(unittest.TestCase):
                     cheating=False, redo=False, cheat_window_open=False):
         engine = object.__new__(IronBloodUniverse)
         engine.xx, engine.yy = 1920, 1080
+        engine.opt = {"battle_weight": 1.2}
         engine.nodes = {"0": {"idx": 0}}
         engine.edges = {"0": []}
         engine.start_nodes = {"idx": 0}
@@ -299,7 +300,7 @@ class CalculatedRollTest(unittest.TestCase):
         self.assertEqual(seen_targets, ["肉体帝侯"])
         self.assertClickedText(engine, text="作弊", box=CHEAT_BUTTON_BOX, allow_fail=True)
         self.assertEqual(engine.cheat_target, "肉体帝侯")
-        self.evaluate.assert_called_once_with(engine.nodes, engine.edges, 0, t=0.2)
+        self.evaluate.assert_called_once_with(engine.nodes, engine.edges, 0, 1.2, t=0.2)
         engine.init_map.assert_not_called()
         self.assertEqual(engine.mini_state, 0)
 
@@ -320,7 +321,7 @@ class CalculatedRollTest(unittest.TestCase):
         engine = self.make_engine(plane_floor=3, cheating=True)
         self.stub_best_path([{"idx": 0}, {"idx": 9}], replace_idx=1)
         engine.calculated_roll()
-        self.evaluate.assert_called_once_with(engine.nodes, engine.edges, 0, t=0.3)
+        self.evaluate.assert_called_once_with(engine.nodes, engine.edges, 0, 1.2, t=0.3)
         self.assertClickedText(engine, text="作弊", box=CHEAT_BUTTON_BOX, allow_fail=True)
 
     # ---- 重投分支 ----

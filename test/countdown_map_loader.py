@@ -70,7 +70,7 @@ def load_countdown_map(image_path: str, plane: int = 1, match_mode: int = 1,
     import cv2
     import numpy as np
     from importing import load_img
-    from tool.utils.analysis_map import (
+    from core.any_fate.analysis_map import (
         build_rightward_graph, compute_start_point_from_crop,
         detect_infectable_nodes, match_multiple_targets,
     )

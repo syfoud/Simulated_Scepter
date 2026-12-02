@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 
-from tool.utils.analysis_map import detect_corner_markers
+from core.any_fate.analysis_map import detect_corner_markers
 from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory
 
 ROOT = Path(__file__).resolve().parents[1]

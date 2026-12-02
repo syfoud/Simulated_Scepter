@@ -12,9 +12,9 @@ from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 from core.any_fate.text_key import FATES, text_keys
 from tool.utils.Error import NoBossError, NoMatchError
-from tool.utils.analysis_map import evaluate_best_single_replacement
+from core.any_fate.analysis_map import evaluate_best_single_replacement
 from tool.utils.image_tool import find_image_by_name
-from tool.utils.ocr_num import (
+from core.any_fate.ocr_num import (
     extract_number,
     match_numbers_in_region,
 )
@@ -398,7 +398,8 @@ class IronBloodUniverse(AnyFateUniverse):
                 CUS_LOGGER.debug(f"决策可用动作{cheating},{redo}")
                 if cheating or redo:
                     best_path, best_weight, best_end_idx, self.replace_idx, delta, discounted_delta = evaluate_best_single_replacement(
-                        self.nodes, self.edges, self.start_nodes['idx'], t=0.3 if self.plane_floor == 3 else 0.2)
+                        self.nodes, self.edges, self.start_nodes['idx'], float(self.opt.get("battle_weight", 1.2)),
+                        t=0.3 if self.plane_floor == 3 else 0.2)
                     CUS_LOGGER.debug(f"期权最佳代替节点{self.replace_idx},计算替换后最佳路径{best_path}，当前节点{self.start_nodes}")
                     if len(best_path)>1:
                         if best_path[1]['idx'] == self.replace_idx or self.plane_floor == 3:

@@ -20,7 +20,7 @@ from tool.log import CUS_LOGGER, log_emitter
 from tool.mask import MASK, crop_region
 from tool.thread import ThreadWithException
 from tool.public_ocr import load_actions, merge_text
-from tool.utils.analysis_map import (
+from core.any_fate.analysis_map import (
     build_rightward_graph,
     compute_all_max_steps,
     compute_start_point_from_crop,
@@ -38,15 +38,15 @@ from tool.utils.minimap_util import (
     get_minimap,
     re_get_position,
 )
-from tool.utils.ocr_num import (
+from core.any_fate.ocr_num import (
     match_cheat_count_in_region,
     match_locked_roll_count_in_region,
     match_roll_count_in_region,
 )
 from tool.utils.tool import find_latest_modified_file, get_center, get_dis
 from tool.window_recorder import WindowRecorder
-from tool.utils.ocr_num import match_skill_numbers_in_region
-from tool.silver_wolf_manager import SilverWolfManager
+from core.any_fate.ocr_num import match_skill_numbers_in_region
+from core.any_fate.silver_wolf_manager import SilverWolfManager
 
 
 class AnyFateUniverse(FateUtils):
@@ -977,7 +977,8 @@ class AnyFateUniverse(FateUtils):
             CUS_LOGGER.debug(f'路径极限最大值：{self.max_limited}')
             # 评估最佳单节点替换
         best_path, best_weight, best_end_idx, self.replace_idx, delta, discounted_delta = evaluate_best_single_replacement(
-            self.nodes, self.edges, start_idx, t=0.3 if self.plane_floor == 3 else 0.2)
+            self.nodes, self.edges, start_idx, float(self.opt.get("battle_weight", 1.2)),
+            t=0.3 if self.plane_floor == 3 else 0.2)
         self.steps = compute_all_max_steps(self.nodes, self.edges, start_idx)
         if self.debug:
             if self.replace_idx is None or discounted_delta <= 0:
