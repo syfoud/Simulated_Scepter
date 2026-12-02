@@ -76,30 +76,30 @@ def get_text_position(image):
 def draw_text_positions(image, positions):
     """
     在图像上绘制文本位置的框选结果
-    
+
     参数:
         image: 原始图像
         positions: get_text_position函数返回的坐标点列表 [(x, y), ...]
-    
+
     返回:
         带有标注框的图像
     """
     # 创建图像副本以避免修改原图
     result_image = image.copy()
-    
+
     # 为每个检测到的文本位置绘制框
     for i, (x, y) in enumerate(positions):
         # 绘制红色圆点标记中心位置
         cv.circle(result_image, (x, y), 5, (0, 0, 255), -1)
-        
+
         # 在旁边添加序号标签
-        cv.putText(result_image, str(i+1), (x+10, y-10), 
+        cv.putText(result_image, str(i+1), (x+10, y-10),
                   cv.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
-        
+
         # 绘制十字线辅助定位
         cv.line(result_image, (x-15, y), (x+15, y), (0, 255, 0), 2)
         cv.line(result_image, (x, y-15), (x, y+15), (0, 255, 0), 2)
-    
+
     return result_image
 def main(show):
     def is_admin():
