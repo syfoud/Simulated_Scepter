@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 from pathlib import Path
 from unittest.mock import patch
 
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     CountdownDecisionAgent,
     DECISION_DP,
     DECISION_MC,
@@ -59,7 +59,7 @@ class CountdownProductionTests(unittest.TestCase):
     def test_finger_snap_only_calls_the_production_decision_interface(self):
         source = (Path(__file__).parents[1] / "core/finger_snap/engine.py").read_text(
             encoding="utf-8")
-        self.assertIn("from tool.countdown_evaluator import", source)
+        self.assertIn("from core.finger_snap.countdown_evaluator import", source)
         self.assertNotIn("evaluate_best_single_replacement", source)
         self.assertNotIn("max_weight_path", source)
         self.assertIn("if not self.debug:", source)

@@ -11,7 +11,7 @@ from heapq import heapify, heappop, heappush
 from itertools import combinations
 from typing import Callable, Mapping, Optional
 
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     ALL_EFFECTS, CountdownMap, CountdownState, DecisionContext,
     EFFECT_ADJACENT, EFFECT_BONUS, EFFECT_NOTHING, EFFECT_RANDOM_INFECT,
     EFFECT_SELECT, EFFECT_SPREAD, PHASE_EFFECT, PHASE_PATH, PHASE_TARGET,

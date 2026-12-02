@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tool.storage import config_path, write_data
 from tool import EXTRA
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     CAMPAIGN_DEFAULT_TARGETS,
     DECISION_DP,
     DECISION_MC,

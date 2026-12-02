@@ -9,7 +9,7 @@ from core.any_fate.engine import AnyFateUniverse
 from core.finger_snap.config import (
     EARLY_STOP_FIELDS, MC_SETTING_FIELDS, load_finger_snap_settings,
 )
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     CountdownDecisionAgent,
     DECISION_MC,
     DECISION_WIN_RATE,

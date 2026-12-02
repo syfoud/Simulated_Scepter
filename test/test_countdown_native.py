@@ -6,9 +6,9 @@ import weakref
 from dataclasses import replace
 from unittest.mock import patch
 
+from core.finger_snap import countdown_evaluator as backend
+from core.finger_snap.countdown_native import NativeSession, load_library
 from test.test_countdown_backend import high_target_map, linear_map, rational_path_map
-from tool import countdown_evaluator as backend
-from tool.countdown_native import NativeSession, load_library
 
 
 class PythonController(backend.MonteCarloController):
@@ -203,7 +203,7 @@ class NativeCountdownTests(unittest.TestCase):
         model = linear_map()
         native, reference = self.pair(model)
         context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
-        with patch("tool.countdown_native.load_library", return_value=None):
+        with patch("core.finger_snap.countdown_native.load_library", return_value=None):
             self.assertEqual(native.recommend(context, 52), reference.recommend(context, 52))
             self.assertEqual(native.sampling_backend, "python")
         nodes = [{"idx": index, "cx": index * 100, "cy": 0} for index in range(65)]
