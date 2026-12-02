@@ -5,13 +5,26 @@ import time
 import numpy as np
 import cv2 as cv
 import win32gui
-from tool.utils.get_win_rect import get_window_rect
 from tool.GLOBAL import key_mouse_manager
 from tool.screenshot import Screen
 from core.common.runtime import set_forground
 from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory
 load_all_images_from_directory()
 event_mask = (find_image_in_folder("gray_image/",'MASK_MAP_INTERACT_BLACK') > 70)[:497]
+def get_window_rect(hwnd):
+    try:
+        f = ctypes.windll.dwmapi.DwmGetWindowAttribute
+    except OSError:
+        f = None
+    if f:
+        rect = ctypes.wintypes.RECT()
+        DWMWA_EXTENDED_FRAME_BOUNDS = 9
+        f(ctypes.wintypes.HWND(hwnd),
+          ctypes.wintypes.DWORD(DWMWA_EXTENDED_FRAME_BOUNDS),
+          ctypes.byref(rect),
+          ctypes.sizeof(rect)
+          )
+        return rect.left, rect.top, rect.right, rect.bottom
 def get_screen():
 
     # 获取游戏窗口信息
