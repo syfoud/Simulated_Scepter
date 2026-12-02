@@ -31,7 +31,10 @@
             ]
         },
         "actions": [
-            "esc_end"
+            {
+                "press": "esc",
+                "time": 0
+            }
         ]
     },
     {
@@ -69,7 +72,10 @@
             "condition": "get_email"
         },
         "actions": [
-            "esc_end"
+            {
+                "press": "esc",
+                "time": 0
+            }
         ]
     },
     {

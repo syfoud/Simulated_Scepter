@@ -1,0 +1,166 @@
+[
+    {
+        "name": "关闭获得物品提示",
+        "trigger": {
+            "text": "点击空白处关闭",
+            "box": [
+                875,
+                775,
+                1045,
+                806
+            ]
+        },
+        "actions": [
+            {
+                "position": [
+                    1732,
+                    309
+                ]
+            }
+        ]
+    },
+    {
+        "name": "每日实训页领奖",
+        "trigger": {
+            "text": "每日实训",
+            "box": [
+                104,
+                66,
+                203,
+                94
+            ]
+        },
+        "actions": [
+            "claim_training"
+        ]
+    },
+    {
+        "name": "指南页切每日实训",
+        "trigger": {
+            "text": "星际和平指南",
+            "box": [
+                103,
+                39,
+                221,
+                66
+            ],
+            "interval": 2
+        },
+        "actions": [
+            {
+                "position": [
+                    364,
+                    215
+                ]
+            }
+        ]
+    },
+    {
+        "name": "手机页面点指南",
+        "trigger": {
+            "condition": "reward_commission_done",
+            "text": "指南",
+            "box": [
+                1319,
+                784,
+                1364,
+                809
+            ]
+        },
+        "actions": [
+            {
+                "text": "指南",
+                "box": [
+                    1319,
+                    784,
+                    1364,
+                    809
+                ]
+            }
+        ]
+    },
+    {
+        "name": "手机页面点委托",
+        "trigger": {
+            "text": "指南",
+            "box": [
+                1319,
+                784,
+                1364,
+                809
+            ]
+        },
+        "actions": [
+            {
+                "position": [
+                    1731,
+                    408
+                ]
+            }
+        ]
+    },
+    {
+        "name": "委托页领奖",
+        "trigger": {
+            "condition": "reward_commission",
+            "text": "委托",
+            "box": [
+                90,
+                40,
+                200,
+                100
+            ]
+        },
+        "actions": [
+            "claim_commission"
+        ]
+    },
+    {
+        "name": "离开委托页",
+        "trigger": {
+            "condition": "reward_commission_done",
+            "text": "委托",
+            "box": [
+                90,
+                40,
+                200,
+                100
+            ],
+            "interval": 5
+        },
+        "actions": [
+            {
+                "press": "esc",
+                "time": 0
+            }
+        ]
+    },
+    {
+        "name": "大世界",
+        "trigger": {
+            "photo": "smartphone",
+            "pos": {
+                "x": 32,
+                "y": 67
+            },
+            "threshold": 0.96,
+            "interval": 6
+        },
+        "actions": [
+            {
+                "press": "esc",
+                "time": 0
+            }
+        ]
+    },
+    {
+        "name": "未知界面",
+        "trigger": {
+            "state_only": true,
+            "interval": 10
+        },
+        "actions": [
+            "recover"
+        ]
+    }
+]

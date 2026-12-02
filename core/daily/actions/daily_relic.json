@@ -1,61 +1,83 @@
 [
     {
-        "name": "进入生存索引",
+        "name": "内圈支援列表",
         "trigger": {
-            "text": "每日实训",
+            "text": "支援列表",
             "box": [
-                103,
-                65,
-                203,
-                93
+                230,
+                60,
+                380,
+                115
             ]
+        },
+        "actions": [
+            "pick_support_slot"
+        ]
+    },
+    {
+        "name": "外圈支援角色",
+        "trigger": {
+            "text": "支援角色",
+            "box": [
+                350,
+                60,
+                500,
+                115
+            ]
+        },
+        "actions": [
+            "pick_support_slot"
+        ]
+    },
+    {
+        "name": "刷新列表切每日实训",
+        "trigger": {
+            "condition": "relic_refresh",
+            "text": "生存索引",
+            "box": [
+                101,
+                63,
+                203,
+                99
+            ],
+            "interval": 2
         },
         "actions": [
             {
                 "position": [
-                    482,
+                    364,
+                    215
+                ]
+            },
+            {
+                "set_state": "relic_refresh_back"
+            }
+        ]
+    },
+    {
+        "name": "刷新列表切回生存索引",
+        "trigger": {
+            "condition": "relic_refresh_back",
+            "text": "每日实训",
+            "box": [
+                104,
+                66,
+                203,
+                94
+            ],
+            "interval": 2
+        },
+        "actions": [
+            {
+                "position": [
+                    483,
                     215
                 ]
             }
         ]
     },
     {
-        "name": "进入目标内圈副本",
-        "trigger": {
-            "text": "位面饰品快速提取",
-            "box": [
-                900,
-                317,
-                1189,
-                354
-            ]
-        },
-        "actions": [
-            "enter_relic_dungeon"
-        ]
-    },
-    {
-        "name": "进入目标外圈副本",
-        "trigger": {
-            "photo": "relic",
-            "pos": {
-                "x": 324,
-                "y": 828
-            },
-            "threshold": 0.99,
-            "box": [
-                260,
-                675,
-                282,
-                878
-            ]
-        },
-        "actions": [
-            "enter_relic_dungeon"
-        ]
-    },
-    {
-        "name": "选择副本分类",
+        "name": "生存索引",
         "trigger": {
             "text": "生存索引",
             "box": [
@@ -66,95 +88,67 @@
             ]
         },
         "actions": [
-            "select_relic_category"
+            "index_page"
         ]
     },
     {
-        "name": "开始内圈挑战",
+        "name": "内圈准备页",
+        "trigger": {
+            "text": "位面饰品提取",
+            "box": [
+                95,
+                32,
+                340,
+                80
+            ]
+        },
+        "actions": [
+            "prepare_page"
+        ]
+    },
+    {
+        "name": "外圈准备页",
+        "trigger": {
+            "text": "侵蚀隧洞",
+            "box": [
+                95,
+                32,
+                340,
+                80
+            ]
+        },
+        "actions": [
+            "prepare_page"
+        ]
+    },
+    {
+        "name": "队伍页",
+        "trigger": {
+            "text": "队伍",
+            "box": [
+                95,
+                28,
+                320,
+                85
+            ]
+        },
+        "actions": [
+            "team_page"
+        ]
+    },
+    {
+        "name": "队伍页开始挑战",
         "trigger": {
             "text": "开始挑战",
             "box": [
-                1656,
-                968,
-                1759,
-                1000
+                1450,
+                935,
+                1900,
+                1040
             ]
         },
         "actions": [
-            "apply_support",
-            {
-                "box": [
-                    1656,
-                    968,
-                    1759,
-                    1000
-                ],
-                "text": "开始挑战"
-            }
-        ]
-    },
-    {
-        "name": "开始外圈挑战",
-        "trigger": {
-            "text": "挑战",
-            "box": [
-                1616,
-                967,
-                1673,
-                1002
-            ]
-        },
-        "actions": [
-            {
-                "box": [
-                    1616,
-                    967,
-                    1673,
-                    1002
-                ],
-                "text": "挑战"
-            }
-        ]
-    },
-    {
-        "name": "备战支援界面",
-        "trigger": {
-            "text": "开始挑战",
-            "box": [
-                1623,
-                967,
-                1727,
-                999
-            ]
-        },
-        "actions": [
-            "apply_support",
-            {
-                "box": [
-                    1623,
-                    967,
-                    1727,
-                    999
-                ],
-                "text": "开始挑战"
-            }
-        ]
-    },
-    {
-        "name": "释放秘技并接敌",
-        "trigger": {
-            "once": true,
-            "text": "差分宇宙",
-            "box": [
-                57,
-                14,
-                148,
-                42
-            ]
-        },
-        "actions": [
-            "release_secret_skills",
-            "approach_enemy"
+            "team_page"
         ]
     },
     {
@@ -162,10 +156,11 @@
         "trigger": {
             "photo": "auto_battle",
             "pos": {
-                "x": 23,
-                "y": 969
+                "x": 21,
+                "y": 919
             },
-            "threshold": 0.925
+            "threshold": 0.9,
+            "interval": 2
         },
         "actions": [
             {
@@ -175,39 +170,88 @@
         ]
     },
     {
+        "name": "副本内",
+        "trigger": {
+            "text": "差分宇宙",
+            "box": [
+                57,
+                14,
+                148,
+                42
+            ]
+        },
+        "actions": [
+            "in_dungeon"
+        ]
+    },
+    {
         "name": "退出关卡",
         "trigger": {
             "text": "退出关卡",
             "box": [
-                665,
-                960,
-                765,
-                988
-            ]
+                662,
+                954,
+                767,
+                990
+            ],
+            "interval": 2
         },
         "actions": [
             {
+                "text": "退出关卡",
                 "box": [
                     662,
                     954,
                     767,
                     990
-                ],
-                "text": "退出关卡"
+                ]
             },
+            "count_run"
+        ]
+    },
+    {
+        "name": "指南页切生存索引",
+        "trigger": {
+            "text": "星际和平指南",
+            "box": [
+                95,
+                30,
+                300,
+                80
+            ],
+            "interval": 2
+        },
+        "actions": [
             {
-                "set_state": "finish_relic"
+                "position": [
+                    483,
+                    215
+                ]
             }
         ]
     },
     {
-        "name": "完成刷遗器",
+        "name": "手机页面点指南",
         "trigger": {
-            "condition": "finish_relic",
-            "state_only": true
+            "text": "指南",
+            "box": [
+                1300,
+                770,
+                1385,
+                825
+            ],
+            "interval": 2
         },
         "actions": [
-            "esc_end"
+            {
+                "text": "指南",
+                "box": [
+                    1300,
+                    770,
+                    1385,
+                    825
+                ]
+            }
         ]
     },
     {
@@ -218,13 +262,24 @@
                 "x": 32,
                 "y": 67
             },
-            "threshold": 0.96
+            "threshold": 0.96,
+            "interval": 10
         },
         "actions": [
             {
-                "press": "f4",
+                "press": "interastral_peace_guide",
                 "time": 0
             }
+        ]
+    },
+    {
+        "name": "未知界面",
+        "trigger": {
+            "state_only": true,
+            "interval": 15
+        },
+        "actions": [
+            "recover"
         ]
     }
 ]
