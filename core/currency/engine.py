@@ -1,7 +1,7 @@
 """货币战争内核：纯 UI + 战斗流程，不涉及大世界寻路。
 
 本模块是 `module.ini` 的 `engine:CurrencyWar` 指向的唯一实现模块；
-窗口/截图/点击等公共能力来自 `core.common.runtime.ScriptKernel`，界面坐标直接写在
+窗口/截图/点击等公共能力来自 `core.common.runtime.RouteKernel`，界面坐标直接写在
 使用处并用注释说明业务含义。
 """
 
@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 import pyautogui
 
-from core.common.runtime import ScriptKernel, set_forground
+from core.common.runtime import RouteKernel, set_forground
 from core.currency.affix_stats import AffixSampler
 from core.currency.affixes import AFFIX_NAMES
 from core.currency.envirs import ENVIR_NAMES
@@ -57,9 +57,7 @@ from tool.log import CUS_LOGGER
 from tool.public_ocr import load_actions, merge_text
 from tool.settings import load_settings
 from tool.storage import resource_path
-from tool.utils.Error import NormalEndError
 from tool.utils.game_window import find_game_window
-from tool.utils.tool import get_hwnd_and_text
 
 
 def count_color(patch):
@@ -153,7 +151,7 @@ def read_count_number(recognizer, patch):
     return int(digits[0])
 
 
-class SimulatedCurrency(ScriptKernel):
+class SimulatedCurrency(RouteKernel):
     # 货币战争的主循环会在 route() 里主动抢前台，构造阶段不打扰用户。
     focus_on_init = False
 
@@ -407,35 +405,19 @@ class SimulatedCurrency(ScriptKernel):
         )
         return texts
 
-    def route (self):
+    def before_route (self):
         if self.background_mode:
             # 后台模式：不抢前台，直接进主循环（loop() 自身就是 while，窗口消失由 loop 内处理）
             CUS_LOGGER.info("后台模式：不抢前台，直接开始识别")
-            self.loop()
-            CUS_LOGGER.info("已停止任务")
-            return
-
+            return False
         set_forground ()
-        while not self._stop:
-            hwnd,Text = get_hwnd_and_text ()
-            warn_game = False
-            cnt = 0
-            focus_reclaim_wait = max(1, 2*load_settings().get("game_focus_reclaim_wait_seconds", 600))
-            while Text != "崩坏：星穹铁道" and Text != "云·星穹铁道" and not self._stop:
-                if self._stop:
-                    raise NormalEndError
-                if not warn_game:
-                    warn_game = True
-                    CUS_LOGGER.warning (f"等待游戏窗口，当前窗口：{Text}")
-                time.sleep(0.5)
-                cnt += 1
-                if cnt == focus_reclaim_wait:
-                    set_forground () # 将游戏窗口设为前台
-                hwnd,Text = get_hwnd_and_text ()
-            if self._stop:
-                break
-            self.loop ()
-        CUS_LOGGER.info ("已停止任务")
+        return True
+
+    def after_route(self):
+        CUS_LOGGER.info("已停止任务")
+
+    def step(self):
+        self.loop()
 
     def screen_contaminated (self):
         """这一帧是不是把本工具自己的窗口也截进来了。
@@ -1672,43 +1654,8 @@ class SimulatedCurrency(ScriptKernel):
             CUS_LOGGER.info(f"货币战争对局记录完成：{record}")
 
 
-    def start (self):
-        """
-        启动货币战争自动化程序
-
-        该方法负责初始化并启动整个货币战争运行流程，包括：
-        1. 初始化运行状态
-        2. 启动键盘鼠标管理器
-        3. 开始执行主要路线逻辑
-
-        如果在执行过程中发生异常，会尝试停止运行并重新抛出异常。
-        """
-        self._stop = False
-        key_mouse_manager.start ()
-        try:
-            self.route()
-        except NormalEndError as e:
-            CUS_LOGGER.warning(f'离开游戏界面，正常终止进程{e}')
-            raise
-        except Exception as e:
-            CUS_LOGGER.error(f'异常终止进程{e}')
-            if not self._stop:
-                self.stop()
-            # 重新抛出异常，以便上层能够捕获
-            raise
-
-    def stop(self, *_, **__):
-        """
-        停止任务运行
-
-        置停止标志并交给 common 停止键鼠、释放截图器；货币战争没有额外的线程要收尾。
-
-        参数:
-            *_: 忽略的位置参数
-            **__: 忽略的关键字参数
-        """
+    def on_stop(self):
         CUS_LOGGER.info("终止任务")
-        super().stop()
 
     def restart_on_bench_full (self):
         """备战席已满且无法出战：这一局直接退出重开，不去卖角色。"""

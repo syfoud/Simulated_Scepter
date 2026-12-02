@@ -4,7 +4,6 @@ import csv
 import datetime
 import os
 import time
-import traceback
 from collections import defaultdict
 
 import cv2 as cv
@@ -18,9 +17,7 @@ import win32con
 import core.divergent.keyops as keyops
 from route import PATHS
 from tool.storage import resource_path
-from tool.settings import load_settings
 from tool import GLOBAL
-from core.common.runtime import set_forground
 from core.divergent.config import config
 from core.divergent.keyops import KeyController
 from core.divergent.utils import UniverseUtils
@@ -29,7 +26,6 @@ from tool.log import CUS_LOGGER, print_exc
 from tool.mask import MASK
 from tool.public_ocr import clean_text, load_actions, merge_text
 from tool.utils.image_tool import find_image_by_name
-from tool.utils.tool import get_hwnd_and_text
 
 class DivergentUniverse(UniverseUtils):
     def run_static(self, json_path=None, json_file=None, action_list=None, skip_check=0):
@@ -102,31 +98,15 @@ class DivergentUniverse(UniverseUtils):
         CUS_LOGGER.info(f"开始运行:初始计数：{self.count}")
         # set_debug(debug > 0)
 
-    def route(self):
+    def before_route(self):
         self.goto_diver_universe()
-        while True:
-            if self._stop:
-                break
-            hwnd, Text = get_hwnd_and_text()
-            warn_game = False
-            cnt = 0
-            focus_reclaim_wait = max(1, 2*load_settings().get("game_focus_reclaim_wait_seconds", 600))
-            while Text != "崩坏：星穹铁道" and Text != "云·星穹铁道" and not self._stop:
-                if self._stop:
-                    raise KeyboardInterrupt
-                if not warn_game:
-                    warn_game = True
-                    CUS_LOGGER.warning(f"等待游戏窗口，当前窗口：{Text}")
-                time.sleep(0.5)
-                cnt += 1
-                if cnt == focus_reclaim_wait:
-                    set_forground()
-                hwnd, Text = get_hwnd_and_text()
-            if self._stop:
-                break
-            # self.click_target('imgs/zz.jpg',0.9,True) # 如果需要输出某张图片在游戏窗口中的坐标，可以用这个
-            self.loop()
+        return True
+
+    def after_route(self):
         CUS_LOGGER.info("停止运行")
+
+    def step(self):
+        self.loop()
 
     def loop(self):
         #截图并识别文本
@@ -1131,36 +1111,12 @@ class DivergentUniverse(UniverseUtils):
             self.count = new_cnt
         self.count_tm = time.time()
 
-    def stop(self, *_, **__):
+    def on_stop(self):
         CUS_LOGGER.info("尝试停止运行")
         try:
             self.init_floor()
         except Exception as e:
             CUS_LOGGER.warning("停止时复位位面状态失败：%s", e)
-        self._stop = True
-        super().stop(*_, **__)
-
-
-    def start(self):
-        self._stop = False
-        self.prepare_script()
-        try:
-            self.route()
-        except KeyboardInterrupt:
-            CUS_LOGGER.warning("KeyboardInterrupt")
-            try:
-                CUS_LOGGER.info('用户终止进程')
-            except Exception:
-                pass
-            if not self._stop:
-                self.stop()
-        except Exception as e:
-            print_exc()
-            traceback.print_exc()
-            CUS_LOGGER.info(str(e))
-            CUS_LOGGER.info("发生错误，尝试停止运行")
-            self.stop()
-            raise
 
     def goto_diver_universe(self):
         CUS_LOGGER.info("前往差分宇宙")

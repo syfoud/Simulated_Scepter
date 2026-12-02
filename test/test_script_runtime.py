@@ -33,19 +33,24 @@ def script_fixture(kernel_id, path):
                  "load_settings": Mock(return_value={}), "set_forground": Mock(),
                  "get_window_kind": lambda hwnd: "local"}
     definitions = [
-        ("any_fate/utils.py", "FateUtils", {"is_run", "on_universe_entered", "start", "route"}),
-        ("any_fate/engine.py", "AnyFateUniverse", {"normal", "auto_battle"}),
-        ("iron_blood/engine.py", "IronBloodUniverse", set()),
-        ("finger_snap/engine.py", "FingerSnap", set()),
+        ("common/runtime.py", "RouteKernel",
+         {"start", "route", "before_route", "after_route", "step",
+          "wait_game_foreground", "on_waiting_window", "on_start", "on_error"},
+         "StateKernel"),
+        ("any_fate/utils.py", "FateUtils",
+         {"is_run", "on_universe_entered", "before_route", "after_route", "step",
+          "on_waiting_window", "on_start", "on_error"},
+         "RouteKernel"),
+        ("any_fate/engine.py", "AnyFateUniverse", {"normal", "auto_battle"}, "FateUtils"),
+        ("iron_blood/engine.py", "IronBloodUniverse", set(), "AnyFateUniverse"),
+        ("finger_snap/engine.py", "FingerSnap", set(), "AnyFateUniverse"),
     ]
-    for filename, name, methods in definitions:
+    for filename, name, methods, base in definitions:
         source = ROOT / "core" / filename
         tree = ast.parse(source.read_text(encoding="utf-8"))
         node = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == name)
+        node.bases = [ast.Name(id=base, ctx=ast.Load())]
         node.body = [node for node in node.body if isinstance(node, ast.FunctionDef) and node.name in methods] or [ast.Pass()]
-        if name == "FateUtils":
-            # 基类改回 StateKernel：ScriptKernel.__init__ 会等真实游戏窗口，单测不需要也不该走那一套
-            node.bases = [ast.Name(id="StateKernel", ctx=ast.Load())]
         module = ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[]))
         exec(compile(module, str(source), "exec"), namespace)
     classes = {"AnyFate": "AnyFateUniverse",
@@ -124,7 +129,7 @@ class ScriptRuntimeTests(unittest.TestCase):
                         run_script(engine, str(path))
                     self.assertEqual(phases, ["big_world", "battle_ready"])
                     self.assertEqual(engine.state, "battle")
-                    self.assertEqual(engine.action_history, ["可能处于模拟宇宙中", "进入战斗"])
+                    self.assertEqual(engine.action_history, ["处于模拟宇宙中", "进入战斗"])
                     self.assertEqual(engine.default_json_path, str(path))
                     self.assertTrue(engine._stop)
                     manager.start.assert_called_once()

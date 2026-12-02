@@ -7,14 +7,14 @@ import pyautogui
 import core.divergent.keyops as keyops
 import core.divergent.ocr as ocr
 from core.any_fate.text_key import text_keys
-from core.common.runtime import ScriptKernel
+from core.common.runtime import RouteKernel
 from core.divergent.config import config
 from tool.GLOBAL import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.mask import MASK, crop_region
 
 
-class UniverseUtils(ScriptKernel):
+class UniverseUtils(RouteKernel):
     """差分宇宙共享基类：窗口、截图与文本点击复用通用内核，只保留差分玩法差异。"""
 
     def __init__(self):
