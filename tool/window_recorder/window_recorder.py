@@ -26,11 +26,6 @@ from tool.window_recorder.recorder_writer import RecorderWriter
 from tool.window_recorder.video_remux import convert_in_background
 from tool.window_recorder.wgc_capture import WgcCapture
 
-# 连续多久没有新画面后用 PrintWindow 验证；实机测试可临时调小
-NO_FRAME_PROBE_SECONDS = 5.0
-# 探测后隔多久再试，避免静止画面反复触发
-PROBE_BACKOFF_SECONDS = 30.0
-
 
 def is_remote_session():
     """当前进程是否运行在远程桌面会话中。"""
@@ -360,17 +355,20 @@ class WindowRecorder:
                 if state in ("minimized", "missing"):
                     # 窗口不可见/已消失时没有画面可录；不要用上一帧补时长，
                     # 否则等待期间会写出一大段冻结画面，把成片拉长。
-                    probe_at = time.monotonic() + NO_FRAME_PROBE_SECONDS
+                    # 恢复后至少等 5 秒再探测，避开最小化/恢复瞬间的过渡帧。
+                    probe_at = time.monotonic() + 5
                     stuck_warned = False
                     next_capture = self._wait_tick(next_capture)
                     continue
 
                 now = time.monotonic()
-                if self.capture.frame_age < NO_FRAME_PROBE_SECONDS:
+                # 连续 5 秒没有新帧才值得用 PrintWindow 验证；正常加载黑屏远短于这个值
+                if self.capture.frame_age < 5:
                     probe_at = 0.0
                     stuck_warned = False
                 elif now >= probe_at:
-                    probe_at = now + PROBE_BACKOFF_SECONDS
+                    # 探测无果后 30 秒再试，避免静止画面反复触发 PrintWindow
+                    probe_at = now + 30
                     if self._probe_window_change() and not stuck_warned:
                         stuck_warned = True
                         CUS_LOGGER.warning(
