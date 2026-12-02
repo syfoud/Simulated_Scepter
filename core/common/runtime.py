@@ -24,13 +24,16 @@ from tool.public_ocr import merge_text
 from tool.screenshot import Screen, resolve_capture_backend
 from tool.screenshot import create_capture as create_window_capture
 from tool.settings import load_settings
+from tool.utils.Error import NormalEndError
 from tool.utils.game_window import (
     find_game_window,
     get_client_screen_rect,
     get_foreground_game_window,
+    get_window_kind,
     is_supported_resolution,
     set_game_foreground,
 )
+from tool.utils.tool import get_hwnd_and_text
 
 
 def set_forground():
@@ -195,10 +198,16 @@ class ScriptKernel(StateKernel):
         try:
             key_mouse_manager.stop()
         finally:
-            with self._screen_lock:
-                if self.sct is not None:
-                    self.sct.close()
-                    self.sct = None
+            try:
+                self.on_stop()
+            finally:
+                with self._screen_lock:
+                    if self.sct is not None:
+                        self.sct.close()
+                        self.sct = None
+
+    def on_stop(self):
+        """停止时的内核差异点；在键鼠停止后、截图器释放前调用。"""
 
     def screen_released(self):
         """截图器是否已经释放；释放后返回最后一帧，避免访问已关闭句柄。"""
@@ -327,6 +336,98 @@ class ScriptKernel(StateKernel):
             cv.imshow("save", screen)
             cv.waitKey(0)
         return screen
+
+
+class RouteKernel(ScriptKernel):
+    """业务内核的公共主循环骨架：窗口等待、单步推进与启动/停止出口。
+
+    子类只保留差异钩子：`before_route` / `after_route` 处理主循环前后的一次性流程，
+    `step` 执行一轮业务推进，`on_start` / `on_stop` 管理内核自己的资源，
+    `on_error` 标记异常终止时仍要保留下来的结果。
+    """
+
+    def start(self):
+        """启动业务主循环，统一处理正常停止与异常退出。"""
+        self._stop = False
+        try:
+            self.prepare_script()
+            self.on_start()
+            self.route()
+        except NormalEndError as error:
+            CUS_LOGGER.warning(f"离开游戏界面，正常终止进程{error}")
+            if not self._stop:
+                self.stop()
+        except KeyboardInterrupt:
+            CUS_LOGGER.warning("用户终止进程")
+            if not self._stop:
+                self.stop()
+        except Exception as error:
+            CUS_LOGGER.error(f"异常终止进程{error}")
+            self.on_error(error)
+            if not self._stop:
+                self.stop()
+            raise
+
+    def route(self):
+        """主循环：每轮确认游戏窗口后执行一步，直到收到停止请求。"""
+        wait_window = self.before_route()
+        while not self._stop:
+            if wait_window:
+                self.wait_game_foreground()
+                if self._stop:
+                    break
+            self.step()
+        self.after_route()
+
+    def before_route(self):
+        """进入主循环前的一次性准备。
+
+        Returns:
+            每轮 `step` 前是否等待游戏窗口回到前台；默认 True。返回 False 的内核
+            自行处理窗口状态（例如货币战争的后台模式）。
+        """
+        return True
+
+    def after_route(self):
+        """主循环正常结束后的收尾；默认无。"""
+
+    def on_start(self):
+        """键鼠与脚本准备完成后的业务初始化；默认无。"""
+
+    def on_error(self, error):
+        """异常终止时、停止清理前的业务标记；默认无。"""
+
+    def step(self):
+        """执行一次主循环步骤；默认整屏识别后分发一轮 JSON 动作。"""
+        self.ts.forward(self.get_screen())
+        if self._stop:
+            return
+        self.run_static()
+
+    def wait_game_foreground(self):
+        """等待游戏窗口回到前台，期间不执行任何识别或点击。
+
+        游戏窗口长时间不回前台时，按配置的间隔尝试抢一次焦点。
+        """
+        hwnd, text = get_hwnd_and_text()
+        warn_game = False
+        cnt = 0
+        # 抢焦点的轮询次数：每轮等待 0.5 秒，配置值单位为秒。
+        focus_reclaim_wait = max(
+            1, 2 * load_settings().get("game_focus_reclaim_wait_seconds", 600))
+        while get_window_kind(hwnd) is None and not self._stop:
+            self.on_waiting_window()
+            if not warn_game:
+                warn_game = True
+                CUS_LOGGER.warning(f"等待游戏窗口，当前窗口：{text}")
+            time.sleep(0.5)
+            cnt += 1
+            if cnt == focus_reclaim_wait:
+                set_forground()
+            hwnd, text = get_hwnd_and_text()
+
+    def on_waiting_window(self):
+        """等待游戏窗口期间每轮调用；默认无。"""
 
 
 def create_engine(*, script=False):
