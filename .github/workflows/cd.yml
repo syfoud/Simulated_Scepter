@@ -581,7 +581,7 @@ jobs:
 
           Copy-Item "dist/SimSce/*" $releaseDir -Recurse -Force
           Copy-Item "actions" $releaseDir -Recurse -Force
-          robocopy "core" "$releaseDir/core" /E /NP /NDL /NFL /XD __pycache__ /XF settings.json settings.yml
+          robocopy "core" "$releaseDir/core" /E /NP /NDL /NFL /XD __pycache__ tests /XF settings.json settings.yml
           if ($LASTEXITCODE -ge 8) {
             throw "Copying core modules failed: $LASTEXITCODE"
           }

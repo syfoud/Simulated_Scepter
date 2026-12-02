@@ -2,4 +2,4 @@
 
 from PyInstaller.utils.hooks import collect_submodules
 
-hiddenimports = collect_submodules("core")
+hiddenimports = [name for name in collect_submodules("core") if ".tests" not in name]
