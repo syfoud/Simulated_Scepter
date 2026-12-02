@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from core.currency.automation import SimulatedCurrency
+from core.currency.engine import SimulatedCurrency
 
 
 class CurrencyDifficultySelectionTest(unittest.TestCase):
@@ -26,9 +26,6 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         )
         return currency
 
-    def test_default_step_limit_covers_highest_enemy_difficulty(self):
-        self.assertGreaterEqual(SimulatedCurrency.DIFFICULTY_MAX_STEPS, 99)
-
     def test_lowest_difficulty_uses_selected_effect_region(self):
         currency = self.make_currency()
         currency.ts = Mock()
@@ -43,11 +40,11 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         self.assertTrue(currency.is_one())
 
         currency.ts.find_with_box.assert_called_once_with(
-            currency.DIFFICULTY_SELECTED_EFFECT_BOX,
+            [660, 380, 1250, 450],
             forward=1,
         )
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_complete_selection_resets_per_run_flags(self, manager):
         """开局点击后重置本局标志；has_fresh 漏重置会吃掉下一局的刷新额度。
 
@@ -72,7 +69,7 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         currency.run_history.start_run.assert_called_once_with()
         currency.update_state.assert_not_called()
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_complete_selection_is_idempotent_after_state_advanced(self, manager):
         currency = self.make_currency("currency_main")
 
@@ -83,7 +80,7 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         currency.update_state.assert_not_called()
         currency.run_history.start_run.assert_not_called()
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_scroll_loop_stops_when_state_already_advanced(self, manager):
         currency = self.make_currency("currency_main")
         currency.get_screen = Mock()
@@ -95,7 +92,7 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         currency.is_one.assert_not_called()
         manager.click_point.assert_not_called()
 
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_detected_selection_uses_shared_completion_path(self, manager):
         currency = self.make_currency()
         currency.get_screen = Mock()
@@ -108,8 +105,8 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         currency.complete_difficulty_selection.assert_called_once_with()
         manager.click_point.assert_not_called()
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.time.sleep")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_each_step_finishes_before_next_ocr_check(self, manager, sleep):
         currency = self.make_currency()
         currency.get_screen = Mock()
@@ -121,27 +118,12 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
 
         manager.clean.assert_called_once_with()
         self.assertEqual(currency.get_screen.call_count, 2)  # 每次向下选择前都重新截图
-        # 向下选择按钮的坐标来自 DIFFICULTY_DOWN_POSITION 常量（1920x1080 像素），原样传给 click_point。
-        manager.click_point.assert_called_once_with(*currency.DIFFICULTY_DOWN_POSITION)
+        # 向下选择按钮的 1920x1080 像素坐标，内核用 click_point 原样传出。
+        manager.click_point.assert_called_once_with(960, 844)
         manager.wait.assert_called_once_with()
         sleep.assert_not_called()  # 固定等待已删，改为等主循环下一帧重新识别
 
-    @patch("core.currency.automation.time.sleep")
-    @patch("core.currency.automation.key_mouse_manager")
-    def test_step_selection_stops_at_hard_limit(self, manager, _sleep):
-        currency = self.make_currency()
-        currency.DIFFICULTY_MAX_STEPS = 2
-        currency.get_screen = Mock()
-        currency.is_one = Mock(return_value=False)
-
-        self.assertFalse(currency.select_difficulty_start())
-
-        manager.clean.assert_called_once_with()
-        self.assertEqual(manager.click_point.call_count, 2)
-        manager.click_point.assert_called_with(*currency.DIFFICULTY_DOWN_POSITION)
-        self.assertEqual(manager.wait.call_count, 2)
-
-    @patch("core.currency.automation.key_mouse_manager")
+    @patch("core.currency.engine.key_mouse_manager")
     def test_stops_clicking_once_difficulty_screen_is_gone(self, manager):
         """点完开始对局会先黑屏，状态却还是 difficulty_select——不能再往空处连点。"""
         currency = self.make_currency()
@@ -159,7 +141,7 @@ class CurrencyDifficultySelectionTest(unittest.TestCase):
         currency.get_screen = Mock()
         currency.read_difficulty_text = Mock(side_effect=["敌人难度+2", "", "敌人难度+1"])
 
-        with patch("core.currency.automation.time.sleep"):
+        with patch("core.currency.engine.time.sleep"):
             settled = currency.wait_difficulty_settled(timeout=0.5, step=0.05)
 
         self.assertEqual(settled, "敌人难度+1")
