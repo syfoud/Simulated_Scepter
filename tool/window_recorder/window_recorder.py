@@ -430,7 +430,7 @@ class WindowRecorder:
         )
         font = cv2.FONT_HERSHEY_SIMPLEX
         font_thickness = 2
-        font_scale = 0.5
+        font_scale = 0.7
         line_spacing = 15
         h_padding = 12
         v_padding = 8
@@ -443,17 +443,17 @@ class WindowRecorder:
             font_scale *= max_width / max_text_width
             sizes = [cv2.getTextSize(line, font, font_scale, font_thickness)[0]
                      for line in lines]
-            max_text_width = max(width for width, _ in sizes)
-        rect_width = max_text_width + h_padding * 2
         rect_height = sum(height for _, height in sizes) + line_spacing + v_padding * 2
         bottom_y = frame.shape[0]
-        cv2.rectangle(frame, (0, bottom_y - rect_height),
-                      (rect_width, bottom_y), (0, 0, 0), -1)
         line1_y = bottom_y - rect_height + v_padding + sizes[0][1]
         line2_y = line1_y + sizes[1][1] + line_spacing
+        # 每行只在自己的文字宽度上铺黑底，避免短的第一行拖出长长的黑块
+        for (width, height), y in zip(sizes, (line1_y, line2_y)):
+            cv2.rectangle(frame, (0, y - height - v_padding),
+                          (width + h_padding * 2, y + v_padding), (0, 0, 0), -1)
         for line, y in zip(lines, (line1_y, line2_y)):
             cv2.putText(frame, line, (h_padding, y), font, font_scale,
-                        (255, 255, 255), font_thickness)
+                        (255, 255, 255), font_thickness, cv2.LINE_AA)
         return rect_height
 
     def _overlay_map(self, frame, label_height):
@@ -469,13 +469,10 @@ class WindowRecorder:
             map_width = int(frame.shape[1] * 0.3)
             map_height = int(map_width * map_img.shape[0] / map_img.shape[1])
             map_img = cv2.resize(map_img, (map_width, map_height))
-            if self.simul_instance is not None and self.simul_instance.state is not None:
-                font = cv2.FONT_HERSHEY_SIMPLEX
-                cv2.putText(map_img, "state:" + str(self.simul_instance.state),
-                            (5, 15), font, 0.8, (0, 255, 0), 1)
-                if self.simul_instance.now_map is not None:
-                    cv2.putText(map_img, "map:" + str(self.simul_instance.now_map),
-                                (5, 40), font, 0.8, (0, 0, 255), 1)
+            if self.simul_instance is not None and self.simul_instance.now_map is not None:
+                cv2.putText(map_img, "map:" + str(self.simul_instance.now_map),
+                            (5, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 1,
+                            cv2.LINE_AA)
             margin = 10
             top = frame.shape[0] - label_height - margin - map_height
             if top <= margin:
