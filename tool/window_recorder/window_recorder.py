@@ -429,7 +429,7 @@ class WindowRecorder:
             self._label_text(),
         )
         font = cv2.FONT_HERSHEY_SIMPLEX
-        font_thickness = 2
+        font_thickness = 1
         font_scale = 0.7
         line_spacing = 15
         h_padding = 12
