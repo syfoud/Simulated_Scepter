@@ -140,6 +140,16 @@ class EngineSettingsGuiTests(unittest.TestCase):
         self.assertEqual(stored["other"], {"keep": True})
         self.assertNotIn("gui_debug", stored)
 
+    def test_record_label_option_saves_to_each_kernel(self):
+        for engine in ("AnyFate", "IronBlood", "FingerSnap"):
+            with self.subTest(engine=engine):
+                dialog = self.dialog(engine)
+                checkbox = dialog.section.Record_label_checkbox
+                self.assertFalse(checkbox.isChecked())
+                checkbox.setChecked(True)
+                self.save(dialog)
+                self.assertTrue(self.values(engine)["record_add_label"])
+
     def test_finger_snap_early_stop_controls_follow_existing_master_switch(self):
         dialog = self.dialog("FingerSnap")
         ui = dialog.section
@@ -177,6 +187,7 @@ class EngineSettingsGuiTests(unittest.TestCase):
                 else:
                     self.assertFalse(dialog.runtime.early_stop_checkbox.isEnabled())
                 self.assertTrue(dialog.runtime.Aboutupdatelock.isVisible())
+                self.assertFalse(dialog.section.Record_label_checkbox.isEnabled())
                 if engine == "IronBlood":
                     self.assertFalse(dialog.section.Iron_blood_first_plane_input.isEnabled())
                 elif engine == "FingerSnap":

@@ -20,10 +20,13 @@ class SettingsDialog(BaseDialog):
         self.content_layout.addWidget(self.runtime)
         # 任意命途没有早停逻辑，早停开关只属于实现它的内核
         self.runtime.early_stop_checkbox.hide()
+        authorized = advanced_user_file_exists()
         self.record_checkbox = self.runtime.add_record_checkbox("录制任意命途视频")
         self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(advanced_user_file_exists())
+        self.record_checkbox.setEnabled(authorized)
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
+        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
+        ui.Record_label_checkbox.setEnabled(authorized)
         ui.Any_fate_combo.addItems(FATES)
         ui.Any_fate_combo.setCurrentText(data["any_fate"])
 
@@ -32,4 +35,5 @@ class SettingsDialog(BaseDialog):
                            (__file__, {
                                "any_fate": self.section.Any_fate_combo.currentText(),
                                "record": self.record_checkbox.isChecked(),
+                               "record_add_label": self.section.Record_label_checkbox.isChecked(),
                            })])

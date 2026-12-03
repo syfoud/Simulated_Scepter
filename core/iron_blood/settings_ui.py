@@ -24,9 +24,12 @@ class SettingsDialog(BaseDialog):
         self.runtime = RuntimeSettings(data, self)
         self.content_layout.addWidget(self.runtime)
         self.record_checkbox = self.runtime.add_record_checkbox("录制铁血战士视频")
+        authorized = advanced_user_file_exists()
         self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(advanced_user_file_exists())
+        self.record_checkbox.setEnabled(authorized)
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
+        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
+        ui.Record_label_checkbox.setEnabled(authorized)
         ui.Iron_blood_del_record_time_input.setText(str(data.get("del_record_time", 14)))
         for key, default, field in (
             ("first_plane", 14, "first_plane"), ("second_plane", 31, "second_plane"),
@@ -48,6 +51,7 @@ class SettingsDialog(BaseDialog):
         ui = self.section
         values = {
             "record": self.record_checkbox.isChecked(),
+            "record_add_label": ui.Record_label_checkbox.isChecked(),
             "del_record_time": int(ui.Iron_blood_del_record_time_input.text()),
         }
         for key, field, convert in (

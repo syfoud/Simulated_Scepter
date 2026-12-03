@@ -24,9 +24,12 @@ class SettingsDialog(BaseDialog):
         self.runtime = RuntimeSettings(data, self)
         self.content_layout.addWidget(self.runtime)
         self.record_checkbox = self.runtime.add_record_checkbox("录制弹指一挥视频")
+        authorized = advanced_user_file_exists()
         self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(advanced_user_file_exists())
+        self.record_checkbox.setEnabled(authorized)
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
+        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
+        ui.Record_label_checkbox.setEnabled(authorized)
         model = normalize_finger_snap_settings(data.get(CONFIG_KEY, {}))
         for field in MC_SETTING_FIELDS:
             getattr(ui, f"Finger_snap_{field}_input").setText(str(model[field]))
@@ -66,5 +69,6 @@ class SettingsDialog(BaseDialog):
         save_json_configs([(runtime_config.__file__, self.runtime.collect()),
                            (__file__, {
                                "record": self.record_checkbox.isChecked(),
+                               "record_add_label": ui.Record_label_checkbox.isChecked(),
                                CONFIG_KEY: normalize_finger_snap_settings(values),
                            })])
