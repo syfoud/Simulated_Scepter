@@ -1817,23 +1817,28 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.click_point(960, 540)
         if self.target_type == 3:
             CUS_LOGGER.info("何不…让愤怒…焚化命运…？卡…厄斯……")
-            for i in range(9):
-                self.get_screen()
-                if not self.is_run():
-                    CUS_LOGGER.info("沿着我们的足迹……写下前所未有的结局。")
-                    return
-                if self.check("interact", mask=MASK["interact_icon"], threshold=0.96):
-                    CUS_LOGGER.info("那一定是个不同以往的浪漫故事。")
-                    key_mouse_manager.press("interact", force=True)
-                    key_mouse_manager.wait()
-                    if self.nof(must_be='tp'):
+            # 文字定位终点：九次前进仍没有交互按钮就再来一轮，每轮都会重新寻找「觐见装置」，
+            # 而不是立刻交回地图寻路、朝黄色终点转身后再走回来
+            for n in range(3):
+                if n:
+                    CUS_LOGGER.warning("仍未出现交互按钮，重新寻找觐见装置")
+                for i in range(9):
+                    self.get_screen()
+                    if not self.is_run():
+                        CUS_LOGGER.info("沿着我们的足迹……写下前所未有的结局。")
                         return
-                if not self.is_run():
-                    return
-                if i in [0, 4]:
-                    self.move_to_end(mode=1,device=1)
-                key_mouse_manager.press("move_w")
-                key_mouse_manager.wait()
+                    if self.check("interact", mask=MASK["interact_icon"], threshold=0.96):
+                        CUS_LOGGER.info("那一定是个不同以往的浪漫故事。")
+                        key_mouse_manager.press("interact", force=True)
+                        key_mouse_manager.wait()
+                        if self.nof(must_be='tp'):
+                            return
+                    if not self.is_run():
+                        return
+                    if i in [0, 4]:
+                        self.move_to_end(mode=1,device=1)
+                    key_mouse_manager.press("move_w")
+                    key_mouse_manager.wait()
         # 离目标点挺近了，准备找下一个目标点
         elif now_distance <= 20:
             CUS_LOGGER.info("你也是这么想的……对吧？")
