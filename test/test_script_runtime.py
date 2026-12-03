@@ -58,6 +58,7 @@ def script_fixture(kernel_id, path):
     engine = namespace[classes[kernel_id]]()
     engine._stop = False
     engine.record = engine._show_map = False
+    engine.recorder = Mock()
     engine.init_map = Mock()
     engine.last_interact_time = engine.attack_time = 100
     engine.big_map_init = engine.find = engine.mini_state = 1

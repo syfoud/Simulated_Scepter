@@ -95,6 +95,7 @@ def load_recorder_module(stubs):
         "win32gui": stubs["win32gui"],
         "win32ui": Mock(),
         "route": stubs["route"],
+        "tool.EXTRA": stubs["extra"],
         "tool.log": stubs["logger"],
         "tool.thread": stubs["thread"],
         "tool.window_recorder.recorder_writer": stubs["writer"],
@@ -235,6 +236,9 @@ class WindowRecorderTests(unittest.TestCase):
         route = types.ModuleType("route")
         route.PATHS = {"video": self.output_path}
 
+        extra = types.ModuleType("tool.EXTRA")
+        extra.VERSION = "test"
+
         self.stubs = {
             "cv2": cv2_stub,
             # numpy 是本项目依赖且导入无副作用，直接用真实实现，避免替身缺函数掩盖问题
@@ -247,6 +251,7 @@ class WindowRecorderTests(unittest.TestCase):
             "writer": writer,
             "remux": remux,
             "route": route,
+            "extra": extra,
         }
         self.stubs["thread"].ThreadWithException = self.thread_class
         self.module = load_recorder_module(self.stubs)
@@ -423,6 +428,45 @@ class WindowRecorderTests(unittest.TestCase):
 
         mfc_dc.DeleteDC.assert_not_called()
         win32gui.ReleaseDC.assert_called_once_with(1234, 4321)
+
+    def test_info_label_text_reports_runtime_state(self):
+        class FakeInstance:
+            count = 7
+            state = "battle"
+            now_map = 2
+            default_json_path = r"C:\actions\insect.json"
+
+        FakeInstance.__module__ = "core.iron_blood.engine"
+        recorder = self.module.WindowRecorder(simul_instance=FakeInstance())
+
+        text = recorder._label_text()
+
+        self.assertIn("Simulated Scepter, version: vtest", text)
+        self.assertIn("runtime_env: Source", text)
+        self.assertIn("count: 7", text)
+        self.assertIn("kernel: iron_blood", text)
+        self.assertIn("script: insect.json", text)
+        self.assertIn("state: battle", text)
+
+    def test_info_label_draws_two_lines_on_frame(self):
+        import cv2 as real_cv2
+        import numpy as np
+
+        class FakeInstance:
+            count = 1
+            state = "ui"
+            now_map = None
+            default_json_path = r"C:\actions\insect.json"
+
+        recorder = self.module.WindowRecorder(simul_instance=FakeInstance())
+        self.module.cv2 = real_cv2
+        self.addCleanup(setattr, self.module, "cv2", self.stubs["cv2"])
+        frame = np.zeros((240, 640, 3), dtype=np.uint8)
+
+        height = recorder._draw_label(frame)
+
+        self.assertGreater(height, 0)
+        self.assertGreater(int(frame.sum()), 0)
 
     def test_minimized_window_pauses_frame_writes(self):
         # 最小化时 WGC 不送帧，主程序会等待；录像应暂停写入，而不是每拍报错或补帧

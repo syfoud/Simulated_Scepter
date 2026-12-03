@@ -122,7 +122,14 @@ class AnyFateUniverse(FateUtils):
         self.elapsed_time = 0 # 本轮演算持续时间
         self.attack_time = 0 # 上次空打一拳时间
         self.need_end=False
-        self.recorder = WindowRecorder(output_path=PATHS["video"], fps=30, window_title="崩坏：星穹铁道",window_class_name="UnityWndClass",see_time=self.opt.get("record_add_label", False), offsets=[10, 50, 10, 10], overlay_map=self.opt.get("record_add_label", False) and self._show_map, simul_instance=self)
+        self.recorder = WindowRecorder(
+            fps=30,
+            window_title="崩坏：星穹铁道",
+            window_class_name="UnityWndClass",
+            offsets=[10, 50, 10, 10],
+            overlay_map=load_runtime_settings().get("record_add_label", False) and self._show_map,
+            simul_instance=self,
+        )
         self.auto_attack_breakable=self.opt.get("auto_attack_breakable", False)
         self.max_interact_time=self.opt.get("max_interact_time", 40)
         self.area=""
