@@ -820,7 +820,7 @@
         "trigger":{
             "photo": "big_world",
             "pos": {"x":1875.5,"y":332.5},
-            "threshold":0.96,
+            "threshold":0.98,
             "pad":1
         },
         "actions":

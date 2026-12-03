@@ -37,6 +37,11 @@ _ALLOWED_KEY_NAMES = (
     | {"space", "enter", "ctrlleft", "ctrlright", "shiftleft", "shiftright", "altleft", "altright"}
 )
 
+# 识别逻辑依赖的键：键位本身在游戏里能改，但改了会让图像识别失效
+# （队伍 1 号位的数字徽章就是大世界标志，徽章上显示的就是这个键），
+# 所以界面不允许修改，配置表里也不保存；与"游戏内固定键"合称不可改变的键位。
+DETECTION_LOCKED_KEYS = frozenset({"role_1"})
+
 # 游戏界面上的写法（LeftShift/LeftAlt）与 pyautogui 的键名（shiftleft/altleft）不一致，
 # 裸修饰键也统一成"左"，便于配置比较与去重判断。
 _KEY_NAME_ALIASES = {
@@ -101,6 +106,10 @@ def _load_game_keys():
     default_keys = {str(name): _normalize_key_name(str(value)) for name, value in defaults.items()}
     merged = {}
     for name, default_value in default_keys.items():
+        if name in DETECTION_LOCKED_KEYS:
+            # 识别依赖键一律按默认键处理：旧配置里可能存过别的值，直接忽略
+            merged[name] = default_value
+            continue
         value = user.get(name)
         value = _normalize_key_name(str(value)) if value else default_value
         if value not in _ALLOWED_KEY_NAMES:

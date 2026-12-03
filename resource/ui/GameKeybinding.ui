@@ -19,6 +19,7 @@
      <property name="text">
       <string>点击输入框后按下新按键即可修改，点击其他位置则不修改。
 左 Alt 与 Esc 是游戏内固定按键，不提供修改。
+切换角色1 是识别大世界所用标志，请勿在游戏内修改。
 修改结果在返回后点击「保存快捷键设置」生效。</string>
      </property>
      <property name="wordWrap">

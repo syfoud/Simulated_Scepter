@@ -8,11 +8,12 @@ from PyQt5.QtGui import QPalette
 from PyQt5.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QLineEdit, QSizePolicy
 
 from route import PATHS
-from tool.key_mouse_manager import is_valid_key_name, normalize_key_name
+from tool.key_mouse_manager import DETECTION_LOCKED_KEYS, is_valid_key_name, normalize_key_name
 
 # 与游戏内「设置-按键说明」逐项对应：(界面文案, 游戏键位逻辑名, 游戏内固定的物理键)。
-# 逻辑名就是配置文件 game_keys 的字段名；第三项非 None 表示该键游戏内不可改，
-# 只用于界面展示，不写进配置表。
+# 逻辑名就是配置文件 game_keys 的字段名。不可改变的键位分两类，都不写进配置表：
+# - 逻辑名为 None：游戏内固定键，界面显示第三项给的物理键；
+# - 逻辑名在 DETECTION_LOCKED_KEYS 里：识别逻辑依赖的键，界面显示默认键，配置里出现也会被删掉。
 GAME_KEY_ROWS = (
     ("呼出鼠标", None, "altleft"),
     ("角色菜单", "character", None),
@@ -410,12 +411,17 @@ class GameKeyDialog(QDialog):
             # "该按键不可用，请重…"，让输入框吃掉行内剩余宽度才放得下整句
             edit.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
-            if key_name is None:
+            if key_name is None or key_name in DETECTION_LOCKED_KEYS:
                 edit.setReadOnly(True)
-                edit.setText(display_key_name(fixed_key))
                 edit.setEnabled(False)
-                edit.setToolTip("游戏内固定按键，不可修改")
                 edit.setAttribute(Qt.WA_InputMethodEnabled, False)
+                if key_name is None:
+                    edit.setText(display_key_name(fixed_key))
+                    edit.setToolTip("游戏内固定按键，不可修改")
+                else:
+                    # 识别依赖键：配置里不保存，界面统一显示默认键
+                    edit.setText(display_key_name(self._defaults.get(key_name, "")))
+                    edit.setToolTip("识别大世界标志依赖该键，请勿在游戏内修改")
             else:
                 capture = KeyCapture(edit, validator=is_valid_key_name)
                 value = self._current.get(key_name) or self._defaults.get(key_name) or ""

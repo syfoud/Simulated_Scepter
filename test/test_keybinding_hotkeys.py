@@ -25,7 +25,7 @@ from tool.gui.game_key_dialog import (
     KeyCapture,
     display_key_name,
 )
-from tool.key_mouse_manager import is_valid_key_name
+from tool.key_mouse_manager import DETECTION_LOCKED_KEYS, is_valid_key_name
 
 
 class KeyCaptureTests(unittest.TestCase):
@@ -400,9 +400,12 @@ class GameKeyDialogTests(unittest.TestCase):
     def test_all_game_rows_present_and_fixed_rows_read_only(self):
         dialog = self.make_dialog()
 
-        editable = [name for _label, name, _fixed in GAME_KEY_ROWS if name]
+        editable = [name for _label, name, _fixed in GAME_KEY_ROWS
+                    if name and name not in DETECTION_LOCKED_KEYS]
+        unchangeable = [row for row in GAME_KEY_ROWS
+                        if row[1] is None or row[1] in DETECTION_LOCKED_KEYS]
         self.assertEqual(len(dialog._captures), len(editable))
-        self.assertEqual(len(editable) + 2, len(GAME_KEY_ROWS))
+        self.assertEqual(len(editable) + len(unchangeable), len(GAME_KEY_ROWS))
         self.assertEqual(dialog.game_keys(), {
             name: self.DEFAULTS.get(name, "") for name in editable})
 
@@ -413,6 +416,20 @@ class GameKeyDialogTests(unittest.TestCase):
         dialog.restore_defaults()
 
         self.assertEqual(dialog.game_keys()["character"], "c")
+
+    def test_detection_locked_row_shows_default_instead_of_saved_value(self):
+        """识别依赖键只展示默认键：旧配置存过别的值也不能在界面上露出来。"""
+        dialog = self.make_dialog(current={**self.DEFAULTS, "role_1": "q"})
+
+        self.assertNotIn("role_1", dialog.game_keys())
+        edits = {}
+        for index in range(dialog.rows_layout.count()):
+            row = dialog.rows_layout.itemAt(index).layout()
+            edits[row.itemAt(0).widget().text()] = row.itemAt(1).widget()
+        locked = edits["切换角色1"]
+        self.assertEqual(locked.text(), "1")
+        self.assertFalse(locked.isEnabled())
+        self.assertTrue(locked.isReadOnly())
 
 
 class SaveHotkeyConfigTests(unittest.TestCase):
@@ -507,6 +524,16 @@ class SaveHotkeyConfigTests(unittest.TestCase):
         self.assertIn("商店", text)
         self.assertIn("停止任务", text)
         self.assertEqual(window.saved["hotkeys"]["stop"], "f5")
+
+    def test_save_drops_detection_locked_game_key(self):
+        """识别依赖键不写进配置表：旧版本存过的值要在保存时清掉。"""
+        window = self.make_window(
+            {"stop": "end"},
+            opt={"debug": False, "game_keys": {**self.DEFAULTS, "role_1": "q"}})
+
+        window.save_hotkey_config()
+
+        self.assertNotIn("role_1", window.saved["game_keys"])
 
     def test_save_is_refused_while_task_running(self):
         window = self.make_window({"stop": "end"}, running=True)

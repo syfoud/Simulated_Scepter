@@ -1466,7 +1466,11 @@ class MainWindow(QMainWindowLog):
         「键位已改但没保存」或只保存了一半的中间状态。
         """
         from tool.gui.game_key_dialog import GAME_KEY_LABELS
-        from tool.key_mouse_manager import normalize_key_name, reload_game_keys
+        from tool.key_mouse_manager import (
+            DETECTION_LOCKED_KEYS,
+            normalize_key_name,
+            reload_game_keys,
+        )
 
         if self.is_task_running():
             QMessageBox.warning(
@@ -1485,6 +1489,9 @@ class MainWindow(QMainWindowLog):
         # 修改里的项会被默认值覆盖，用户之前的自定义就丢了。
         for name, default_value in (load_default_settings().get("game_keys") or {}).items():
             game_keys.setdefault(name, default_value)
+        # 识别依赖键不写进配置表：旧版本存过的值在这里一并清掉
+        for name in DETECTION_LOCKED_KEYS:
+            game_keys.pop(name, None)
         game_keys = {name: normalize_key_name(value) for name, value in game_keys.items()}
 
         warning_message = self._build_key_warning_message(
