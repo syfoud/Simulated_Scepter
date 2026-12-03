@@ -797,31 +797,16 @@ class FateUtils(RouteKernel):
     def add_floor(self):
         self.floor+=1
         self.floor_change = True
-    # @timer
-    #0.2~0.25s
+
+
     def is_run(self,check=True):
         if check:
-            if not self.check("big_world",1801,941, threshold=0.98, fresh=True):
+            if not self.check("big_world",1875.5,332.5, threshold=0.98, fresh=True, pad=1):
                 self.update_state("no_run")
                 return False
-            # 主页标志命中即确认在模拟宇宙大世界里：动作脚本里「大世界」（smartphone）排在
+            # "1" 标志命中即确认在模拟宇宙大世界里：动作脚本里「大世界」（smartphone）排在
             # 「可能处于模拟宇宙中」（big_world）之前，普通大世界不会走到这里
             self.on_universe_entered()
-        # loc_scr = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True)
-        # hsv = cv.cvtColor(loc_scr, cv.COLOR_BGR2HSV)  # 转HSV
-        # lower = np.array([93, 120, 60])  # 90 改成120只剩箭头，但是角色移动过的印记会消失
-        # upper = np.array([97, 255, 255])
-        # mask = cv.inRange(hsv, lower, upper)  # 创建掩膜
-        # sum_blue = np.sum(mask)
-        # scr_bak = deepcopy(scr)
-        # scr[np.min(scr,axis=-1)<=220]=[0,0,0]
-        # scr[np.min(scr,axis=-1)>220]=[255,255,255]
-        # res = 40000 < sum_blue < 65000
-        # if self.tm>0.96:
-        #     res = True
-        # self.screen = deepcopy(scr_bak)
-        # if res:
-        #     self.f_time = 0
         self.update_state("run")
         return True
 

@@ -35,7 +35,7 @@ MATCHED_LOC = (1.0, 2.0)
 # 整图重定位确认后的坐标
 CANDIDATE_LOC = (700.0, 800.0)
 # 等价于动作脚本「可能处于模拟宇宙中」触发器的识别参数
-BIG_WORLD_ARGS = dict(threshold=0.98, fresh=True)
+BIG_WORLD_ARGS = dict(threshold=0.96, fresh=True, pad=1)
 
 
 def make_universe(directions=(None, None), big_world=False, positions=(MATCHED_LOC,), fail_count=0,
@@ -73,7 +73,7 @@ class GetLocMinimapFailureTest(unittest.TestCase):
         self.assertEqual(NOW_LOC, universe.now_loc)
         self.assertEqual(1, universe.minimap_fail_count)
         universe.pos_predictor.update_position.assert_not_called()
-        universe.check.assert_called_once_with("big_world", 1801, 941, **BIG_WORLD_ARGS)
+        universe.check.assert_called_once_with("big_world", 1875.5, 332.5, **BIG_WORLD_ARGS)
         self.assertEqual(1, warning.call_count)
         self.assertIn("小地图识别失败", warning.call_args[0][0])
 
@@ -100,7 +100,7 @@ class GetLocMinimapFailureTest(unittest.TestCase):
         self.assertTrue(result)
         self.assertEqual(NOW_LOC, universe.now_loc)
         universe.pos_predictor.update_position.assert_not_called()
-        universe.check.assert_called_once_with("big_world", 1801, 941, **BIG_WORLD_ARGS)
+        universe.check.assert_called_once_with("big_world", 1875.5, 332.5, **BIG_WORLD_ARGS)
         warning.assert_not_called()
 
     def test_retry_success_uses_new_screenshot(self):

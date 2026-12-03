@@ -63,11 +63,11 @@ from tool.utils.mminimap import PositionPredict  # noqa: E402
 
 # 交互提示检测参数（识别区域与 UniverseUtils.check("interact", mask=MASK["interact_icon"]) 一致）
 INTERACT_THRESHOLD = 0.96
-# big_world 图标：屏幕右侧中部偏下的鼠标右键提示图标，仅在"可自由行动"时可见，用于暂停录制
+# big_world 图标：右侧队伍头像 1 号位的数字徽章，仅在"可自由行动"时可见，用于暂停录制
 # 坐标按 1920x1080 截图记录，原点在左上角
-WORLD_X = 1801
-WORLD_Y = 941
-WORLD_THRESHOLD = 0.98
+WORLD_X = 1875.5
+WORLD_Y = 332.5
+WORLD_THRESHOLD = 0.96
 CROP_PAD = 60
 SCREEN_W = 1920
 SCREEN_H = 1080
