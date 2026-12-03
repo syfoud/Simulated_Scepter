@@ -18,6 +18,7 @@ from tool.thread import ThreadWithException
 from tool.utils.game_window import (
     find_game_window,
     get_client_screen_rect,
+    get_game_window_state,
     get_window_kind,
     is_usable_game_window,
 )
@@ -144,12 +145,9 @@ class WindowRecorder:
                 except Exception as e:
                     CUS_LOGGER.warning(f"删除保存DC失败: {e}")
 
-                try:
-                    if mfc_dc:
-                        mfc_dc.DeleteDC()
-                except Exception as e:
-                    CUS_LOGGER.warning(f"删除MFC DC失败: {e}")
-
+                # hwnd_dc 是 GetWindowDC 借来的窗口 DC，只能由 ReleaseDC 归还。
+                # mfc_dc 只是它的 PyCDC 包装，不拥有句柄；对它 DeleteDC 既不合规，
+                # 窗口在采集途中被关闭时还会稳定抛出“DeleteDC failed”。
                 try:
                     if hwnd_dc:
                         win32gui.ReleaseDC(hwnd, hwnd_dc)
@@ -329,6 +327,9 @@ class WindowRecorder:
         frame_count = 0
         started_at = time.monotonic()
         next_capture = started_at
+        window_state = None
+        probe_at = 0.0
+        stuck_warned = False
         try:
             while self.recording and not self.stop_event.is_set():
                 owner = self.task_owner
@@ -341,6 +342,41 @@ class WindowRecorder:
                         f"{time.monotonic() - started_at:.0f} 秒 / {frame_count} 帧）"
                     )
                     break
+
+                state = get_game_window_state(self.hwnd)
+                if state != window_state:
+                    if state == "minimized":
+                        CUS_LOGGER.info("游戏窗口已最小化，录像暂停写入画面，等待恢复")
+                    elif state == "missing":
+                        CUS_LOGGER.warning("游戏窗口已消失，录像暂停写入画面")
+                    elif window_state in ("minimized", "missing"):
+                        CUS_LOGGER.info("游戏窗口已恢复，继续录像")
+                    window_state = state
+                if state in ("minimized", "missing"):
+                    # 窗口不可见/已消失时没有画面可录；不要用上一帧补时长，
+                    # 否则等待期间会写出一大段冻结画面，把成片拉长。
+                    # 恢复后至少等 5 秒再探测，避开最小化/恢复瞬间的过渡帧。
+                    probe_at = time.monotonic() + 5
+                    stuck_warned = False
+                    next_capture = self._wait_tick(next_capture)
+                    continue
+
+                now = time.monotonic()
+                # 连续 5 秒没有新帧才值得用 PrintWindow 验证；正常加载黑屏远短于这个值
+                if self.capture.frame_age < 5:
+                    probe_at = 0.0
+                    stuck_warned = False
+                elif now >= probe_at:
+                    # 探测无果后 30 秒再试，避免静止画面反复触发 PrintWindow
+                    probe_at = now + 30
+                    if self._probe_window_change() and not stuck_warned:
+                        stuck_warned = True
+                        CUS_LOGGER.warning(
+                            f"连续 {self.capture.frame_age:.1f} 秒没有新画面，"
+                            "但 PrintWindow 显示游戏画面仍在变化，WGC 捕获可能已停滞"
+                            f"（窗口状态: {state}）"
+                        )
+
                 try:
                     # 取走采集线程准备的最新一帧 BGR 画面
                     img_cv = self.capture.read()
@@ -520,14 +556,8 @@ class WindowRecorder:
                 except Exception as e:
                     CUS_LOGGER.warning(f"录制单帧时发生错误: {e}")
 
-                # 固定节拍：每 0.1 秒取一帧，成片按 fps 播放。按绝对时刻对齐，单帧处理耗时不会累积成播放速度漂移。
-                next_capture += 0.1
-                delay = next_capture - time.monotonic()
-                if delay > 0:
-                    time.sleep(delay)
-                else:
-                    # 已经落后一整拍（处理卡住或机器过载），从当前时刻重新起算，不补帧追赶
-                    next_capture = time.monotonic()
+                # 固定节拍：每 0.1 秒取一帧，成片按 fps 播放
+                next_capture = self._wait_tick(next_capture)
 
         except Exception:
             import traceback
@@ -544,6 +574,63 @@ class WindowRecorder:
             # 停止请求在首帧之前到达时不会写入任何画面，留下的空文件无法播放
             if frame_count == 0:
                 self._abort_start()
+
+    def _wait_tick(self, next_capture):
+        """按固定节拍等待到下一拍；落后时从当前时刻重新起算。
+
+        采集每 0.1 秒一拍，成片按 fps 播放。按绝对时刻对齐，单帧处理耗时不会
+        累积成播放速度漂移；已经落后一整拍（处理卡住或机器过载）时不补帧追赶。
+
+        Args:
+            next_capture: 这一拍的原定时刻（time.monotonic）。
+
+        Returns:
+            下一拍的原定时刻。
+        """
+        next_capture += 0.1
+        delay = next_capture - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        else:
+            next_capture = time.monotonic()
+        return next_capture
+
+    def _probe_window_change(self):
+        """用 PrintWindow 连续采样两次，判断窗口画面是否仍在变化。
+
+        只在窗口可见但没有新 WGC 帧时调用。两次采样缩到小尺寸再比较，避免
+        鼠标光标或单个像素的噪声造成误判。
+
+        Returns:
+            True 表示画面在变化（WGC 可能停滞）；False 表示静止或无法判断。
+        """
+        first = self.capture_window_background(self.hwnd)
+        if first is None:
+            CUS_LOGGER.debug("PrintWindow 探测：取不到画面，无法判断")
+            return False
+        time.sleep(0.3)  # 让窗口有机会画出下一帧；只在无新帧时执行
+        if self.capture.frame_age < 0.3:
+            # 探测期间 WGC 已恢复送帧，不需要再判断
+            return False
+        second = self.capture_window_background(self.hwnd)
+        if second is None:
+            CUS_LOGGER.debug("PrintWindow 探测：第二次取帧失败，无法判断")
+            return False
+        if first.shape != second.shape:
+            CUS_LOGGER.debug("PrintWindow 探测：两次画面尺寸不同，按仍在变化处理")
+            return True
+        first_small = cv2.resize(
+            cv2.cvtColor(first, cv2.COLOR_BGR2GRAY), (64, 36))
+        second_small = cv2.resize(
+            cv2.cvtColor(second, cv2.COLOR_BGR2GRAY), (64, 36))
+        if float(first_small.mean()) < 1 and float(second_small.mean()) < 1:
+            CUS_LOGGER.debug("PrintWindow 探测：两次都是全黑，无法判断")
+            return False
+        diff = float(np.mean(np.abs(
+            first_small.astype(np.int16) - second_small.astype(np.int16))))
+        # 0~255 的平均绝对差；静止画面接近 0，动画/加载至少几个灰度级
+        CUS_LOGGER.debug(f"PrintWindow 探测：两次画面平均差异 {diff:.2f}")
+        return diff > 1.0
 
     def stop_recording(self, delete_video=False, battle_count=None, elapsed_time=0, first_plane_weight=0):
         """停止录制
