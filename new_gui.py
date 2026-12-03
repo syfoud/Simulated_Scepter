@@ -744,7 +744,7 @@ class MainWindow(QMainWindowLog):
         self.record_abnormal_first_plane_weight.setChecked(data.get("record_abnormal_first_plane_weight", False))
         self.recording_keep_long_run_checkbox.setChecked(data.get("recording_keep_long_run", False))
         self.recording_keep_long_run_threshold_input.setText(str(data.get("recording_keep_long_run_threshold", 1.2)))
-        self.recording_label_checkbox.setChecked(data.get("record_add_label", False))
+        self.recording_map_checkbox.setChecked(data.get("record_overlay_map", False))
         self.debug_overlay_checkbox.setChecked(data.get("debug_overlay", False))
         for label, value in CAPTURE_BACKEND_CHOICES:
             self.capture_backend_combo.addItem(label, value)
@@ -1006,7 +1006,7 @@ class MainWindow(QMainWindowLog):
         self.debug_group.setVisible(debug_enabled)
         for widget in (self.recording_keep_long_run_checkbox,
                        self.recording_keep_long_run_threshold_input,
-                       self.recording_label_checkbox,
+                       self.recording_map_checkbox,
                        self.debug_overlay_checkbox):
             widget.setEnabled(debug_enabled)
 
@@ -1572,7 +1572,7 @@ class MainWindow(QMainWindowLog):
                 "record_abnormal_first_plane_weight": self.record_abnormal_first_plane_weight.isChecked(),
                 "recording_keep_long_run": self.recording_keep_long_run_checkbox.isChecked(),
                 "recording_keep_long_run_threshold": float(self.recording_keep_long_run_threshold_input.text()),
-                "record_add_label": self.recording_label_checkbox.isChecked(),
+                "record_overlay_map": self.recording_map_checkbox.isChecked(),
                 "debug_overlay": self.debug_overlay_checkbox.isChecked(),
             })
         except (ValueError, OSError) as error:

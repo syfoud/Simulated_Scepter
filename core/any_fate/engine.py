@@ -127,7 +127,7 @@ class AnyFateUniverse(FateUtils):
             window_title="崩坏：星穹铁道",
             window_class_name="UnityWndClass",
             offsets=[10, 50, 10, 10],
-            overlay_map=load_runtime_settings().get("record_add_label", False) and self._show_map,
+            overlay_map=self.opt.get("record_overlay_map", False) and self._show_map,
             simul_instance=self,
         )
         self.auto_attack_breakable=self.opt.get("auto_attack_breakable", False)
