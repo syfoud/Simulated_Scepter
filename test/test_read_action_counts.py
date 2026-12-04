@@ -23,7 +23,7 @@ from importing import load_img
 load_img()
 
 from core.any_fate.engine import AnyFateUniverse  # noqa: E402
-from tool.utils.ocr_num import (  # noqa: E402
+from core.any_fate.ocr_num import (  # noqa: E402
     match_cheat_count_in_region,
     match_locked_roll_count_in_region,
     match_roll_count_in_region,
@@ -111,8 +111,8 @@ class SaveUnmatchedTest(unittest.TestCase):
         # 全黑的空白区域：任何点位都认不到数字
         self.image = np.zeros((1080, 1920, 3), dtype=np.uint8)
         self.save = self.enterContext(
-            patch("tool.utils.ocr_num._save_unmatched_roll_count", Mock(return_value="/tmp/x.png")))
-        self.logger = self.enterContext(patch("tool.utils.ocr_num.CUS_LOGGER", Mock()))
+            patch("core.any_fate.ocr_num._save_unmatched_roll_count", Mock(return_value="/tmp/x.png")))
+        self.logger = self.enterContext(patch("core.any_fate.ocr_num.CUS_LOGGER", Mock()))
 
     def test_probe_does_not_save_an_unmatched_sample(self):
         """先探一遍的时候不落样本、也不打告警。"""
@@ -139,7 +139,7 @@ class LockedRollCountRegionTest(unittest.TestCase):
     def test_centered_number_is_read_from_the_centered_region(self):
         """把模板贴进居中区域左上角 (1490, 705)，它就该认得出这个数字。
 
-        区域是 ``tool/utils/ocr_num.py`` 里写死的 (1490, 705, 1535, 745)，改了就红。
+        区域是 ``core/any_fate/ocr_num.py`` 里写死的 (1490, 705, 1535, 745)，改了就红。
         """
         template = cv2.imread(str(
             Path(__file__).resolve().parents[1] / "resource" / "imgs" / "roll_count_num" / "3.png"))

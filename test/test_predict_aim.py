@@ -16,7 +16,7 @@ from tool.utils.image_tool import load_all_images_from_directory
 ROOT = Path(__file__).resolve().parents[1]
 load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 
-from tool.utils import predict as aim  # noqa: E402
+from core.any_fate import predict as aim  # noqa: E402
 
 
 def make_ring_mask(size=140, center=(70, 70), radius=30, thickness=2):

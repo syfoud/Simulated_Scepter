@@ -9,7 +9,7 @@ from tool.utils.image_tool import find_image_in_folder, load_all_images_from_dir
 ROOT = Path(__file__).resolve().parents[1]
 load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 
-analysis_map = importlib.import_module("tool.utils.analysis_map")
+analysis_map = importlib.import_module("core.any_fate.analysis_map")
 
 
 def tint_bright(template, target):

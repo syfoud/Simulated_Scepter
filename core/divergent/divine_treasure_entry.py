@@ -1,6 +1,6 @@
 """差分宇宙入场、单轮开局和图鉴采集入口。
 
-入场部分不再自建状态机：界面识别与动作写在 `tool/divine_treasure/actions/divine_treasure.json`，
+入场部分不再自建状态机：界面识别与动作写在 `core/divergent/divine_treasure_actions.json`，
 由 `core/common/runtime.py::ScriptKernel` 的 `match_actions` 驱动；本文件只提供两条
 需要程序逻辑的动作（配队、协议校验）。
 """
@@ -17,13 +17,19 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 入口移入 core/divergent 后，直接运行或 worker 子进程的 sys.path[0] 是模块目录；
+# 显式保证仓库根（core/tool 导入）与模块目录（面具/图鉴模块）都可导入。
+ROOT = Path(__file__).resolve().parents[2]
+MODULE_DIR = Path(__file__).resolve().parent
+for _path in (str(ROOT), str(MODULE_DIR)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
 from core.common.runtime import ScriptKernel
 from tool.GLOBAL import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "tool" / "divine_treasure"))  # 面具/图鉴模块已归入子包；worker 子进程的 sys.path[0] 只有仓库根
 STATES = ("home", "mode", "regular", "ranked", "practice", "masks")
 
 # 队伍槽位（「常规演算」页底部）：第一个槽位为空就说明还没配队。
@@ -32,7 +38,7 @@ TEAM_SLOT_POINT = (1149, 967)     # 空槽位，点它弹出「下载角色」�
 TEAM_PRESET_TAB = (425, 132)      # 面板顶部「预设编队」标签
 TEAM_PRESET_FIRST = (299, 279)    # 预设列表第一个（即收藏置顶那支）
 TEAM_EMPTY_SLOT_BOX = (1112, 1186, 931, 1004)  # 空槽位图标的搜索区 [x1, x2, y1, y2]
-TEAM_EMPTY_TEMPLATE = str(ROOT / "tool" / "divine_treasure" / "assets" / "team_empty_slot.png")  # 必须是绝对路径：
+TEAM_EMPTY_TEMPLATE = str(MODULE_DIR / "divine_treasure_assets" / "team_empty_slot.png")  # 必须是绝对路径：
 # find_image_by_name 对带 "/" 的相对路径会拼到 resource/imgs 下，导致永远读不到
 PROTOCOL_BOX = (672, 1246, 879, 953)  # 练习模式页底部「阈值协议 ▼ N」整条（备用区域）
 PROTOCOL_DIGIT_BOX = (1002, 887, 1019, 913)  # 协议数字本身，[x1, y1, x2, y2]，实机采集
@@ -43,14 +49,14 @@ DEFAULT_PROTOCOL = 4                  # 默认目标协议，可用 --protocol �
 # 默认取 4 而不是 5：协议效果逐级叠加，N5 相对 N4 只多「第一位面 1 次惊世奇迹」，代价是
 # 面具愿力需求与方程祝福需求提高；而刷图鉴时战斗时间占比很低，N5 更肉的敌人几乎无感，
 # 对刷事件真正有用的是区域数量（N4 起已给足）。评估见 canon/divine-treasure/_02-乐园漫记玩法.md
-ACTION_SCRIPT = ROOT / "tool" / "divine_treasure" / "actions" / "divine_treasure.json"
+ACTION_SCRIPT = MODULE_DIR / "divine_treasure_actions.json"
 
 # ── 3D 区域（战斗 / 寻路）────────────────────────────────────────────────
 # 不认怪物外观（千奇百怪），只认两个信号：
 #   1. 顶部出现「等级XX xxx团」信息条 = 视野内有怪（等级与名字都会变，只用结构判据）
 #   2. 红圈准星 = 已锁定怪物
 # 小旗子 = 已进入战斗界面，这是判断「打没打起来」最可靠的信号。
-ASSET_DIR = ROOT / "tool" / "divine_treasure" / "assets"
+ASSET_DIR = MODULE_DIR / "divine_treasure_assets"
 BATTLE_FLAG = str(ASSET_DIR / "battle_flag.png")
 LOCK_RING = str(ASSET_DIR / "lock_ring.png")
 MONSTER_INFO_BOX = (500, 0, 1400, 100)   # 顶部怪物信息区 [x1, y1, x2, y2]
@@ -187,7 +193,7 @@ def team_empty_template():
     """
     global _TEAM_EMPTY_TEMPLATE
     if _TEAM_EMPTY_TEMPLATE is None:
-        path = ROOT / "tool" / "divine_treasure" / "assets" / "team_empty_slot.png"
+        path = MODULE_DIR / "divine_treasure_assets" / "team_empty_slot.png"
         # 中文路径用 imdecode，cv2.imread 在 Windows 上会读失败
         _TEAM_EMPTY_TEMPLATE = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)
     return _TEAM_EMPTY_TEMPLATE
@@ -1115,7 +1121,7 @@ def main(default_stage="entry"):
 
         CUS_LOGGER.debug(f"Stage: {args.stage}\nOutput: {output}\nFocus the game within 5 seconds. F8 or switching away stops.", extra={"flush": True})
         worker = subprocess.Popen(
-            [sys.executable, str(ROOT / "divine_treasure_entry.py"), "--worker", "--stage", args.stage,
+            [sys.executable, str(MODULE_DIR / "divine_treasure_entry.py"), "--worker", "--stage", args.stage,
              "--output", str(output)],
             creationflags=subprocess.CREATE_NO_WINDOW,
         )

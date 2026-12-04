@@ -7,11 +7,14 @@ import time
 import cv2
 
 from pathlib import Path
-from tool.log import CUS_LOGGER
-# 直接运行本脚本时保证能导入仓库根目录的入口模块。
+
+# 直接运行本脚本或作为 core.divergent 子模块导入时，都要能导入仓库根与同目录入口模块。
 REPO_ROOT = str(Path(__file__).resolve().parents[2])
-if REPO_ROOT not in sys.path:
-    sys.path.insert(0, REPO_ROOT)
+MODULE_DIR = str(Path(__file__).resolve().parent)
+for _path in (REPO_ROOT, MODULE_DIR):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
 from divine_treasure_entry import (
     capture_game,
     click_game,
@@ -19,6 +22,8 @@ from divine_treasure_entry import (
     read_rows,
     save_evidence,
 )
+
+from tool.log import CUS_LOGGER
 
 BRANCHES = tuple(f"雪鸮面具·{suffix}" for suffix in "序破终极淬绽解霸开超")
 

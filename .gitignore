@@ -36,6 +36,6 @@ utils/mylib/
 update.py
 update.bat
 native/countdown/target/
-tool/_countdown_native.dll
-tool/_countdown_native.so
-tool/_countdown_native.dylib
+core/finger_snap/_countdown_native.dll
+core/finger_snap/_countdown_native.so
+core/finger_snap/_countdown_native.dylib

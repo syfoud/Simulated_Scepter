@@ -22,7 +22,7 @@ def build_native() -> Path:
                     "--target-dir", str(target)], check=True, cwd=ROOT)
     filename = ("countdown_native.dll" if sys.platform == "win32" else
                 "libcountdown_native.dylib" if sys.platform == "darwin" else "libcountdown_native.so")
-    destination = ROOT / "tool" / ("_" + filename.removeprefix("lib"))
+    destination = ROOT / "core" / "finger_snap" / ("_" + filename.removeprefix("lib"))
     shutil.copy2(target / "release" / filename, destination)
     return destination
 

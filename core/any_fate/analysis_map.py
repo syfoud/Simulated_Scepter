@@ -9,7 +9,6 @@ from PIL import Image, ImageDraw, ImageFont
 from route import PATHS
 from tool.log import CUS_LOGGER
 from tool.utils.image_tool import find_image_in_folder
-from core.common.config import load_runtime_settings
 
 
 
@@ -389,13 +388,14 @@ def compute_all_max_steps(nodes, edges, start_idx):
         for c in edges.get(idx, []):
             dp[c] = max(dp[c], dp[idx] + 1)
     return {i: (int(dp[i]) if dp[i] != NEG else -1) for i in ordered}
-def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
+def evaluate_best_single_replacement(nodes, edges, start_idx, battle_weight, t=0.2):
     """尝试将每个节点的权重替换为目标类型权重并返回最佳改进的路径。
 
     Args:
         nodes: build_rightward_graph 返回的节点列表
         edges: 邻接表字典
         start_idx: 起点索引
+        battle_weight: 当前内核配置的战斗格期望，调用方负责读取配置
         t: 期权折扣参数 (0-1)，默认 0.2
 
     Returns:
@@ -407,7 +407,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
         discounted_delta: 期权调整后的增量 (1-t)^k * delta
     """
     baseline_path, baseline_weight, baseline_end_idx = max_weight_path(nodes, edges, start_idx)
-    target_weight = float(load_runtime_settings().get("battle_weight", 1.2)) # 读取战斗格权重实际设定值
+    target_weight = float(battle_weight)  # 战斗格权重由调用方按当前内核配置传入
     steps = compute_all_max_steps(nodes, edges, start_idx)
     best_path = baseline_path
     best_weight = baseline_weight

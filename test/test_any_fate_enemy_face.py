@@ -27,7 +27,7 @@ import numpy as np
 
 from tool.utils.image_tool import load_all_images_from_directory
 
-# 内核在导入期就会读图像记忆切片（例如 tool/utils/predict.py），需要先装载图像缓存
+# 内核在导入期就会读图像记忆切片（例如 core/any_fate/predict.py），需要先装载图像缓存
 ROOT = Path(__file__).resolve().parents[1]
 load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 

@@ -121,7 +121,7 @@ def sampling_session(method):
             values.pop("self")
             context = values.get("context")
             if context is None:
-                from tool.countdown_evaluator import DecisionContext
+                from core.finger_snap.countdown_evaluator import DecisionContext
                 context = DecisionContext("effect", values["state"], 1)
             session = get_session(controller, context)
             if session:
@@ -133,7 +133,7 @@ def sampling_session(method):
 
 
 def get_session(controller, context):
-    from tool.countdown_evaluator import MonteCarloController
+    from core.finger_snap.countdown_evaluator import MonteCarloController
 
     session = getattr(controller, "_native_session", None)
     # 子类/实例覆盖继续使用 Python，避免绕过调用者扩展的规则。
@@ -177,7 +177,7 @@ class NativeSession:
         self.indices = {node: index for index, node in enumerate(self.ids)}
         self.full_mask = sum(1 << node for node in self.ids)
         self._dense_ids = self.ids == list(range(len(self.ids)))
-        from tool.countdown_evaluator import _PATH_SCORE_BONUS_FIELD
+        from core.finger_snap.countdown_evaluator import _PATH_SCORE_BONUS_FIELD
 
         nodes = (Node * len(self.ids))()
         for index, node in enumerate(self.ids):
@@ -263,7 +263,7 @@ class NativeSession:
         return Context(mask, cd, node, cheat, reroll, phase, observed, locked, action)
 
     def unpack_context(self, context):
-        from tool.countdown_evaluator import CountdownState, DecisionContext
+        from core.finger_snap.countdown_evaluator import CountdownState, DecisionContext
 
         return DecisionContext(PHASES[context.phase], CountdownState(
             self.ids[context.node], self.unpack_mask(context.mask), context.cd, context.cheat, context.reroll),
@@ -335,7 +335,7 @@ class NativeSession:
         return None if action < 0 else self.unpack_action(packed.phase, action)
 
     def execute(self, method, values, context):
-        from tool.countdown_evaluator import MCRecommendation
+        from core.finger_snap.countdown_evaluator import MCRecommendation
 
         controller = self.controller
         config = controller.config
@@ -427,5 +427,5 @@ class NativeSession:
 
     @staticmethod
     def stats(value):
-        from tool.countdown_evaluator import MCSampleStats
+        from core.finger_snap.countdown_evaluator import MCSampleStats
         return MCSampleStats(**{field: getattr(value, field) for field in STAT_FIELDS})

@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 from pathlib import Path
 from unittest.mock import patch
 
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     CountdownDecisionAgent,
     DECISION_DP,
     DECISION_MC,
@@ -59,7 +59,7 @@ class CountdownProductionTests(unittest.TestCase):
     def test_finger_snap_only_calls_the_production_decision_interface(self):
         source = (Path(__file__).parents[1] / "core/finger_snap/engine.py").read_text(
             encoding="utf-8")
-        self.assertIn("from tool.countdown_evaluator import", source)
+        self.assertIn("from core.finger_snap.countdown_evaluator import", source)
         self.assertNotIn("evaluate_best_single_replacement", source)
         self.assertNotIn("max_weight_path", source)
         self.assertIn("if not self.debug:", source)
@@ -123,7 +123,7 @@ class CountdownProductionTests(unittest.TestCase):
         import cv2
         import numpy as np
 
-        from tool.utils.analysis_map import detect_infectable_nodes
+        from core.any_fate.analysis_map import detect_infectable_nodes
 
         image = np.zeros((160, 320, 3), np.uint8)
         matches = [{"location": (40, 40), "size": (60, 60)},
@@ -138,7 +138,7 @@ class CountdownProductionTests(unittest.TestCase):
         import cv2
         import numpy as np
 
-        from tool.utils.analysis_map import detect_infectable_nodes
+        from core.any_fate.analysis_map import detect_infectable_nodes
 
         image = np.full((120, 120, 3), (80, 45, 75), np.uint8)
         matches = [{"location": (35, 35), "size": (50, 50)}]

@@ -8,7 +8,7 @@ from tool.utils.image_tool import load_all_images_from_directory
 ROOT = Path(__file__).resolve().parents[1]
 load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 
-analysis_map = importlib.import_module("tool.utils.analysis_map")
+analysis_map = importlib.import_module("core.any_fate.analysis_map")
 engine_module = importlib.import_module("core.iron_blood.engine")
 IronBloodUniverse = engine_module.IronBloodUniverse
 

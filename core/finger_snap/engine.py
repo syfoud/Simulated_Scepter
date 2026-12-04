@@ -9,7 +9,7 @@ from core.any_fate.engine import AnyFateUniverse
 from core.finger_snap.config import (
     EARLY_STOP_FIELDS, MC_SETTING_FIELDS, load_finger_snap_settings,
 )
-from tool.countdown_evaluator import (
+from core.finger_snap.countdown_evaluator import (
     CountdownDecisionAgent,
     DECISION_MC,
     DECISION_WIN_RATE,
@@ -27,7 +27,7 @@ from tool.GLOBAL import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 from core.any_fate.text_key import FATES, text_keys
-from tool.utils.analysis_map import (
+from core.any_fate.analysis_map import (
     build_rightward_graph2,
     compute_start_point_from_crop,
     detect_corner_markers,
@@ -37,7 +37,7 @@ from tool.utils.analysis_map import (
 )
 from tool.utils.Error import NoMatchError
 from tool.utils.image_tool import find_image_by_name
-from tool.utils.ocr_num import (
+from core.any_fate.ocr_num import (
     extract_number,
     match_numbers_in_region,
 )

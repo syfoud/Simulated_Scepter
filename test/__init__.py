@@ -3,7 +3,6 @@
 import atexit
 import os
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
@@ -25,9 +24,6 @@ def _cleanup_test_user_dir():
 
 
 atexit.register(_cleanup_test_user_dir)
-
-# 把被移入子包的模块目录加入导入路径，使测试与脚本模式的导入名一致。
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool" / "divine_treasure"))
 
 # 手动调试脚本：不参与 unittest 自动发现（登记文件名去掉扩展名）。这类脚本读取本机截图、
 # 弹窗显示或接管键鼠，自动执行没有意义甚至阻塞；需要时用 python test/<文件名>.py 手动运行。

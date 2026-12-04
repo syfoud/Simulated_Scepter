@@ -10,9 +10,9 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from core.finger_snap import countdown_evaluator as backend
+from core.finger_snap.countdown_native import load_library
 from test.test_countdown_backend import high_target_map
-from tool import countdown_evaluator as backend
-from tool.countdown_native import load_library
 
 
 class PythonController(backend.MonteCarloController):
@@ -90,15 +90,15 @@ def main():
 
         executable = args.package.resolve()
         archive = CArchiveReader(str(executable)).open_embedded_archive("PYZ-00.pyz")
-        for name in ("tool.countdown_native", "tool.countdown_evaluator"):
+        for name in ("core.finger_snap.countdown_native", "core.finger_snap.countdown_evaluator"):
             module = types.ModuleType(name)
             module.__file__ = str(executable.parent / "_internal" / (name.replace(".", "/") + ".py"))
             module.__package__ = "tool"
             sys.modules[name] = module
             setattr(tool, name.rsplit(".", 1)[1], module)
             exec(archive.extract(name), module.__dict__)
-        backend = sys.modules["tool.countdown_evaluator"]
-        load_library = sys.modules["tool.countdown_native"].load_library
+        backend = sys.modules["core.finger_snap.countdown_evaluator"]
+        load_library = sys.modules["core.finger_snap.countdown_native"].load_library
     results = benchmark(args.budget, args.path_samples, args.backend)
     if args.package:
         results["package"] = str(args.package.resolve())

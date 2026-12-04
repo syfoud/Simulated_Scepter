@@ -5,5 +5,5 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 build = runpy.run_path(str(root / "scripts" / "build_countdown_native.py"))
-binaries = [(str(build["build_native"]()), "tool")]
-datas = [(str(root / "native" / "countdown" / "LICENSE-MT19937"), "tool")]
+binaries = [(str(build["build_native"]()), "core/finger_snap")]
+datas = [(str(root / "native" / "countdown" / "LICENSE-MT19937"), "core/finger_snap")]

@@ -13,7 +13,7 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from typing import Callable, Iterable, Mapping, Optional
 
-from tool.countdown_native import sampling_session
+from core.finger_snap.countdown_native import sampling_session
 
 
 EFFECT_SPREAD = 1
@@ -1426,7 +1426,7 @@ class CountdownDecisionAgent:
 
     def _recommend_dp(self, context: DecisionContext) -> ProductionDecision:
         """以最有利随机结果的精确 DP 轨迹代理当前一步。"""
-        from tool.countdown_dp import ExactCountdownDP
+        from core.finger_snap.countdown_dp import ExactCountdownDP
 
         bonuses = {name: getattr(self.config, field)
                    for name, field in _PATH_SCORE_BONUS_FIELD.items()}
