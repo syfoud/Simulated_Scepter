@@ -7,13 +7,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_25">
      <item>
       <widget class="QLabel" name="label_24">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>运行次数（0代表无限）</string>
+        <string>开始运行任务后，进行</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_max_run_input" />
+      <widget class="QLineEdit" name="Iron_blood_max_run_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_max_run_suffix">
+       <property name="text">
+        <string>局演算后停止程序（默认值 0 表示无限）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -21,13 +50,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_interact_time">
      <item>
       <widget class="QLabel" name="label_interact_time">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>单关交互最长时间（秒）</string>
+        <string>单个区域内，滞留时间超过</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_interact_time_input" />
+      <widget class="QLineEdit" name="Iron_blood_interact_time_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_interact_time_suffix">
+       <property name="text">
+        <string>秒后，暂离重进（默认值 40）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>

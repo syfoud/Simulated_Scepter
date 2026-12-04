@@ -1217,15 +1217,43 @@
                       <layout class="QHBoxLayout" name="focus_reclaim_wait_row">
                        <item>
                         <widget class="QLabel" name="focus_reclaim_wait_label">
+                         <property name="sizePolicy">
+                          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                           <horstretch>0</horstretch>
+                           <verstretch>0</verstretch>
+                          </sizepolicy>
+                         </property>
                          <property name="text">
-                          <string>游戏窗口失焦时，自动重新聚焦的等待秒数（默认600）</string>
+                          <string>游戏窗口失焦后，等待</string>
                          </property>
                         </widget>
                        </item>
-                       <item stretch="1">
+                       <item>
                         <widget class="QLineEdit" name="focus_reclaim_wait_input">
+                         <property name="alignment">
+                          <set>Qt::AlignCenter</set>
+                         </property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>40</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>40</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
                          <property name="placeholderText">
                           <string>600</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="focus_reclaim_wait_suffix">
+                         <property name="text">
+                          <string>秒后自动重新聚焦（默认值 600）</string>
                          </property>
                         </widget>
                        </item>
@@ -1991,7 +2019,7 @@
                      <item>
                       <widget class="QCheckBox" name="record_abnormal_first_plane_weight">
                        <property name="text">
-                        <string>演算开局期望值异常（≤0）时保留视频</string>
+                        <string>演算开局期望值异常（≤ 0）时保留视频</string>
                        </property>
                       </widget>
                      </item>
@@ -2006,24 +2034,40 @@
                       <layout class="QHBoxLayout" name="horizontalLayout_30">
                        <item>
                         <widget class="QLabel" name="recording_threshold_label">
+                         <property name="sizePolicy">
+                          <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+                           <horstretch>0</horstretch>
+                           <verstretch>0</verstretch>
+                          </sizepolicy>
+                         </property>
                          <property name="text">
-                          <string>长时间录像阈值（分钟 / 击杀数）</string>
+                          <string>如果本局演算的 耗时分钟数 / 战斗数（比值）≥</string>
                          </property>
                         </widget>
                        </item>
                        <item>
                         <widget class="QLineEdit" name="recording_keep_long_run_threshold_input">
+                         <property name="alignment">
+                          <set>Qt::AlignCenter</set>
+                         </property>
                          <property name="maximumSize">
                           <size>
-                           <width>90</width>
+                           <width>40</width>
                            <height>16777215</height>
                           </size>
                          </property>
                          <property name="minimumSize">
                           <size>
-                           <width>0</width>
+                           <width>40</width>
                            <height>0</height>
                           </size>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="recording_threshold_suffix">
+                         <property name="text">
+                          <string>，保留本局视频（默认值 1.2）</string>
                          </property>
                         </widget>
                        </item>

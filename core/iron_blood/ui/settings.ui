@@ -8,13 +8,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_del_record_time">
      <item>
       <widget class="QLabel" name="label_del_record_time">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>视频保存需求数（击杀数，默认14；0 保留全部）</string>
+        <string>一局演算结束时，如果总战斗数 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_del_record_time_input" />
+      <widget class="QLineEdit" name="Iron_blood_del_record_time_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_del_record_time_suffix">
+       <property name="text">
+        <string>，保留本局视频（默认值 14）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -22,13 +51,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_16">
      <item>
       <widget class="QLabel" name="label_19">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>第一面至少需求数（默认14）</string>
+        <string>第一位面结束时，如果战斗数 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_first_plane_input" />
+      <widget class="QLineEdit" name="Iron_blood_first_plane_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_first_plane_suffix">
+       <property name="text">
+        <string>，进入第二位面，否则重开（默认值 14）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -36,13 +94,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_22">
      <item>
       <widget class="QLabel" name="label_22">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>第二面至少需求数（默认31）</string>
+        <string>第二位面结束时，如果战斗数 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_second_plane_input" />
+      <widget class="QLineEdit" name="Iron_blood_second_plane_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_second_plane_suffix">
+       <property name="text">
+        <string>，进入第三位面，否则重开（默认值 31）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -50,13 +137,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_battle_weight">
      <item>
       <widget class="QLabel" name="label_battle_weight">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>战斗格权重（默认1.2）</string>
+        <string>战斗格权重：</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_battle_weight_input" />
+      <widget class="QLineEdit" name="Iron_blood_battle_weight_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_battle_weight_suffix">
+       <property name="text">
+        <string>（默认值 1.2）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -64,20 +180,49 @@
     <layout class="QHBoxLayout" name="horizontalLayout_min_weight">
      <item>
       <widget class="QLabel" name="label_min_weight">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>第一面最低期望权重（默认8.0）</string>
+        <string>开局时，如果开局地图的最佳路径期望 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_first_plane_min_weight_input" />
+      <widget class="QLineEdit" name="Iron_blood_first_plane_min_weight_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_min_weight_suffix">
+       <property name="text">
+        <string>，开始正常演算，否则立即重开（默认值 8.0）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
    <item>
     <widget class="QLabel" name="label_iron_blood_manual_header">
      <property name="text">
-      <string>半自动手操设置</string>
+      <string>半自动手操设置 板块</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
@@ -88,13 +233,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_third_plane_pause">
      <item>
       <widget class="QLabel" name="label_third_plane_pause">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>进入第三面时暂停 至少需求数（默认0不启用）</string>
+        <string>进入第三位面时，如果战斗数 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_third_plane_pause_input" />
+      <widget class="QLineEdit" name="Iron_blood_third_plane_pause_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_third_plane_pause_suffix">
+       <property name="text">
+        <string>，停止程序运行（默认值 0 不启用）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -102,13 +276,42 @@
     <layout class="QHBoxLayout" name="horizontalLayout_boss_before_pause">
      <item>
       <widget class="QLabel" name="label_boss_before_pause">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
        <property name="text">
-        <string>进入最终首领格前暂停 至少需求数（默认0不启用）</string>
+        <string>进入最终首领格前，如果战斗数 ≥</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="Iron_blood_boss_before_pause_input" />
+      <widget class="QLineEdit" name="Iron_blood_boss_before_pause_input">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="label_boss_before_pause_suffix">
+       <property name="text">
+        <string>，停止程序运行（默认值 0 不启用）</string>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
