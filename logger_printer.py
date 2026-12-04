@@ -280,7 +280,7 @@ class QMainWindowLog(QMainWindowLoadUI):
         self.Aboutupdatelock.setVisible(not model_exists)
 
         if not model_exists:
-            self.recording_label_checkbox.setEnabled(False)
+            self.recording_map_checkbox.setEnabled(False)
             self.recording_keep_long_run_checkbox.setEnabled(False)
             return False
         return True

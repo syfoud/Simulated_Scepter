@@ -2,7 +2,8 @@
 
 系统在窗口内容更新时把画面送进回调，采集因此不再依赖整屏截图：Pillow 的
 `ImageGrab` 每次都把整个桌面读进内存再裁剪，单帧要 70~90ms，慢的正是这一步。
-回调里只做一次裁剪拷贝，录制线程按自己的节拍取走最新一帧即可。
+回调里只做一次裁剪拷贝，录制线程按自己的节拍取走最新一帧即可；窗口内容静止
+时系统可能不送新帧，取帧方用上一帧补齐节拍（见 read）。
 """
 
 import ctypes
@@ -65,6 +66,8 @@ class WgcCapture:
         self._latest = None
         # 最近一次已被读走的画面；取帧方需要“没有新画面时沿用上一帧”时读它
         self._last_frame = None
+        # 最近一次收到新画面的时刻（time.monotonic），用于判断画面是否长时间没更新
+        self._frame_at = 0.0
         self._copied_at = 0.0
         self._closed = False
         self._control = None
@@ -103,17 +106,27 @@ class WgcCapture:
             raise
 
     def read(self):
-        """取走最新一帧画面，交给调用方独占使用。
+        """取一帧画面；没有新画面时沿用上一帧的副本。
+
+        Windows Graphics Capture 只在窗口有新的合成内容时送帧（Windows 11
+        24H2 起按需更新更明显），静止画面可能连续几个取帧节拍都没有新帧。
+        录制按固定节拍出片，此时必须沿用上一帧；跳过会让成片变短、时间轴与
+        真实用时脱节。
 
         Returns:
-            height x width x 3 的 BGR 数组。
+            height x width x 3 的 BGR 数组，调用方可以就地修改。
 
         Raises:
-            ValueError: 尚未收到任何画面（捕获会话已关闭或从未开始）。
+            ValueError: 尚未收到任何画面（捕获会话从未开始）。
         """
         with self._lock:
             latest = self._latest
             self._latest = None
+            if latest is not None:
+                self._last_frame = latest
+            elif self._last_frame is not None:
+                # 调用方会就地叠加时间戳或地图，复制一份避免改动留到下一拍
+                latest = self._last_frame.copy()
         if latest is None:
             raise ValueError("尚未收到窗口画面")
         return latest
@@ -121,7 +134,8 @@ class WgcCapture:
     def read_latest(self):
         """取最近一帧画面；没有新画面时返回上一次读到的画面。
 
-        录制要判重，读不到新帧算异常；识别只需要“当前画面”，可以沿用上一帧。
+        识别只需要“当前画面”，可以沿用上一帧，也不必为每一拍复制；录制需要
+        就地叠加时间戳或地图，所以用 read() 取得独占的帧。
 
         Returns:
             height x width x 3 的 BGR 数组。
@@ -137,6 +151,13 @@ class WgcCapture:
         if latest is None:
             raise ValueError("尚未收到窗口画面")
         return latest
+
+    @property
+    def frame_age(self):
+        """最近一帧新画面距今的秒数；尚未收到画面时返回无穷大。"""
+        if not self._frame_at:
+            return float("inf")
+        return time.monotonic() - self._frame_at
 
     def stop(self):
         """停止捕获会话，可重复调用。"""
@@ -175,6 +196,7 @@ class WgcCapture:
         # 帧缓冲在回调返回后即失效，必须拷贝出来；第 4 通道是 alpha，丢掉就是 BGR
         with self._lock:
             self._latest = np.ascontiguousarray(pixels[top:bottom, left:right, :3])
+        self._frame_at = now
         self._copied_at = now
 
     def on_closed(self):

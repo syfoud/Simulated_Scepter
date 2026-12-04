@@ -1,6 +1,7 @@
 import ctypes
 import datetime
 import os
+import sys
 import threading
 import time
 
@@ -13,11 +14,13 @@ import win32gui
 import win32ui
 
 from route import PATHS
+from tool.EXTRA import VERSION
 from tool.log import CUS_LOGGER
 from tool.thread import ThreadWithException
 from tool.utils.game_window import (
     find_game_window,
     get_client_screen_rect,
+    get_game_window_state,
     get_window_kind,
     is_usable_game_window,
 )
@@ -32,7 +35,7 @@ def is_remote_session():
 
 
 class WindowRecorder:
-    def __init__(self, output_path=PATHS["video"], handle=None, fps=30.0, window_title=None, window_class_name=None, see_time=False, is_show=False, offsets=None, overlay_map=False, map_alpha=0.7, simul_instance=None, task_owner=None):
+    def __init__(self, output_path=PATHS["video"], handle=None, fps=30.0, window_title=None, window_class_name=None, info_label=False, offsets=None, overlay_map=False, map_alpha=0.7, simul_instance=None, task_owner=None):
         self.output_path = output_path
         # 成片帧率：采集按 0.1 秒固定节拍进行，两者之比即成片的加速倍数
         self.fps = fps
@@ -44,19 +47,12 @@ class WindowRecorder:
         self.out = None
         # Graphics Capture 会话，只在录制期间存在
         self.capture = None
-        self.width = 0
-        self.height = 0
-        self.window_kind = None
-        self.see_time = see_time
-        self.is_show = is_show
+        # 是否在画面左下角叠加运行信息标签
+        self.info_label = info_label
         # 偏移参数，用于收缩录制范围 [left, top, right, bottom]
         if offsets is None:
             offsets = [0, 0, 0, 0]
         self.offsets = offsets
-        self.left_offset = offsets[0]
-        self.top_offset = offsets[1]
-        self.right_offset = offsets[2]
-        self.bottom_offset = offsets[3]
         # 是否叠加地图窗口
         self.overlay_map = overlay_map
         # 地图透明度 (0.0-1.0，1.0为完全不透明)
@@ -144,12 +140,9 @@ class WindowRecorder:
                 except Exception as e:
                     CUS_LOGGER.warning(f"删除保存DC失败: {e}")
 
-                try:
-                    if mfc_dc:
-                        mfc_dc.DeleteDC()
-                except Exception as e:
-                    CUS_LOGGER.warning(f"删除MFC DC失败: {e}")
-
+                # hwnd_dc 是 GetWindowDC 借来的窗口 DC，只能由 ReleaseDC 归还。
+                # mfc_dc 只是它的 PyCDC 包装，不拥有句柄；对它 DeleteDC 既不合规，
+                # 窗口在采集途中被关闭时还会稳定抛出“DeleteDC failed”。
                 try:
                     if hwnd_dc:
                         win32gui.ReleaseDC(hwnd, hwnd_dc)
@@ -213,8 +206,8 @@ class WindowRecorder:
             CUS_LOGGER.error("窗口句柄无效")
             raise ValueError("窗口句柄无效")
 
-        self.window_kind = get_window_kind(self.hwnd)
-        if self.window_kind is None:
+        window_kind = get_window_kind(self.hwnd)
+        if window_kind is None:
             CUS_LOGGER.error("找到的窗口不是受支持的游戏主窗口")
             raise ValueError("找到的窗口不是受支持的游戏主窗口")
 
@@ -231,18 +224,16 @@ class WindowRecorder:
         # 获取窗口位置和尺寸
         try:
             # 云游戏只录制 Edge 客户区；本地客户端保持原窗口矩形逻辑。
-            if self.window_kind == "cloud":
+            if window_kind == "cloud":
                 rect = get_client_screen_rect(self.hwnd)
             else:
                 rect = win32gui.GetWindowRect(self.hwnd)
-            self.left, self.top, self.right, self.bottom = rect
-            self.width = self.right - self.left
-            self.height = self.bottom - self.top
+            left, top, right, bottom = rect
 
             CUS_LOGGER.info(
-                f"窗口类型: {self.window_kind}, 位置: "
-                f"({self.left}, {self.top}, {self.right}, {self.bottom}), "
-                f"尺寸: {self.width}x{self.height}"
+                f"窗口类型: {window_kind}, 位置: "
+                f"({left}, {top}, {right}, {bottom}), "
+                f"尺寸: {right - left}x{bottom - top}"
             )
         except Exception as e:
             CUS_LOGGER.error(f"获取窗口位置失败: {e}")
@@ -259,10 +250,10 @@ class WindowRecorder:
         # 应用偏移后的录制区域（屏幕坐标）。区域换算成帧内坐标、宽高取偶都由采集器完成：
         # 只有拿到实际画面才知道帧的真实范围。
         capture_region = (
-            self.left + self.offsets[0],
-            self.top + self.offsets[1],
-            self.right - self.offsets[2],
-            self.bottom - self.offsets[3],
+            left + self.offsets[0],
+            top + self.offsets[1],
+            right - self.offsets[2],
+            bottom - self.offsets[3],
         )
         # 此处 0.1 为采集节拍：每 0.1 秒取一帧，成片按 fps 播放，因此成片是 fps × 0.1 倍速。
         # 录制与游戏运行同时进行，采集越密越贵：整屏拷贝、编码以及和游戏抢 CPU 都随帧数增长。
@@ -329,6 +320,9 @@ class WindowRecorder:
         frame_count = 0
         started_at = time.monotonic()
         next_capture = started_at
+        window_state = None
+        probe_at = 0.0
+        stuck_warned = False
         try:
             while self.recording and not self.stop_event.is_set():
                 owner = self.task_owner
@@ -341,193 +335,58 @@ class WindowRecorder:
                         f"{time.monotonic() - started_at:.0f} 秒 / {frame_count} 帧）"
                     )
                     break
+
+                state = get_game_window_state(self.hwnd)
+                if state != window_state:
+                    if state == "minimized":
+                        CUS_LOGGER.info("游戏窗口已最小化，录像暂停写入画面，等待恢复")
+                    elif state == "missing":
+                        CUS_LOGGER.warning("游戏窗口已消失，录像暂停写入画面")
+                    elif window_state in ("minimized", "missing"):
+                        CUS_LOGGER.info("游戏窗口已恢复，继续录像")
+                    window_state = state
+                if state in ("minimized", "missing"):
+                    # 窗口不可见/已消失时没有画面可录；不要用上一帧补时长，
+                    # 否则等待期间会写出一大段冻结画面，把成片拉长。
+                    # 恢复后至少等 5 秒再探测，避开最小化/恢复瞬间的过渡帧。
+                    probe_at = time.monotonic() + 5
+                    stuck_warned = False
+                    next_capture = self._wait_tick(next_capture)
+                    continue
+
+                now = time.monotonic()
+                # 连续 5 秒没有新帧才值得用 PrintWindow 验证；正常加载黑屏远短于这个值
+                if self.capture.frame_age < 5:
+                    probe_at = 0.0
+                    stuck_warned = False
+                elif now >= probe_at:
+                    # 探测无果后 30 秒再试，避免静止画面反复触发 PrintWindow
+                    probe_at = now + 30
+                    if self._probe_window_change() and not stuck_warned:
+                        stuck_warned = True
+                        CUS_LOGGER.warning(
+                            f"连续 {self.capture.frame_age:.1f} 秒没有新画面，"
+                            "但 PrintWindow 显示游戏画面仍在变化，WGC 捕获可能已停滞"
+                            f"（窗口状态: {state}）"
+                        )
+
                 try:
                     # 取走采集线程准备的最新一帧 BGR 画面
                     img_cv = self.capture.read()
 
-                    # 检查是否需要叠加地图窗口
+                    label_height = self._draw_label(img_cv) if self.info_label else 0
                     if self.overlay_map:
-                        # 尝试查找地图窗口（"Map"窗口）
-                        map_hwnd = win32gui.FindWindow(None, "Map")
-                        if map_hwnd:
-                            try:
-                                # 使用后台截图方式获取地图窗口图像
-                                map_img_cv = self.capture_window_background(map_hwnd)
-
-                                if map_img_cv is not None:
-                                    # 进一步缩小地图图像尺寸
-                                    map_scale = 0.3  # 缩放到原图的30%
-                                    map_resized_width = int(img_cv.shape[1] * map_scale)  # 基于主窗口宽度计算
-                                    map_resized_height = int(map_resized_width * (map_img_cv.shape[0] / map_img_cv.shape[1]))  # 保持比例
-                                    map_img_resized = cv2.resize(map_img_cv, (map_resized_width, map_resized_height))
-                                    # 动态读取内核实例的state属性并绘制到地图图像上
-                                    if self.simul_instance is not None and self.simul_instance.state is not None:
-                                        state_text = "state:" + str(self.simul_instance.state)
-                                        font = cv2.FONT_HERSHEY_SIMPLEX
-                                        font_scale = 0.8
-                                        font_thickness = 1
-                                        text_color = (0, 255, 0)
-                                        cv2.putText(map_img_resized,
-                                                  state_text,
-                                                  (5, 15),  # 固定位置，避免计算文本尺寸
-                                                  font,
-                                                  font_scale,
-                                                  text_color,
-                                                  font_thickness)
-                                        if self.simul_instance.now_map is not None:
-                                            state_text = "map:" + str(self.simul_instance.now_map)
-                                            cv2.putText(map_img_resized,
-                                                        state_text,
-                                                        (5, 40),
-                                                        font,
-                                                        font_scale,
-                                                        (0, 0, 255),
-                                                        font_thickness)
-
-                                    # 将调整后的地图图像叠加到主图像的左下角上方（带透明度）
-                                    margin = 10
-                                    # 计算时间戳区域的高度
-                                    # 预先计算时间戳尺寸，以便地图放置在时间戳上方
-                                    if self.see_time:
-                                        current_date = datetime.datetime.now().strftime("%Y-%m-%d")
-                                        current_time = datetime.datetime.now().strftime("%H:%M:%S")
-
-                                        # 配置参数
-                                        font_scale = 0.5
-                                        font_thickness = 2
-                                        font = cv2.FONT_HERSHEY_SIMPLEX
-                                        line_spacing = 15
-                                        h_padding = 6
-                                        v_padding = 20
-
-                                        # 获取文本尺寸
-                                        (text_width1, text_height1), _ = cv2.getTextSize(current_date, font, font_scale, font_thickness)
-                                        (text_width2, text_height2), _ = cv2.getTextSize(current_time, font, font_scale, font_thickness)
-
-                                        # 计算最大宽度和总高度
-                                        max_text_width = max(text_width1, text_height2)
-                                        total_text_height = text_height1 + text_height2 + line_spacing
-
-                                        # 优化背景框尺寸计算
-                                        rect_width = max_text_width + h_padding * 2
-                                        rect_height = total_text_height + v_padding * 2
-
-                                        # 将地图放在时间戳上方
-                                        timestamp_bottom_y = img_cv.shape[0] - 5
-                                        timestamp_top_y = timestamp_bottom_y - rect_height
-                                        map_bottom_y = timestamp_top_y - margin  # 地图在时间戳上方，留出间距
-                                        map_top_y = map_bottom_y - map_resized_height
-
-                                        # 确保地图在窗口范围内
-                                        if map_top_y > margin:  # 如果地图放置在时间戳上方后仍在窗口内
-                                            # 实现透明度叠加
-                                            roi = img_cv[map_top_y:map_bottom_y, margin:margin+map_resized_width]
-                                            # 将地图图像转换为相同数据类型
-                                            map_img_resized = map_img_resized.astype(np.float32)
-                                            roi = roi.astype(np.float32)
-                                            # 使用加权叠加实现透明效果
-                                            cv2.addWeighted(map_img_resized, self.map_alpha, roi, 1-self.map_alpha, 0, roi)
-                                            # 转换回uint8并更新原图像
-                                            img_cv[map_top_y:map_bottom_y, margin:margin+map_resized_width] = roi.astype(np.uint8)
-                                        else:
-                                            # 如果放不下，则不叠加地图
-                                            pass
-                                    else:
-                                        # 如果不需要时间戳，将地图放在左下角（带透明度）
-                                        roi = img_cv[img_cv.shape[0]-map_resized_height-margin:img_cv.shape[0]-margin,
-                                                    margin:margin+map_resized_width]
-                                        # 将地图图像转换为相同数据类型
-                                        map_img_resized = map_img_resized.astype(np.float32)
-                                        roi = roi.astype(np.float32)
-                                        # 使用加权叠加实现透明效果
-                                        cv2.addWeighted(map_img_resized, self.map_alpha, roi, 1-self.map_alpha, 0, roi)
-                                        # 转换回uint8并更新原图像
-                                        img_cv[img_cv.shape[0]-map_resized_height-margin:img_cv.shape[0]-margin,
-                                              margin:margin+map_resized_width] = roi.astype(np.uint8)
-                                else:
-                                    CUS_LOGGER.warning("后台获取地图窗口失败，跳过叠加")
-                            except Exception as e:
-                                CUS_LOGGER.warning(f"叠加地图窗口失败: {e}")
-                                # 如果叠加地图失败，继续录制主窗口
-                                pass
-
-                    # 添加时间戳（如果需要）
-                    if self.see_time:
-                        current_date = datetime.datetime.now().strftime("%Y-%m-%d")
-                        current_time = datetime.datetime.now().strftime("%H:%M:%S")
-
-                        # 配置参数
-                        font_scale = 0.5
-                        font_thickness = 2
-                        font = cv2.FONT_HERSHEY_SIMPLEX
-                        line_spacing = 15
-                        h_padding = 25
-                        v_padding = 8
-
-                        # 获取文本尺寸
-                        (text_width1, text_height1), _ = cv2.getTextSize(current_date, font, font_scale, font_thickness)
-                        (text_width2, text_height2), _ = cv2.getTextSize(current_time, font, font_scale, font_thickness)
-
-                        # 计算最大宽度和总高度
-                        max_text_width = max(text_width1, text_width2)
-                        total_text_height = text_height1 + text_height2 + line_spacing
-
-                        # 优化背景框尺寸计算
-                        rect_width = max_text_width + h_padding * 2
-                        rect_height = total_text_height + v_padding * 2
-
-                        # 计算左下角位置（紧贴左下角）
-                        bottom_y = img_cv.shape[0]
-                        left_x = 0
-
-                        # 绘制黑色背景矩形
-                        cv2.rectangle(img_cv,
-                                      (left_x, bottom_y - rect_height),
-                                      (left_x + rect_width, bottom_y),
-                                      (0, 0, 0),
-                                      -1)
-
-                        # 优化文字绘制位置
-                        line1_y = bottom_y - rect_height + v_padding + text_height1
-                        line2_y = line1_y + text_height2 + line_spacing
-
-                        cv2.putText(img_cv, current_date,
-                                    (left_x + h_padding, line1_y),
-                                    font,
-                                    font_scale,
-                                    (255, 255, 255),
-                                    font_thickness)
-
-                        cv2.putText(img_cv, current_time,
-                                    (left_x + h_padding, line2_y),
-                                    font,
-                                    font_scale,
-                                    (255, 255, 255),
-                                    font_thickness)
+                        self._overlay_map(img_cv, label_height)
 
                     # 写入视频文件
                     self.out.write(img_cv)
                     frame_count += 1
 
-                    if self.is_show:
-                        # 实时显示当前帧
-                        cv2.imshow('Window Recorder', img_cv)
-                        if cv2.waitKey(1) & 0xFF == ord('q'):
-                            CUS_LOGGER.info("用户按 q 键，停止录制")
-                            self.stop_recording()
-                            break
-
                 except Exception as e:
                     CUS_LOGGER.warning(f"录制单帧时发生错误: {e}")
 
-                # 固定节拍：每 0.1 秒取一帧，成片按 fps 播放。按绝对时刻对齐，单帧处理耗时不会累积成播放速度漂移。
-                next_capture += 0.1
-                delay = next_capture - time.monotonic()
-                if delay > 0:
-                    time.sleep(delay)
-                else:
-                    # 已经落后一整拍（处理卡住或机器过载），从当前时刻重新起算，不补帧追赶
-                    next_capture = time.monotonic()
+                # 固定节拍：每 0.1 秒取一帧，成片按 fps 播放
+                next_capture = self._wait_tick(next_capture)
 
         except Exception:
             import traceback
@@ -544,6 +403,143 @@ class WindowRecorder:
             # 停止请求在首帧之前到达时不会写入任何画面，留下的空文件无法播放
             if frame_count == 0:
                 self._abort_start()
+
+    def _label_text(self):
+        """信息标签第二行：版本、运行环境、轮回数与当前内核状态。"""
+        instance = self.simul_instance
+        if instance is None:
+            count = kernel = script = state = "-"
+        else:
+            count = instance.count
+            # core.<模块>.engine 的倒数第二段即内核配置名，如 iron_blood
+            module = type(instance).__module__
+            kernel = module.split(".")[-2] if "." in module else module
+            script = os.path.basename(instance.default_json_path)
+            state = instance.state
+        runtime_env = "Frozen" if getattr(sys, "frozen", False) else "Source"
+        return (
+            f"Simulated Scepter, version: v{VERSION}, runtime_env: {runtime_env}, "
+            f"count: {count}, kernel: {kernel}, script: {script}, state: {state}"
+        )
+
+    def _draw_label(self, frame):
+        """把当前时间与运行信息画到画面左下角，返回标签高度。"""
+        lines = (
+            datetime.datetime.now().strftime("%Y.%m.%d %H:%M:%S"),
+            self._label_text(),
+        )
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        font_thickness = 1
+        font_scale = 0.7
+        line_spacing = 15
+        h_padding = 12
+        v_padding = 8
+        sizes = [cv2.getTextSize(line, font, font_scale, font_thickness)[0]
+                 for line in lines]
+        max_text_width = max(width for width, _ in sizes)
+        max_width = frame.shape[1] - h_padding * 2
+        if max_text_width > max_width:
+            # 画面较窄时整体缩小字号，避免第二行被截断
+            font_scale *= max_width / max_text_width
+            sizes = [cv2.getTextSize(line, font, font_scale, font_thickness)[0]
+                     for line in lines]
+        rect_height = sum(height for _, height in sizes) + line_spacing + v_padding * 2
+        bottom_y = frame.shape[0]
+        line1_y = bottom_y - rect_height + v_padding + sizes[0][1]
+        line2_y = line1_y + sizes[1][1] + line_spacing
+        # 每行只在自己的文字宽度上铺黑底，避免短的第一行拖出长长的黑块
+        for (width, height), y in zip(sizes, (line1_y, line2_y)):
+            cv2.rectangle(frame, (0, y - height - v_padding),
+                          (width + h_padding * 2, y + v_padding), (0, 0, 0), -1)
+        for line, y in zip(lines, (line1_y, line2_y)):
+            cv2.putText(frame, line, (h_padding, y), font, font_scale,
+                        (255, 255, 255), font_thickness, cv2.LINE_AA)
+        return rect_height
+
+    def _overlay_map(self, frame, label_height):
+        """把标题为 Map 的调试地图窗口半透明叠加到标签上方。"""
+        map_hwnd = win32gui.FindWindow(None, "Map")
+        if not map_hwnd:
+            return
+        try:
+            map_img = self.capture_window_background(map_hwnd)
+            if map_img is None:
+                CUS_LOGGER.warning("后台获取地图窗口失败，跳过叠加")
+                return
+            map_width = int(frame.shape[1] * 0.3)
+            map_height = int(map_width * map_img.shape[0] / map_img.shape[1])
+            map_img = cv2.resize(map_img, (map_width, map_height))
+            if self.simul_instance is not None and self.simul_instance.now_map is not None:
+                cv2.putText(map_img, "map:" + str(self.simul_instance.now_map),
+                            (5, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 1,
+                            cv2.LINE_AA)
+            margin = 10
+            top = frame.shape[0] - label_height - margin - map_height
+            if top <= margin:
+                return
+            roi = frame[top:top + map_height, margin:margin + map_width]
+            blended = cv2.addWeighted(map_img.astype(np.float32), self.map_alpha,
+                                      roi.astype(np.float32), 1 - self.map_alpha, 0)
+            frame[top:top + map_height, margin:margin + map_width] = blended.astype(np.uint8)
+        except Exception as e:
+            CUS_LOGGER.warning(f"叠加地图窗口失败: {e}")
+
+    def _wait_tick(self, next_capture):
+        """按固定节拍等待到下一拍；落后时从当前时刻重新起算。
+
+        采集每 0.1 秒一拍，成片按 fps 播放。按绝对时刻对齐，单帧处理耗时不会
+        累积成播放速度漂移；已经落后一整拍（处理卡住或机器过载）时不补帧追赶。
+
+        Args:
+            next_capture: 这一拍的原定时刻（time.monotonic）。
+
+        Returns:
+            下一拍的原定时刻。
+        """
+        next_capture += 0.1
+        delay = next_capture - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        else:
+            next_capture = time.monotonic()
+        return next_capture
+
+    def _probe_window_change(self):
+        """用 PrintWindow 连续采样两次，判断窗口画面是否仍在变化。
+
+        只在窗口可见但没有新 WGC 帧时调用。两次采样缩到小尺寸再比较，避免
+        鼠标光标或单个像素的噪声造成误判。
+
+        Returns:
+            True 表示画面在变化（WGC 可能停滞）；False 表示静止或无法判断。
+        """
+        first = self.capture_window_background(self.hwnd)
+        if first is None:
+            CUS_LOGGER.debug("PrintWindow 探测：取不到画面，无法判断")
+            return False
+        time.sleep(0.3)  # 让窗口有机会画出下一帧；只在无新帧时执行
+        if self.capture.frame_age < 0.3:
+            # 探测期间 WGC 已恢复送帧，不需要再判断
+            return False
+        second = self.capture_window_background(self.hwnd)
+        if second is None:
+            CUS_LOGGER.debug("PrintWindow 探测：第二次取帧失败，无法判断")
+            return False
+        if first.shape != second.shape:
+            CUS_LOGGER.debug("PrintWindow 探测：两次画面尺寸不同，按仍在变化处理")
+            return True
+        first_small = cv2.resize(
+            cv2.cvtColor(first, cv2.COLOR_BGR2GRAY), (64, 36))
+        second_small = cv2.resize(
+            cv2.cvtColor(second, cv2.COLOR_BGR2GRAY), (64, 36))
+        if float(first_small.mean()) < 1 and float(second_small.mean()) < 1:
+            CUS_LOGGER.debug("PrintWindow 探测：两次都是全黑，无法判断")
+            return False
+        diff = float(np.mean(np.abs(
+            first_small.astype(np.int16) - second_small.astype(np.int16))))
+        # 0~255 的平均绝对差；静止画面接近 0，动画/加载至少几个灰度级
+        CUS_LOGGER.debug(f"PrintWindow 探测：两次画面平均差异 {diff:.2f}")
+        return diff > 1.0
 
     def stop_recording(self, delete_video=False, battle_count=None, elapsed_time=0, first_plane_weight=0):
         """停止录制
@@ -648,7 +644,6 @@ class WindowRecorder:
 if __name__ == "__main__":
     try:
         window_title = "崩坏：星穹铁道"
-        output_file = PATHS["video"]
         fps = 10
 
         CUS_LOGGER.info("=== 窗口录制器测试 (带透明度地图叠加) ===")
@@ -659,14 +654,13 @@ if __name__ == "__main__":
 
         # 创建带透明度的地图叠加录制器
         recorder = WindowRecorder(
-            output_path=output_file,
             fps=fps,
             window_title=window_title,
             window_class_name="UnityWndClass",
             offsets=[10, 50, 10, 10],
             overlay_map=True,      # 启用地图叠加
             map_alpha=0.6,         # 60%透明度
-            see_time=True          # 显示时间戳
+            info_label=True        # 显示运行信息标签
         )
 
         recorder.start_recording()

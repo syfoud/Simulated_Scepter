@@ -133,8 +133,8 @@ class GuiPreferencesTests(unittest.TestCase):
             self.set_mode(debug)
             self.assertEqual(self.gui.test_btn.isHidden(), not debug)
             self.assertEqual(self.gui.kernel_buttons.isHidden(), debug)
-            # 录像开关已移到各内核配置窗口，主界面只剩标签选项，随调试模式启用
-            self.assertEqual(self.gui.recording_label_checkbox.isEnabled(), debug)
+            # 录像与信息标签开关已移到各内核配置窗口，主界面只剩地图叠加选项，随调试模式启用
+            self.assertEqual(self.gui.recording_map_checkbox.isEnabled(), debug)
 
     def test_long_script_names_leave_most_width_for_logs(self):
         self.gui.init_script_controls()

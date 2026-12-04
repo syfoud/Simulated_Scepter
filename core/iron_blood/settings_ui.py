@@ -24,9 +24,12 @@ class SettingsDialog(BaseDialog):
         self.runtime = RuntimeSettings(data, self)
         self.content_layout.addWidget(self.runtime)
         self.record_checkbox = self.runtime.add_record_checkbox("录制铁血战士视频")
+        authorized = advanced_user_file_exists()
         self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(advanced_user_file_exists())
+        self.record_checkbox.setEnabled(authorized)
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
+        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
+        ui.Record_label_checkbox.setEnabled(authorized)
         ui.Iron_blood_del_record_time_input.setText(str(data.get("del_record_time", 14)))
         for key, default, field in (
             ("first_plane", 14, "first_plane"), ("second_plane", 31, "second_plane"),
@@ -48,6 +51,7 @@ class SettingsDialog(BaseDialog):
         ui = self.section
         values = {
             "record": self.record_checkbox.isChecked(),
+            "record_add_label": ui.Record_label_checkbox.isChecked(),
             "del_record_time": int(ui.Iron_blood_del_record_time_input.text()),
         }
         for key, field, convert in (
@@ -106,12 +110,12 @@ class SettingsDialog(BaseDialog):
         msg.setWindowTitle("警告（本窗口仅会弹出一次）")
         msg.setText("修改权重前请先阅读以下内容：\n\n"
                     "1、权重原理：\n"
-                    "        在铁血战士程序中，“权重”表示某一类型的格子内遇到的战斗数量期望。不同类型的格子拥有不同的权重，例如战斗格默认为1.2（85%概率刷出单怪、10%概率刷出双怪、5%概率刷出三怪），精英格为1（必定单怪），交易格为0（必定无怪）等等，详见“常见问题与更新日志”。权杖会根据权重选择最优路径、骰子最佳替换节点。\n\n"
+                    "        在铁血战士程序中，“权重”表示某一类型的格子内遇到的战斗数量期望。不同类型的格子拥有不同的权重，例如战斗格默认为1.2（85%概率刷出单怪、10%概率刷出双怪、5%概率刷出三怪），精英格为1（必定单怪），交易格为0（必定无怪）等等，详见QQ群内的“常见问题文档”。权杖会根据权重选择最优路径、骰子最佳替换节点。\n\n"
                     "2、修改战斗格权重的影响：\n"
                     "        本质是为了多战收益而增大断战风险。作者认为，提高战斗格的权重不能提高战斗数的分布，因为大数定律确保了这个数一定收敛于期望附近，改激进并不会对一局产生有益的帮助，只能有助于更早的重开。\n\n"
                     "3、其他因素：\n"
                     "        在没有骰子替换战斗的前提下，这个模型基本没有问题。但是，某个位置的期望还应该叠加上这条路径上自然产生的替换战斗的差分的期望。本模型尚未考虑该因素。\n\n"
-                    "        若尝试修改此项，需同时修改下方的“第一面最低期望权重”以匹配。计算方法：新权重 = 原权重 + 一面平均战斗格数量 × 战斗格权重变化量。可以尝试多种组合，比较轮回结果的进二面+三面概率，选择适合自己的最佳组合。")
+                    "        若尝试修改此项，须同时修改下方的“开局地图最佳路径期望”最小值的设置项以匹配。计算方法：新期望设定值 = 原期望设定值 + 第一位面平均战斗格数量 × 战斗格权重变化量。可以尝试多种组合，比较轮回结果的进二面+三面概率，选择适合自己的最佳组合。")
         ok_button = msg.button(QMessageBox.Ok)
         if ok_button is not None:
             ok_button.setText("我已知悉")

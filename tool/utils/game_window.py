@@ -75,6 +75,28 @@ def is_usable_game_window(hwnd: int) -> bool:
     return right > left and bottom > top
 
 
+def get_game_window_state(hwnd: int) -> str:
+    """返回游戏窗口当前是前台、后台、最小化还是已消失。
+
+    状态按“能否取到窗口画面”划分。最小化窗口即使 IsWindowVisible 仍为真，也不会
+    被合成；被隐藏的窗口同样取不到画面，因此一并按 minimized 处理。
+
+    Args:
+        hwnd: 候选游戏窗口句柄。
+
+    Returns:
+        ``foreground`` / ``background`` / ``minimized`` / ``missing`` 之一。
+    """
+    if not hwnd or not win32gui.IsWindow(hwnd) or get_window_kind(hwnd) is None:
+        return "missing"
+    # 先判最小化/隐藏：最小化时 IsWindowVisible 仍为 True
+    if win32gui.IsIconic(hwnd) or not win32gui.IsWindowVisible(hwnd):
+        return "minimized"
+    if win32gui.GetForegroundWindow() == hwnd:
+        return "foreground"
+    return "background"
+
+
 def inspect_game_window(hwnd: int) -> GameWindow | None:
     kind = get_window_kind(hwnd)
     if kind is None:

@@ -19,7 +19,6 @@ from core.common.runtime import ScriptKernel  # noqa: E402
 class DebugMapWindowTest(unittest.TestCase):
     def setUp(self):
         self.manager = Mock()
-        self.enterContext(patch.object(fate_utils, "set_forground"))
         self.enterContext(patch.object(fate_utils, "key_mouse_manager", self.manager))
         self.enterContext(patch.object(fate_utils, "PositionPredict"))
         self.enterContext(patch.object(ScriptKernel, "__init__", lambda self: setattr(self, "hwnd", None)))

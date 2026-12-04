@@ -819,8 +819,9 @@
         "name": "处于模拟宇宙中",
         "trigger":{
             "photo": "big_world",
-            "pos": {"x":1801,"y":941},
-            "threshold":0.98
+            "pos": {"x":1875.5,"y":332.5},
+            "threshold":0.98,
+            "pad":1
         },
         "actions":
         [

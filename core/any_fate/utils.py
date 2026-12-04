@@ -15,16 +15,13 @@ import win32api
 import win32con
 
 from core.any_fate.text_key import FATES, text_keys
-from core.common.runtime import ScriptKernel, set_forground, sprint
+from core.common.runtime import RouteKernel, sprint
 from route import PATHS
 from tool import GLOBAL
 from tool.GLOBAL import factor, key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.mask import MASK
-from tool.settings import load_settings
 from tool.thread import ThreadWithException
-from tool.utils.Error import NormalEndError
-from tool.utils.game_window import get_window_kind
 from tool.utils.image_tool import find_image_by_name, find_image_in_folder
 from tool.utils.minimap_util import (
     MINIMAP_RADIUS,
@@ -39,10 +36,10 @@ from tool.utils.minimap_util import (
 from tool.utils.mminimap import PositionPredict
 from core.any_fate.ocr_num import match_skill_numbers_in_region
 from core.any_fate.predict import get_text_position, predict
-from tool.utils.tool import get_dis, get_hwnd_and_text
+from tool.utils.tool import get_dis
 
 
-class FateUtils(ScriptKernel):
+class FateUtils(RouteKernel):
     """寰宇命途内核的公共基类。
 
     负责地图识别、寻路、事件与祝福交互；命途与录像等差异留给子类。
@@ -800,31 +797,16 @@ class FateUtils(ScriptKernel):
     def add_floor(self):
         self.floor+=1
         self.floor_change = True
-    # @timer
-    #0.2~0.25s
+
+
     def is_run(self,check=True):
         if check:
-            if not self.check("big_world",1801,941, threshold=0.98, fresh=True):
+            if not self.check("big_world",1875.5,332.5, threshold=0.98, fresh=True, pad=1):
                 self.update_state("no_run")
                 return False
-            # 主页标志命中即确认在模拟宇宙大世界里：动作脚本里「大世界」（smartphone）排在
+            # "1" 标志命中即确认在模拟宇宙大世界里：动作脚本里「大世界」（smartphone）排在
             # 「可能处于模拟宇宙中」（big_world）之前，普通大世界不会走到这里
             self.on_universe_entered()
-        # loc_scr = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True)
-        # hsv = cv.cvtColor(loc_scr, cv.COLOR_BGR2HSV)  # 转HSV
-        # lower = np.array([93, 120, 60])  # 90 改成120只剩箭头，但是角色移动过的印记会消失
-        # upper = np.array([97, 255, 255])
-        # mask = cv.inRange(hsv, lower, upper)  # 创建掩膜
-        # sum_blue = np.sum(mask)
-        # scr_bak = deepcopy(scr)
-        # scr[np.min(scr,axis=-1)<=220]=[0,0,0]
-        # scr[np.min(scr,axis=-1)>220]=[255,255,255]
-        # res = 40000 < sum_blue < 65000
-        # if self.tm>0.96:
-        #     res = True
-        # self.screen = deepcopy(scr_bak)
-        # if res:
-        #     self.f_time = 0
         self.update_state("run")
         return True
 
@@ -1820,23 +1802,28 @@ class FateUtils(ScriptKernel):
                 key_mouse_manager.click_point(960, 540)
         if self.target_type == 3:
             CUS_LOGGER.info("何不…让愤怒…焚化命运…？卡…厄斯……")
-            for i in range(9):
-                self.get_screen()
-                if not self.is_run():
-                    CUS_LOGGER.info("沿着我们的足迹……写下前所未有的结局。")
-                    return
-                if self.check("interact", mask=MASK["interact_icon"], threshold=0.96):
-                    CUS_LOGGER.info("那一定是个不同以往的浪漫故事。")
-                    key_mouse_manager.press("interact", force=True)
-                    key_mouse_manager.wait()
-                    if self.nof(must_be='tp'):
+            # 文字定位终点：九次前进仍没有交互按钮就再来一轮，每轮都会重新寻找「觐见装置」，
+            # 而不是立刻交回地图寻路、朝黄色终点转身后再走回来
+            for n in range(3):
+                if n:
+                    CUS_LOGGER.warning("仍未出现交互按钮，重新寻找觐见装置")
+                for i in range(9):
+                    self.get_screen()
+                    if not self.is_run():
+                        CUS_LOGGER.info("沿着我们的足迹……写下前所未有的结局。")
                         return
-                if not self.is_run():
-                    return
-                if i in [0, 4]:
-                    self.move_to_end(mode=1,device=1)
-                key_mouse_manager.press("move_w")
-                key_mouse_manager.wait()
+                    if self.check("interact", mask=MASK["interact_icon"], threshold=0.96):
+                        CUS_LOGGER.info("那一定是个不同以往的浪漫故事。")
+                        key_mouse_manager.press("interact", force=True)
+                        key_mouse_manager.wait()
+                        if self.nof(must_be='tp'):
+                            return
+                    if not self.is_run():
+                        return
+                    if i in [0, 4]:
+                        self.move_to_end(mode=1,device=1)
+                    key_mouse_manager.press("move_w")
+                    key_mouse_manager.wait()
         # 离目标点挺近了，准备找下一个目标点
         elif now_distance <= 20:
             CUS_LOGGER.info("你也是这么想的……对吧？")
@@ -1891,35 +1878,25 @@ class FateUtils(ScriptKernel):
     asvbmtlzxqpjss = "NrbVm2MlDiEZzFKlE9Y7iZoNrbli9qZa"
     lzfabqrjwlwkqewl = "db1365c68385223a12aa24d144612b45"
 
-    def route(self):
+    def before_route(self):
         self.init_map()
-        while not self._stop:
-            hwnd,Text = get_hwnd_and_text()
-            warn_game = False
-            cnt = 0
-            focus_reclaim_wait = max(1, 2*load_settings().get("game_focus_reclaim_wait_seconds", 600))
-            while get_window_kind(hwnd) is None and not self._stop:
-                self.last_interact_time = time.time()
-                if self._stop:
-                    raise NormalEndError
-                if not warn_game:
-                    warn_game = True
-                    CUS_LOGGER.warning(f"等待游戏窗口，当前窗口：{Text}")
-                time.sleep(0.5)
-                cnt += 1
-                if cnt == focus_reclaim_wait:
-                    set_forground()# 将游戏窗口设为前台
-                hwnd,Text = get_hwnd_and_text()
-            if self._stop:
-                break
-            res = self.normal()
-            if not res:
-                if self.last_update_time is not None and time.time()-self.last_update_time>7 and self.state=="battle":
-                    if self.ts.nothing:
-                        self.update_state("battle")
-                else:
-                    CUS_LOGGER.warning("匹配不到任何图标与简中文本标志")
+        return True
+
+    def after_route(self):
         CUS_LOGGER.info("演算世界：翁法罗斯已从缓冲区销毁。")
+
+    def on_waiting_window(self):
+        # 等待窗口期间也刷新交互时间，避免回到游戏后被判定为长时间无交互而暂离。
+        self.last_interact_time = time.time()
+
+    def step(self):
+        res = self.normal()
+        if not res:
+            if self.last_update_time is not None and time.time()-self.last_update_time>7 and self.state=="battle":
+                if self.ts.nothing:
+                    self.update_state("battle")
+            else:
+                CUS_LOGGER.warning("匹配不到任何图标与简中文本标志")
 
     def settle_university(self):
         """
@@ -2055,57 +2032,19 @@ class FateUtils(ScriptKernel):
             delete_video=not keep_video, **(metadata or self.recording_metadata())
         )
 
-    def start(self):
-        """
-        启动模拟宇宙自动化程序
-
-        该方法负责初始化并启动整个模拟宇宙运行流程，包括：
-        1. 初始化运行状态
-        2. 启动键盘鼠标管理器
-        3. 启动地图显示线程（如果启用）
-        4. 开始执行主要路线逻辑
-
-        如果在执行过程中发生异常，会尝试停止运行并重新抛出异常。
-        """
+    def on_start(self):
         # 各内核的录像开关保存在自己的 core_settings 中，启动时才读，
         # 这样任何子类都能用同一份配置且不会在构造阶段读到别的内核的值。
         self.record = bool(self.opt.get("record", False))
-        self._stop = False
-        key_mouse_manager.start()
+        self.recorder.info_label = bool(self.opt.get("record_add_label", False))
         if self.record and self.gwypzmgzcndqlp:
             self.recorder.start_recording(self.count + 1)
         if self._show_map:
             self.map_thread = ThreadWithException(target=self.show_map,name="地图")
             self.map_thread.start()
-        try:
-            self.route()
-        except NormalEndError as e:
-            CUS_LOGGER.warning(f'离开游戏界面，正常终止进程{e}')
-            raise
-        except Exception as e:
-            CUS_LOGGER.error(f'异常终止进程{e}')
-            self.keep_video_for_error = True
-            if not self._stop:
-                self.stop()
-            # 重新抛出异常，以便上层能够捕获
-            raise
 
-    def stop(self, *_, **__):
-        """
-        停止模拟宇宙运行
-
-        该方法负责安全地停止所有运行中的线程和操作，包括：
-        1. 设置停止标志
-        2. 停止键盘鼠标管理器
-        3. 等待并终止地图显示线程
-
-        参数:
-            *_: 忽略的位置参数
-            **__: 忽略的关键字参数
-        """
+    def on_stop(self):
         CUS_LOGGER.info("翁法罗斯已经等待了这一刻太久……还可以等待更久……只要祂还曾燃烧……")
-        self._stop = 1
-        key_mouse_manager.stop()
         if self.record and self.bveerelbcpgyqan:
             # 本局没走到结算就停止时，elapsed_time 还是 restart_recording 留下的 0；
             # 按本局开始时间补算，否则录像文件名与「演算时间过长」判断都会拿 0 去算。
@@ -2119,6 +2058,8 @@ class FateUtils(ScriptKernel):
                 CUS_LOGGER.error(f"停止录制时发生错误: {e}")
         self.save_screen(not_now=True, save_path=os.path.join(PATHS["temp"], "stop"))
         self.map_thread = None
-        # 释放截图器持有的 GDI 资源；基类 stop() 还会再停一次键鼠线程，可以安全重复调用
-        super().stop(*_, **__)
+
+    def on_error(self, error):
+        # 运行异常时保留本局录像，便于事后排查。
+        self.keep_video_for_error = True
 

@@ -86,6 +86,7 @@ class StateKernel:
                             trigger["photo"], trigger["pos"]["x"], trigger["pos"]["y"],
                             threshold=trigger.get("threshold"),
                             use_binary=trigger.get("binary", False),
+                            pad=trigger.get("pad", 30),
                         )
                     else:
                         matched = self.click_target(
@@ -207,23 +208,34 @@ class StateKernel:
             elif sub:  # 降低阈值直到匹配到为止
                 threshold -= 0.01
 
-    def get_local(self, x, y, size, large=True):
-        """按 1920x1080 像素坐标截取 (x, y) 附近的画面，供模板匹配使用。"""
-        sx, sy = size[0] + 60 * large, size[1] + 60 * large
+    def get_local(self, x, y, size, pad=30):
+        """按 1920x1080 像素坐标截取 (x, y) 附近的画面，供模板匹配使用。
+
+        Args:
+            x: 匹配中心点横坐标，像素。
+            y: 匹配中心点纵坐标，像素。
+            size: 模板 shape，前两位为高、宽。
+            pad: 搜索窗在模板四周额外扩展的像素，0 表示定点匹配。
+        """
+        sx, sy = size[0] + 2 * pad, size[1] + 2 * pad
         bx, by = int(x), int(y)
+        # 先按中心算出起点，再加窗口尺寸：写成 bx - sy//2 : bx + sy//2 会在奇数尺寸时少一行/一列，
+        # pad=1 这种小窗口会因此够不到需要的那几个像素
+        x1, y1 = max(0, bx - sy // 2), max(0, by - sx // 2)
         return self.screen[
-            max(0, by - sx // 2) : min(self.yy, by + sx // 2),
-            max(0, bx - sy // 2) : min(self.xx, bx + sy // 2),
+            y1 : min(self.yy, y1 + sx),
+            x1 : min(self.xx, x1 + sy),
             :,
         ]
 
-    def check(self, path, x=None, y=None, mask=None, threshold=None, use_binary=False,fresh=False):
+    def check(self, path, x=None, y=None, mask=None, threshold=None, use_binary=False,fresh=False,pad=30):
         """
         判断截图中指定区域或匹配中心点附近是否存在匹配模板
         path：匹配模板的路径，
         x,y：匹配中心点，1920x1080 像素坐标（原点在客户区左上角），
         mask：识别区域 [x1, y1, x2, y2]，即 [左, 上, 右, 下]（见 tool/mask.py），给出时忽略 x,y，
-        threshold：匹配阈值
+        threshold：匹配阈值，
+        pad：定点匹配时四周额外扩展的搜索像素，默认 30；固定 HUD 元素可传 1
         """
         if fresh:
             self.get_screen()
@@ -241,7 +253,7 @@ class StateKernel:
         )
         if mask is None:
             center_x, center_y = x, y
-            local_screen = self.get_local(x, y, target.shape)
+            local_screen = self.get_local(x, y, target.shape, pad)
         else:
             center_x, center_y = region_center_point(mask)
             local_screen = crop_region(self.screen, mask)
