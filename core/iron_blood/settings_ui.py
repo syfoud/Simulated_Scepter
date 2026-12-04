@@ -36,6 +36,7 @@ class SettingsDialog(BaseDialog):
             getattr(ui, f"Iron_blood_{field}_input").setText(str(data.get(key, default)))
         self._battle_weight_warning_shown = data.get("battle_weight_warning_shown", False)
         ui.Iron_blood_battle_weight_input.installEventFilter(self)
+        self.record_checkbox.toggled.connect(self.update_record_controls)
         self.runtime.early_stop_checkbox.toggled.connect(self.update_controls)
         self.update_controls()
 
@@ -43,6 +44,12 @@ class SettingsDialog(BaseDialog):
         for field in ("first_plane", "second_plane", "battle_weight", "first_plane_min_weight",
                       "third_plane_pause", "boss_before_pause"):
             getattr(self.section, f"Iron_blood_{field}_input").setEnabled(self.runtime.early_stop_enabled())
+        self.update_record_controls()
+
+    def update_record_controls(self):
+        """保留视频的战斗数阈值只在录像可用且已开启时生效。"""
+        self.section.Iron_blood_del_record_time_input.setEnabled(
+            self.record_checkbox.isEnabled() and self.record_checkbox.isChecked())
 
     def persist(self):
         ui = self.section

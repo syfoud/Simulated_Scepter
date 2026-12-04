@@ -143,16 +143,16 @@
     </widget>
    </item>
    <item>
-    <widget class="QCheckBox" name="early_stop_checkbox">
+    <widget class="QPushButton" name="Aboutupdatelock">
      <property name="text">
-      <string>是否早停</string>
+      <string>关于高级用户功能解锁</string>
      </property>
     </widget>
    </item>
    <item>
-    <widget class="QPushButton" name="Aboutupdatelock">
+    <widget class="QCheckBox" name="early_stop_checkbox">
      <property name="text">
-      <string>关于高级用户功能解锁</string>
+      <string>是否早停</string>
      </property>
     </widget>
    </item>
