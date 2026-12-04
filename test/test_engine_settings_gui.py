@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-from core.common import config as runtime_config
+from core.any_fate import settings as runtime_config
 from route import PATHS
 from test.core_fixture import copy_core
 from tool.registry import KernelRegistry
@@ -47,9 +47,10 @@ class EngineSettingsGuiTests(unittest.TestCase):
 
         self.registry = KernelRegistry()
         self.paths = {}
-        # 打开窗口前存储层会按默认配置补全缺失字段；取消不得写入任何配置。
+        # 打开窗口前存储层会按默认配置补全缺失字段；取消不得写入任何配置。Common 没有模块配置。
         for spec in self.registry.specs.values():
-            self.paths[spec.id] = config_path(spec.folder / "settings_ui.py")
+            if spec.id != "Common":
+                self.paths[spec.id] = config_path(spec.folder / "settings_ui.py")
 
     def values(self, engine):
         return json.loads(self.paths[engine].read_text(encoding="utf-8"))
@@ -84,14 +85,17 @@ class EngineSettingsGuiTests(unittest.TestCase):
                 self.assertEqual(dialog.result(), QDialog.Rejected)
         self.assertEqual(before, self.snapshot())
 
-    def test_common_settings_share_one_file_with_inheriting_kernels(self):
+    def test_shared_runtime_settings_are_saved_only_by_any_fate(self):
         dialog = self.dialog("Common")
+        self.assertIsNone(dialog.findChild(QWidget, "Iron_blood_max_run_input"))
+
+        dialog = self.dialog("AnyFate")
         dialog.runtime.Iron_blood_max_run_input.setText("12")
         self.save(dialog)
-        self.assertEqual(self.values("Common")["max_run_time"], 12)
-        inherited = self.dialog("AnyFate")
+        self.assertEqual(self.values("AnyFate")["max_run_time"], 12)
+        self.assertFalse((self.config / "core_settings" / "common.json").exists())
+        inherited = self.dialog("IronBlood")
         self.assertEqual(inherited.runtime.Iron_blood_max_run_input.text(), "12")
-        self.assertNotIn("max_run_time", self.values("AnyFate"))
 
     def test_factory_imports_only_the_selected_module(self):
         with patch("tool.registry.import_module") as importer:
@@ -132,7 +136,7 @@ class EngineSettingsGuiTests(unittest.TestCase):
         finger = self.dialog("FingerSnap")
         finger.section.Finger_snap_seed_input.setText("123")
         self.save(finger)
-        stored = load_settings() | self.values("Common") | self.values("AnyFate") | self.values("IronBlood") | self.values("FingerSnap")
+        stored = load_settings() | self.values("AnyFate") | self.values("IronBlood") | self.values("FingerSnap")
         self.assertEqual(stored["any_fate"], "智识")
         self.assertEqual(stored["first_plane"], 19)
         self.assertEqual(stored["max_run_time"], 8)
@@ -140,15 +144,25 @@ class EngineSettingsGuiTests(unittest.TestCase):
         self.assertEqual(stored["other"], {"keep": True})
         self.assertNotIn("gui_debug", stored)
 
-    def test_record_label_option_saves_to_each_kernel(self):
-        for engine in ("AnyFate", "IronBlood", "FingerSnap"):
+    def test_record_label_option_is_shared_across_kernels(self):
+        dialog = self.dialog("AnyFate")
+        checkbox = dialog.runtime.record_label_checkbox
+        self.assertFalse(checkbox.isChecked())
+        checkbox.setChecked(True)
+        self.save(dialog)
+        self.assertTrue(self.values("AnyFate")["record_add_label"])
+        self.assertNotIn("record_add_label", self.values("IronBlood"))
+        self.assertNotIn("record_add_label", self.values("FingerSnap"))
+        for engine in ("IronBlood", "FingerSnap"):
             with self.subTest(engine=engine):
-                dialog = self.dialog(engine)
-                checkbox = dialog.section.Record_label_checkbox
-                self.assertFalse(checkbox.isChecked())
-                checkbox.setChecked(True)
-                self.save(dialog)
-                self.assertTrue(self.values(engine)["record_add_label"])
+                self.assertTrue(self.dialog(engine).runtime.record_label_checkbox.isChecked())
+
+        # 从任意一个内核关闭后，其余两个读到的是同一个值
+        child = self.dialog("IronBlood")
+        child.runtime.record_label_checkbox.setChecked(False)
+        self.save(child)
+        self.assertFalse(self.values("AnyFate")["record_add_label"])
+        self.assertFalse(self.dialog("FingerSnap").runtime.record_label_checkbox.isChecked())
 
     def test_finger_snap_early_stop_controls_follow_existing_master_switch(self):
         dialog = self.dialog("FingerSnap")
@@ -187,7 +201,8 @@ class EngineSettingsGuiTests(unittest.TestCase):
                 else:
                     self.assertFalse(dialog.runtime.early_stop_checkbox.isEnabled())
                 self.assertTrue(dialog.runtime.Aboutupdatelock.isVisible())
-                self.assertFalse(dialog.section.Record_label_checkbox.isEnabled())
+                self.assertFalse(dialog.runtime.record_checkbox.isEnabled())
+                self.assertFalse(dialog.runtime.record_label_checkbox.isEnabled())
                 if engine == "IronBlood":
                     self.assertFalse(dialog.section.Iron_blood_first_plane_input.isEnabled())
                 elif engine == "FingerSnap":
@@ -250,7 +265,7 @@ class EngineSettingsGuiTests(unittest.TestCase):
 
     def test_invalid_model_input_does_not_partially_save_runtime_settings(self):
         dialog = self.dialog("FingerSnap")
-        before = self.paths["Common"].read_bytes()
+        before = (self.paths["AnyFate"].read_bytes(), self.paths["FingerSnap"].read_bytes())
         dialog.runtime.Iron_blood_max_run_input.setText("8")
         dialog.section.Finger_snap_seed_input.setText("invalid")
         with patch.object(QMessageBox, "warning") as warning:
@@ -258,7 +273,7 @@ class EngineSettingsGuiTests(unittest.TestCase):
             warning.assert_called_once()
         self.assertEqual(dialog.result(), QDialog.Rejected)
         self.assertTrue(dialog.isVisible())
-        self.assertEqual(self.paths["Common"].read_bytes(), before)
+        self.assertEqual((self.paths["AnyFate"].read_bytes(), self.paths["FingerSnap"].read_bytes()), before)
 
     def test_write_failure_keeps_dialog_open_and_reports_failure(self):
         dialog = self.dialog("AnyFate")

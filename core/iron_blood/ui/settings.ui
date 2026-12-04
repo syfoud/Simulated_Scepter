@@ -5,13 +5,6 @@
   <layout class="QVBoxLayout" name="IronBloodSettings_layout">
 
    <item>
-    <widget class="QCheckBox" name="Record_label_checkbox">
-     <property name="text">
-      <string>录制视频时添加信息标签</string>
-     </property>
-    </widget>
-   </item>
-   <item>
     <layout class="QHBoxLayout" name="horizontalLayout_del_record_time">
      <item>
       <widget class="QLabel" name="label_del_record_time">

@@ -8,12 +8,11 @@ import cv2 as cv
 import numpy as np
 
 from route import PATHS
-from core.common.config import load_runtime_settings
+from core.any_fate.settings import load_runtime_settings
 from core.common.runtime import set_forground, sprint
 from core.any_fate.utils import FateUtils
 from core.any_fate.text_key import FATES
 from tool.settings import load_settings
-from tool.storage import load_module_settings
 from tool.storage import resource_path
 from tool.GLOBAL import factor, key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
@@ -54,7 +53,6 @@ class AnyFateUniverse(FateUtils):
 
     def __init__(self):
         self.opt = load_settings() | load_runtime_settings()
-        self.opt.update(load_module_settings(__file__))
         # 任意命途：默认值来自 config/default.json，这里只处理非法值
         fate = self.opt["any_fate"]
         if fate not in FATES:

@@ -4,13 +4,6 @@
  <widget class="QWidget" name="FingerSnapSettings">
   <layout class="QVBoxLayout" name="FingerSnapSettings_layout">
    <item>
-    <widget class="QCheckBox" name="Record_label_checkbox">
-     <property name="text">
-      <string>录制视频时添加信息标签</string>
-     </property>
-    </widget>
-   </item>
-   <item>
     <widget class="QWidget" name="Finger_snap_group">
      <layout class="QVBoxLayout" name="verticalLayout_finger_snap_group">
       <item>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>RuntimeSettings</class>
- <widget class="QWidget" name="RuntimeSettings">
-  <layout class="QVBoxLayout" name="RuntimeSettings_layout">
+ <class>AnyFateFamilySettings</class>
+ <widget class="QWidget" name="AnyFateFamilySettings">
+  <layout class="QVBoxLayout" name="AnyFateFamilySettings_layout">
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_25">
      <item>

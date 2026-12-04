@@ -1,4 +1,4 @@
-"""寰宇内核共享的运行参数界面，配置键仍由各内核共用。"""
+"""寰宇命途家族（AnyFate 及其子内核）共享的运行参数界面。"""
 
 from pathlib import Path
 
@@ -15,12 +15,12 @@ def advanced_user_file_exists():
     return (Path(PATHS["user"]) / "kesln.onnx").is_file()
 
 
-class RuntimeSettings(QWidget):
+class AnyFateFamilySettings(QWidget):
     def __init__(self, data, parent=None):
         super().__init__(parent)
-        uic.loadUi(str(resource_path(__file__, "ui/RuntimeSettings.ui")), self)
+        uic.loadUi(str(resource_path(__file__, "ui/AnyFateFamilySettings.ui")), self)
         self.early_stop_checkbox.setChecked(data.get("early_stop", False))
-        authorized = (Path(PATHS["user"]) / "kesln.onnx").is_file()
+        authorized = advanced_user_file_exists()
         self.early_stop_checkbox.setEnabled(authorized)
         self.Aboutupdatelock.setVisible(not authorized)
         self.Aboutupdatelock.clicked.connect(lambda: show_unlock_dialog(self))
@@ -34,6 +34,7 @@ class RuntimeSettings(QWidget):
         self.silver_wolf_switch_combo.setCurrentIndex(max(0, self.silver_wolf_switch_combo.findData(slot)))
         self.pig_switch_2_role.toggled.connect(self.update_controls)
         self.silver_wolf_enable.toggled.connect(self.update_controls)
+        self.record_add_label = bool(data.get("record_add_label", False))
         self.update_controls()
 
     def update_controls(self):
@@ -43,10 +44,16 @@ class RuntimeSettings(QWidget):
     def early_stop_enabled(self):
         return self.early_stop_checkbox.isEnabled() and self.early_stop_checkbox.isChecked()
 
-    def add_record_checkbox(self, text):
-        """在高级用户功能区域内追加本内核的录像开关。"""
+    def add_record_controls(self, text):
+        """在高级用户功能区域内追加录像开关和共用的信息标签开关。"""
+        authorized = advanced_user_file_exists()
         self.record_checkbox = QCheckBox(text)
+        self.record_checkbox.setEnabled(authorized)
         self.layout().addWidget(self.record_checkbox)
+        self.record_label_checkbox = QCheckBox("录制视频时添加信息标签")
+        self.record_label_checkbox.setChecked(self.record_add_label)
+        self.record_label_checkbox.setEnabled(authorized)
+        self.layout().addWidget(self.record_label_checkbox)
         return self.record_checkbox
 
     def collect(self):
@@ -58,4 +65,5 @@ class RuntimeSettings(QWidget):
             "silver_wolf_enable": self.silver_wolf_enable.isChecked(),
             "silver_wolf_switch": self.silver_wolf_switch_combo.currentData(),
             "auto_attack_breakable": self.auto_attack_breakable.isChecked(),
+            "record_add_label": self.record_label_checkbox.isChecked(),
         }

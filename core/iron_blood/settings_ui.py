@@ -4,9 +4,8 @@ from PyQt5.QtCore import QEvent, Qt
 from PyQt5.QtGui import QKeySequence
 from PyQt5.QtWidgets import QMessageBox
 
-from core.common import config as runtime_config
-from core.common.config import load_runtime_settings
-from core.common.runtime_ui import RuntimeSettings, advanced_user_file_exists
+from core.any_fate import settings as runtime_config
+from core.any_fate.family_settings_ui import AnyFateFamilySettings
 from tool.gui.settings_dialog import SettingsDialog as BaseDialog
 from tool.log import CUS_LOGGER
 from tool.storage import (
@@ -20,16 +19,14 @@ from tool.storage import (
 class SettingsDialog(BaseDialog):
     def __init__(self, parent=None):
         super().__init__("铁血战士配置", parent)
-        data = load_runtime_settings() | load_module_settings(__file__)
-        self.runtime = RuntimeSettings(data, self)
+        shared = runtime_config.load_runtime_settings()
+        module_data = load_module_settings(__file__)
+        data = shared | module_data
+        self.runtime = AnyFateFamilySettings(shared, self)
         self.content_layout.addWidget(self.runtime)
-        self.record_checkbox = self.runtime.add_record_checkbox("录制铁血战士视频")
-        authorized = advanced_user_file_exists()
-        self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(authorized)
+        self.record_checkbox = self.runtime.add_record_controls("录制铁血战士视频")
+        self.record_checkbox.setChecked(bool(module_data.get("record", False)))
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
-        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
-        ui.Record_label_checkbox.setEnabled(authorized)
         ui.Iron_blood_del_record_time_input.setText(str(data.get("del_record_time", 14)))
         for key, default, field in (
             ("first_plane", 14, "first_plane"), ("second_plane", 31, "second_plane"),
@@ -51,7 +48,6 @@ class SettingsDialog(BaseDialog):
         ui = self.section
         values = {
             "record": self.record_checkbox.isChecked(),
-            "record_add_label": ui.Record_label_checkbox.isChecked(),
             "del_record_time": int(ui.Iron_blood_del_record_time_input.text()),
         }
         for key, field, convert in (
