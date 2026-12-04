@@ -1,5 +1,5 @@
 import threading
 
-VERSION="1.5.69"
+VERSION="1.5.70"
 FILE_LOCK = threading.RLock()
 
