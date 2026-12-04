@@ -1,4 +1,5 @@
 {
     "any_fate": "巡猎",
-    "record": false
+    "record": false,
+    "record_add_label": false
 }

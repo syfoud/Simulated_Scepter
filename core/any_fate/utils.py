@@ -2036,6 +2036,7 @@ class FateUtils(RouteKernel):
         # 各内核的录像开关保存在自己的 core_settings 中，启动时才读，
         # 这样任何子类都能用同一份配置且不会在构造阶段读到别的内核的值。
         self.record = bool(self.opt.get("record", False))
+        self.recorder.info_label = bool(self.opt.get("record_add_label", False))
         if self.record and self.gwypzmgzcndqlp:
             self.recorder.start_recording(self.count + 1)
         if self._show_map:

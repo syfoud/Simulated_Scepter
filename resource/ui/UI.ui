@@ -2077,9 +2077,9 @@
                       </layout>
                      </item>
                      <item>
-                      <widget class="QCheckBox" name="recording_label_checkbox">
+                      <widget class="QCheckBox" name="recording_map_checkbox">
                        <property name="text">
-                        <string>进行视频录制时是否添加其它信息标签</string>
+                        <string>进行视频录制时是否叠加地图窗口</string>
                        </property>
                       </widget>
                      </item>
