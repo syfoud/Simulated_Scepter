@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DailySettings</class>
+ <widget class="QWidget" name="DailySettings">
+  <layout class="QVBoxLayout" name="DailySettings_layout">
+   <property name="spacing">
+    <number>10</number>
+   </property>
+   <property name="leftMargin">
+    <number>12</number>
+   </property>
+   <property name="topMargin">
+    <number>12</number>
+   </property>
+   <property name="rightMargin">
+    <number>12</number>
+   </property>
+   <property name="bottomMargin">
+    <number>12</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="Daily_header">
+     <property name="font">
+      <font>
+       <pointsize>13</pointsize>
+       <weight>75</weight>
+       <bold>true</bold>
+      </font>
+     </property>
+     <property name="text">
+      <string>日常任务</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="Daily_hint">
+     <property name="text">
+      <string>选择刷取副本与战斗参数；内圈、外圈设置分别在下方页签维护。</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="Daily_mode_row">
+     <item>
+      <widget class="QLabel" name="Daily_mode_label">
+       <property name="text">
+        <string>当前运行模式：</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="Daily_mode_inner">
+       <property name="text">
+        <string>内圈</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QRadioButton" name="Daily_mode_outer">
+       <property name="text">
+        <string>外圈</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="Daily_mode_spacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="Daily_tabs">
+     <widget class="QWidget" name="Daily_inner_tab">
+      <attribute name="title">
+       <string>内圈设置</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="Daily_inner_layout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>10</number>
+       </property>
+       <property name="topMargin">
+        <number>10</number>
+       </property>
+       <property name="rightMargin">
+        <number>10</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="Daily_outer_tab">
+      <attribute name="title">
+       <string>外圈设置</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="Daily_outer_layout">
+       <property name="spacing">
+        <number>10</number>
+       </property>
+       <property name="leftMargin">
+        <number>10</number>
+       </property>
+       <property name="topMargin">
+        <number>10</number>
+       </property>
+       <property name="rightMargin">
+        <number>10</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

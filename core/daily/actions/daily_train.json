@@ -39,10 +39,10 @@
         "trigger": {
             "text": "星际和平指南",
             "box": [
-                103,
-                39,
-                221,
-                66
+                95,
+                30,
+                300,
+                80
             ],
             "interval": 2
         },
@@ -58,80 +58,23 @@
     {
         "name": "手机页面点指南",
         "trigger": {
-            "condition": "reward_commission_done",
             "text": "指南",
             "box": [
-                1319,
-                784,
-                1364,
-                809
+                1300,
+                770,
+                1385,
+                825
             ]
         },
         "actions": [
             {
                 "text": "指南",
                 "box": [
-                    1319,
-                    784,
-                    1364,
-                    809
+                    1300,
+                    770,
+                    1385,
+                    825
                 ]
-            }
-        ]
-    },
-    {
-        "name": "手机页面点委托",
-        "trigger": {
-            "text": "指南",
-            "box": [
-                1319,
-                784,
-                1364,
-                809
-            ]
-        },
-        "actions": [
-            {
-                "position": [
-                    1731,
-                    408
-                ]
-            }
-        ]
-    },
-    {
-        "name": "委托页领奖",
-        "trigger": {
-            "condition": "reward_commission",
-            "text": "委托",
-            "box": [
-                90,
-                40,
-                200,
-                100
-            ]
-        },
-        "actions": [
-            "claim_commission"
-        ]
-    },
-    {
-        "name": "离开委托页",
-        "trigger": {
-            "condition": "reward_commission_done",
-            "text": "委托",
-            "box": [
-                90,
-                40,
-                200,
-                100
-            ],
-            "interval": 5
-        },
-        "actions": [
-            {
-                "press": "esc",
-                "time": 0
             }
         ]
     },
@@ -151,16 +94,6 @@
                 "press": "esc",
                 "time": 0
             }
-        ]
-    },
-    {
-        "name": "未知界面",
-        "trigger": {
-            "state_only": true,
-            "interval": 10
-        },
-        "actions": [
-            "recover"
         ]
     }
 ]

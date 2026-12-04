@@ -3,10 +3,8 @@
         "module": "outer",
         "inner": "浴火钢心",
         "outer": "霜风之径-收容舱段",
-        "inner_auto": true,
-        "inner_runs": 6,
-        "outer_auto": true,
-        "outer_runs": 6,
+        "inner_runs": 0,
+        "outer_runs": 0,
         "inner_skill_order": "",
         "inner_skill_delay": 1.5,
         "inner_skill_switch_delay": 0.3,
@@ -17,7 +15,6 @@
         "inner_support_index": 1,
         "inner_support_friend": true,
         "outer_support_index": 1,
-        "outer_support_friend": true,
-        "daily_reward": true
+        "outer_support_friend": true
     }
 }

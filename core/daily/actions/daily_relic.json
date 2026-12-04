@@ -30,53 +30,6 @@
         ]
     },
     {
-        "name": "刷新列表切每日实训",
-        "trigger": {
-            "condition": "relic_refresh",
-            "text": "生存索引",
-            "box": [
-                101,
-                63,
-                203,
-                99
-            ],
-            "interval": 2
-        },
-        "actions": [
-            {
-                "position": [
-                    364,
-                    215
-                ]
-            },
-            {
-                "set_state": "relic_refresh_back"
-            }
-        ]
-    },
-    {
-        "name": "刷新列表切回生存索引",
-        "trigger": {
-            "condition": "relic_refresh_back",
-            "text": "每日实训",
-            "box": [
-                104,
-                66,
-                203,
-                94
-            ],
-            "interval": 2
-        },
-        "actions": [
-            {
-                "position": [
-                    483,
-                    215
-                ]
-            }
-        ]
-    },
-    {
         "name": "生存索引",
         "trigger": {
             "text": "生存索引",
@@ -130,21 +83,6 @@
                 28,
                 320,
                 85
-            ]
-        },
-        "actions": [
-            "team_page"
-        ]
-    },
-    {
-        "name": "队伍页开始挑战",
-        "trigger": {
-            "text": "开始挑战",
-            "box": [
-                1450,
-                935,
-                1900,
-                1040
             ]
         },
         "actions": [
@@ -231,30 +169,6 @@
         ]
     },
     {
-        "name": "手机页面点指南",
-        "trigger": {
-            "text": "指南",
-            "box": [
-                1300,
-                770,
-                1385,
-                825
-            ],
-            "interval": 2
-        },
-        "actions": [
-            {
-                "text": "指南",
-                "box": [
-                    1300,
-                    770,
-                    1385,
-                    825
-                ]
-            }
-        ]
-    },
-    {
         "name": "大世界",
         "trigger": {
             "photo": "smartphone",
@@ -270,16 +184,6 @@
                 "press": "interastral_peace_guide",
                 "time": 0
             }
-        ]
-    },
-    {
-        "name": "未知界面",
-        "trigger": {
-            "state_only": true,
-            "interval": 15
-        },
-        "actions": [
-            "recover"
         ]
     }
 ]
