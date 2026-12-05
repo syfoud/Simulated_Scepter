@@ -15,8 +15,7 @@ from PyQt5.QtCore import QObject, QRect, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QPainter, QPen
 from PyQt5.QtWidgets import QWidget
 
-from tool import GLOBAL
-from tool.log import CUS_LOGGER
+from tool.log import CUS_LOGGER, debug_mode
 from tool.utils.game_window import find_game_window
 
 
@@ -38,7 +37,7 @@ def publish_match(name, box):
         name: 状态机命中的状态名，取自动作脚本里的 name。
         box: 识别框 [左, 上, 右, 下]，1920x1080 客户区像素坐标；纯状态触发没有位置时为 None。
     """
-    if not GLOBAL.DEBUG_MODE:
+    if not debug_mode():
         return
     overlay_signal.match_signal.emit(name, box)
 

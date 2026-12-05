@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from tool.GLOBAL import key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.settings import load_settings, update_settings
 

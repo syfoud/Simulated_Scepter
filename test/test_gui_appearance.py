@@ -18,7 +18,7 @@ from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget
 from load_ui import QMainWindowLoadUI
 from logger_printer import QMainWindowLog
 from route import PATHS
-from tool import GLOBAL
+from tool import log
 from tool.gui.settings_dialog import SettingsDialog
 
 
@@ -50,7 +50,7 @@ class AppearanceTests(unittest.TestCase):
         defaults.update({"appearance": "dark", "skin_type": 8, "other": {"keep": True}})
         self.config.write_text(json.dumps(defaults), encoding="utf-8")
         self.enterContext(patch.dict(PATHS, {"user": folder.name}))
-        self.enterContext(patch.multiple(GLOBAL, PRINT_TO_UI=None, IMAGE_TO_UI=None, DIALOG=None, create=True))
+        self.addCleanup(log.set_ui_sink, None)
         self.window = QMainWindowLog()
         self.addCleanup(self.dispose)
         self.window.resize(1240, 760)
@@ -195,7 +195,7 @@ class AppearanceTests(unittest.TestCase):
         initial = window.TextBrowser.toPlainText()
         for text in ("免费的star", "赞助", "https://github.com/syfoud/Simulated_Scepter", "870863632"):
             self.assertIn(text, initial)
-        GLOBAL.PRINT_TO_UI.emit("切换前的错误", color_level=1, time=False)
+        self.window.ui_print.emit("切换前的错误", color_level=1, time=False)
         cursor = window.TextBrowser.document().find("免费的star")
         window.TextBrowser.setTextCursor(cursor)
         selection = cursor.selectedText()
@@ -204,7 +204,7 @@ class AppearanceTests(unittest.TestCase):
         self.assertEqual(window.TextBrowser.toPlainText(), before)
         self.assertEqual(window.TextBrowser.textCursor().selectedText(), selection)
         self.assertEqual(self.foreground("切换前的错误"), "#C80000")
-        GLOBAL.PRINT_TO_UI.emit("切换后的错误", color_level=1, time=False)
+        self.window.ui_print.emit("切换后的错误", color_level=1, time=False)
         self.assertEqual(self.foreground("切换后的错误"), "#C80000")
         window.Button_Appearance.click()
         self.assertEqual(self.foreground("切换前的错误"), "#F0A5B4")

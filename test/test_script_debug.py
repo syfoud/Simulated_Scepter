@@ -159,8 +159,7 @@ class KeyMouseWaitTests(unittest.TestCase):
 
     def test_wait_reports_worker_failure_instead_of_hanging_or_claiming_completion(self):
         with patch.object(self.manager, "_execute_operation", side_effect=RuntimeError("模拟输入失败")), \
-                patch("tool.thread.get_logger", return_value=(Mock(), Mock())), \
-                patch("tool.thread.get_globals", return_value=Mock()):
+                patch("tool.thread.get_logger", return_value=(Mock(), Mock())):
             self.manager.start()
             self.manager.click_point(10, 20)
             self.manager.worker_thread.join(2)

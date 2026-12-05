@@ -23,7 +23,7 @@ from core.finger_snap.countdown_evaluator import (
     format_action,
     parse_effect_text,
 )
-from tool.GLOBAL import key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 from core.any_fate.text_key import FATES, text_keys

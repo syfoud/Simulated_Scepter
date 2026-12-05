@@ -21,7 +21,7 @@ from PyQt5.QtWidgets import (
 )
 
 from test.core_fixture import copy_core
-from tool import GLOBAL
+from tool import log
 from tool.registry import KernelRegistry
 from tool.schedule import Plan
 from tool.settings import load_settings, update_settings
@@ -52,9 +52,6 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         self.stack.enter_context(patch.object(self.module.MainWindow, "check_first_launch"))
         self.stack.enter_context(patch.object(self.module, "find_game_window", return_value=Mock()))
         self.stack.enter_context(patch.object(self.module.QTimer, "singleShot"))
-        # 主窗口会重绑全局日志信号；销毁后恢复原引用，避免后续测试向已释放的 Qt 窗口发信号。
-        for name in ("PRINT_TO_UI", "IMAGE_TO_UI", "DIALOG"):
-            self.stack.enter_context(patch.object(GLOBAL, name, None, create=True))
         self.window = self.module.MainWindow()
         self.addCleanup(self.dispose_window)
 
@@ -62,7 +59,7 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         # closeEvent 会退出整个进程，因此释放窗口时不调用 close。
         self.window.hide()
         self.window.tray_icon.hide()
-        GLOBAL.PRINT_TO_UI = GLOBAL.IMAGE_TO_UI = GLOBAL.DIALOG = None
+        log.set_ui_sink(None)
         self.window.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 

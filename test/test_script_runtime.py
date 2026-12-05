@@ -28,7 +28,7 @@ def script_fixture(kernel_id, path):
     namespace = {"StateKernel": StateKernel,
                  "key_mouse_manager": manager,
                  "CUS_LOGGER": Mock(), "time": SimpleNamespace(time=lambda: 100, sleep=Mock()),
-                 "os": os, "PATHS": PATHS, "random": random, "factor": "测试",
+                 "os": os, "PATHS": PATHS, "random": random, "FACTOR": "测试",
                  "merge_text": merge_text, "NormalEndError": NormalEndError,
                  "load_settings": Mock(return_value={}), "set_forground": Mock(),
                  "get_window_kind": lambda hwnd: "local"}

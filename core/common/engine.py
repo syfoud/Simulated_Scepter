@@ -6,7 +6,8 @@ import cv2 as cv
 import numpy as np
 
 from tool.debug_overlay import publish_match
-from tool.GLOBAL import factor, key_mouse_manager
+from tool.constants import FACTOR
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
 from tool.mask import MASK, crop_region, region_center_point, union_boxes
 from tool.public_ocr import load_actions, merge_text
@@ -112,7 +113,7 @@ class StateKernel:
                 if interval and self.action_history and self.action_history[-1] == name:
                     if time.time() - self.action_time < interval:
                         return name, 1
-                CUS_LOGGER.debug("%s触发并执行指令%s，条件：%s", factor, name,
+                CUS_LOGGER.debug("%s触发并执行指令%s，条件：%s", FACTOR, name,
                                  trigger.get("text") or trigger.get("photo") or "state_only")
                 result = None
                 for step in action["actions"]:

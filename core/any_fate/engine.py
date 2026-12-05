@@ -14,7 +14,8 @@ from core.any_fate.utils import FateUtils
 from core.any_fate.text_key import FATES
 from tool.settings import load_settings
 from tool.storage import resource_path
-from tool.GLOBAL import factor, key_mouse_manager
+from tool.constants import FACTOR
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
 from tool.mask import MASK, crop_region
 from tool.thread import ThreadWithException
@@ -199,7 +200,7 @@ class AnyFateUniverse(FateUtils):
             key_mouse_manager.click_point(1147, 676)
             key_mouse_manager.wait()
             self.away_keep_status = False
-            CUS_LOGGER.info(f"{factor}将跨越旧世界的余烬，不断燃烧……")
+            CUS_LOGGER.info(f"{FACTOR}将跨越旧世界的余烬，不断燃烧……")
             return True
         self.initial_angle = None
         key_mouse_manager.click_point(1359, 811)
@@ -218,7 +219,7 @@ class AnyFateUniverse(FateUtils):
         self.need_away = False
         self.away_keep_status = False
         self.last_interact_time = time.time()
-        CUS_LOGGER.info(f"纵使神火已经如此炽烈，以至于…每次回归起点的瞬间，它便会顷刻将{factor}烧尽…… ")
+        CUS_LOGGER.info(f"纵使神火已经如此炽烈，以至于…每次回归起点的瞬间，它便会顷刻将{FACTOR}烧尽…… ")
         return True
 
     def round_keep_reasons(self):
@@ -431,7 +432,7 @@ class AnyFateUniverse(FateUtils):
             if fixed:
                 CUS_LOGGER.info("面对「纷争」的半神……你绝无可能以和平的姿态取走这枚火种。")
             else:
-                CUS_LOGGER.info(f"{factor}将燃烧…会燃尽。成为这一世的盗火行者。杀死神明和伙伴，夺走火种。")
+                CUS_LOGGER.info(f"{FACTOR}将燃烧…会燃尽。成为这一世的盗火行者。杀死神明和伙伴，夺走火种。")
             if self._stop or not state:
                 return True
         if self.need_record:
@@ -2458,7 +2459,7 @@ class AnyFateUniverse(FateUtils):
         CUS_LOGGER.info("「哪怕百次，万次，千万次…英雄可以被毁灭，但绝不会被打败……」")
         self.target_type = -1
         if self.mini_state > 2:
-            CUS_LOGGER.info(f"到达终点时，{factor}才会得知自己已行过漫长的路。")
+            CUS_LOGGER.info(f"到达终点时，{FACTOR}才会得知自己已行过漫长的路。")
             self.is_find_end = self.move_to_end(mode=2,device=1)
             self.has_target = bool(self.is_find_end)
             if self.has_target:
@@ -2476,7 +2477,7 @@ class AnyFateUniverse(FateUtils):
         init_time = time.time()
         while True:
             key_mouse_manager.wait()
-            CUS_LOGGER.info(f"{factor}请求：「成为回应世界期许，背负众人心愿的人。」")
+            CUS_LOGGER.info(f"{FACTOR}请求：「成为回应世界期许，背负众人心愿的人。」")
             if self._stop == 1:
                 key_mouse_manager.keyUp("move_w")
                 break
@@ -2499,7 +2500,7 @@ class AnyFateUniverse(FateUtils):
                     self.should_update_map = False
                     first_visit = self.mini_state <= 1
                     if self.nof(must_be="challenge"):
-                        CUS_LOGGER.info(f"最后一次，{factor}回想起那个朝阳初升的时刻，自己曾刻下理想的雏形…")
+                        CUS_LOGGER.info(f"最后一次，{FACTOR}回想起那个朝阳初升的时刻，自己曾刻下理想的雏形…")
                         key_mouse_manager.keyUp("move_w")
                         if not self.is_run():
                             break
@@ -2516,7 +2517,7 @@ class AnyFateUniverse(FateUtils):
                             continue
                         break
                 else:
-                    CUS_LOGGER.info(f"{factor}为它取另外一个名字——「救世主」。而他自己的名，就此在记忆中零落。")
+                    CUS_LOGGER.info(f"{FACTOR}为它取另外一个名字——「救世主」。而他自己的名，就此在记忆中零落。")
             if not self.is_run():
                 key_mouse_manager.keyUp("move_w")
                 self.should_update_map = False

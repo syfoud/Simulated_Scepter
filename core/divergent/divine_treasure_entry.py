@@ -26,7 +26,7 @@ for _path in (str(ROOT), str(MODULE_DIR)):
         sys.path.insert(0, _path)
 
 from core.common.runtime import ScriptKernel
-from tool.GLOBAL import key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 

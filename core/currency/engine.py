@@ -51,9 +51,8 @@ from core.currency.strategies import (
 from core.currency.strategy_stats import StrategySampler
 from core.currency.textmatch import best_match, similar
 from route import PATHS
-from tool import GLOBAL
-from tool.GLOBAL import key_mouse_manager
-from tool.log import CUS_LOGGER
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER, set_debug_mode
 from tool.public_ocr import load_actions, merge_text
 from tool.settings import load_settings
 from tool.storage import resource_path
@@ -171,7 +170,7 @@ class SimulatedCurrency(RouteKernel):
         # 调试级别
         self.debug = debug
         # 设置全局调试模式标志，供 UILogHandler 使用
-        GLOBAL.DEBUG_MODE = bool (self.debug)
+        set_debug_mode(bool(self.debug))
         # 启动时时间
         self.init_time = time.time ()
         # 添加用于计算FPS的变量

@@ -9,7 +9,7 @@ import core.divergent.ocr as ocr
 from core.any_fate.text_key import text_keys
 from core.common.runtime import RouteKernel
 from core.divergent.config import config
-from tool.GLOBAL import key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.mask import MASK, crop_region
 

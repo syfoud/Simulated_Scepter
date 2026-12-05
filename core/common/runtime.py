@@ -15,10 +15,11 @@ import win32com.client
 from core.common.engine import StateKernel
 from core.common.ocr import get_global_my_ts
 from route import PATHS
-from tool import GLOBAL
 from tool.calibration import get_multi
-from tool.GLOBAL import factor, get_global_stop_flag, key_mouse_manager
-from tool.log import CUS_LOGGER
+from tool.constants import FACTOR
+from tool.GLOBAL import get_global_stop_flag
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER, set_debug_mode
 from tool.mask import crop_region, quad_box, region_center_point
 from tool.public_ocr import merge_text
 from tool.screenshot import Screen, resolve_capture_backend
@@ -68,7 +69,7 @@ class ScriptKernel(StateKernel):
         # 全局调试模式来自用户配置（gui_settings.json 的 debug）：日志过滤与调试遮罩都按它开关。
         # 必须在这里就设置，等待游戏窗口期间也该按正确的调试模式运行。
         settings = load_settings()
-        GLOBAL.DEBUG_MODE = bool(settings.get("debug", False))
+        set_debug_mode(bool(settings.get("debug", False)))
         # 后台模式：截图与键盘走窗口消息，允许游戏窗口被遮挡（不能最小化）；鼠标仍为前台
         self.background_mode = bool(settings.get("background_mode", False))
         self.capture_backend = resolve_capture_backend(settings, self.background_mode)
@@ -256,7 +257,7 @@ class ScriptKernel(StateKernel):
             img = self.screen
         if box:
             match = self.ts.ocr_one_row(img, box)
-            CUS_LOGGER.info(f"{factor}请求：{text}响应：{match}")
+            CUS_LOGGER.info(f"{FACTOR}请求：{text}响应：{match}")
             targets = text if isinstance(text, list) else [text]
             # 检查匹配结果是否包含目标文本
             if len(match) and any(t in match for t in targets):

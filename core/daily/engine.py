@@ -6,7 +6,8 @@ import time
 import numpy as np
 
 from core.common.runtime import ScriptKernel
-from tool.GLOBAL import get_global_stop_flag, key_mouse_manager
+from tool.GLOBAL import get_global_stop_flag
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import clean_text
 from tool.storage import load_module_settings

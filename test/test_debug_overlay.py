@@ -13,7 +13,6 @@ from PyQt5.QtGui import QImage, QPainter  # noqa: E402
 from PyQt5.QtWidgets import QApplication  # noqa: E402
 
 from core.common.engine import StateKernel  # noqa: E402
-from tool import GLOBAL  # noqa: E402
 from tool.debug_overlay import DebugOverlay, overlay_signal, publish_match  # noqa: E402
 from tool.mask import union_boxes  # noqa: E402
 
@@ -36,13 +35,13 @@ class PublishMatchTest(unittest.TestCase):
 
     def test_non_debug_mode_publishes_nothing(self):
         self.connect()
-        with patch.object(GLOBAL, "DEBUG_MODE", False):
+        with patch("tool.debug_overlay.debug_mode", return_value=False):
             publish_match("选择祝福", [1, 2, 3, 4])
         self.assertEqual(self.received, [])
 
     def test_debug_mode_publishes_state_and_box(self):
         self.connect()
-        with patch.object(GLOBAL, "DEBUG_MODE", True):
+        with patch("tool.debug_overlay.debug_mode", return_value=True):
             publish_match("选择祝福", [1, 2, 3, 4])
         self.assertEqual(self.received, [("选择祝福", [1, 2, 3, 4])])
 
@@ -50,7 +49,7 @@ class PublishMatchTest(unittest.TestCase):
         """状态机在任务线程运行，命中结果必须排队回界面线程才能落到遮罩上。"""
         self.connect()
         thread = threading.Thread(target=publish_match, args=("选择祝福", [1, 2, 3, 4]))
-        with patch.object(GLOBAL, "DEBUG_MODE", True):
+        with patch("tool.debug_overlay.debug_mode", return_value=True):
             thread.start()
             deadline = time.monotonic() + 3
             while not self.received and time.monotonic() < deadline:

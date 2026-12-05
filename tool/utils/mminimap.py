@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 from scipy import signal
 
-from tool.GLOBAL import factor
+from tool.constants import FACTOR
 from tool.log import CUS_LOGGER
 from tool.utils.image_tool import find_image_in_folder
 from tool.utils.minimap_util import (
@@ -406,7 +406,7 @@ class PositionPredict:
             cv2.destroyAllWindows()
         return map_color
     def set_now_map(self,map_num):
-        CUS_LOGGER.info(f"{factor}设置当前地图为{map_num}号大地图")
+        CUS_LOGGER.info(f"{FACTOR}设置当前地图为{map_num}号大地图")
         self.map_num=map_num
         feat_name = f'map_{map_num}f.png'
         mask_img_name = f'map_{map_num}a.png'
@@ -427,7 +427,7 @@ class PositionPredict:
             dict: 包含最佳匹配信息的字典
         """
 
-        CUS_LOGGER.info(f"{factor}正在回忆相似的命运抉择...")
+        CUS_LOGGER.info(f"{FACTOR}正在回忆相似的命运抉择...")
         best_match = {
             'similarity': 0.0,
             'position': None,
@@ -453,7 +453,7 @@ class PositionPredict:
             if show_result:
                 self.draw_position_on_map()
         else:
-            CUS_LOGGER.warning(f"{factor}未想起任何相似的命运抉择...（未找到匹配的大地图）")
+            CUS_LOGGER.warning(f"{FACTOR}未想起任何相似的命运抉择...（未找到匹配的大地图）")
 
         return best_match
     def update_minimap_data(self,image=None,rotation_minimap=None, direction_minimap=None):
@@ -464,7 +464,7 @@ class PositionPredict:
         try:
             self.direction = update_direction(minimap=direction_minimap)
         except Exception as e:
-            CUS_LOGGER.error(f"{factor}无法更新当前方向: {e}")
+            CUS_LOGGER.error(f"{FACTOR}无法更新当前方向: {e}")
             self.direction = None
             return self.rotation, self.direction
         if self.direction is None:

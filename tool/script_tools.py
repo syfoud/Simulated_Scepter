@@ -10,7 +10,8 @@ from pathlib import Path
 import cv2 as cv
 
 from route import PATHS
-from tool.GLOBAL import get_global_stop_flag, key_mouse_manager
+from tool.GLOBAL import get_global_stop_flag
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
 from tool.utils.game_window import get_foreground_game_window, set_game_foreground

@@ -694,3 +694,17 @@ class KeyMouseManager:
             'force': force
         }
         self._enqueue(operation)
+
+
+_manager_instance = None
+
+
+def get_key_mouse_manager():
+    """返回进程内唯一的键鼠管理器；首次调用时创建。"""
+    global _manager_instance
+    if _manager_instance is None:
+        _manager_instance = KeyMouseManager()
+    return _manager_instance
+
+
+key_mouse_manager = get_key_mouse_manager()
