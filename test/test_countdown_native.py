@@ -7,6 +7,9 @@ from dataclasses import replace
 from unittest.mock import patch
 
 from core.finger_snap import countdown_evaluator as backend
+from core.finger_snap.countdown_model import (
+    ALL_EFFECTS, CountdownMap, DecisionContext, MCConfig,
+)
 from core.finger_snap.countdown_native import NativeSession, load_library
 from test.test_countdown_backend import high_target_map, linear_map, rational_path_map
 
@@ -22,7 +25,7 @@ class NativeCountdownTests(unittest.TestCase):
             raise RuntimeError("请先运行 uv run python scripts/build_countdown_native.py")
 
     def pair(self, model, seed=20260802, budget=300):
-        config = backend.MCConfig(control_rollouts=budget, evaluation_rollouts=budget, min_visits=2, seed=seed)
+        config = MCConfig(control_rollouts=budget, evaluation_rollouts=budget, min_visits=2, seed=seed)
         return backend.MonteCarloController(model, config), PythonController(model, config)
 
     def assert_training_equal(self, native, reference):
@@ -38,10 +41,10 @@ class NativeCountdownTests(unittest.TestCase):
     def test_training_all_effects_and_integer_seeds(self):
         model = high_target_map()
         for seed in (0, -31, 8_000_000_001):
-            for effect in backend.ALL_EFFECTS:
+            for effect in ALL_EFFECTS:
                 with self.subTest(seed=seed, effect=effect):
                     native, reference = self.pair(model, seed)
-                    context = backend.DecisionContext("effect", model.initial_state(9, 3, 40), effect)
+                    context = DecisionContext("effect", model.initial_state(9, 3, 40), effect)
                     for controller in (native, reference):
                         controller.win_target = 80
                         controller._refine_with_budget(context, 300, train_win=True)
@@ -55,7 +58,7 @@ class NativeCountdownTests(unittest.TestCase):
             native, reference = self.pair(model, budget=2000)
             for effect, target in ((6, 80), (5, 75), (3, None)):
                 with self.subTest(nodes=len(model.nodes), effect=effect, target=target):
-                    context = backend.DecisionContext("effect", model.initial_state(9, 2, 40), effect)
+                    context = DecisionContext("effect", model.initial_state(9, 2, 40), effect)
                     self.assertEqual(native.recommend(context, target), reference.recommend(context, target))
                     self.assert_training_equal(native, reference)
                     self.assertEqual(native.frozen_policy, reference.frozen_policy)
@@ -68,11 +71,11 @@ class NativeCountdownTests(unittest.TestCase):
         ids = {node: node * 17 + 100 for node in original.node_map}
         nodes = [dict(node, idx=ids[node["idx"]]) for node in original.nodes]
         edges = {ids[node]: [ids[next_node] for next_node in values] for node, values in original.edges.items()}
-        model = backend.CountdownMap(nodes, edges, ids[original.start_idx], (ids[3],))
+        model = CountdownMap(nodes, edges, ids[original.start_idx], (ids[3],))
         for cd in (-100_000, 100_000):
             with self.subTest(cd=cd):
                 native, reference = self.pair(model)
-                context = backend.DecisionContext("effect", model.initial_state(300, 260, cd), 5)
+                context = DecisionContext("effect", model.initial_state(300, 260, cd), 5)
                 for controller in (native, reference):
                     controller.win_target = cd + 10
                     controller._refine_with_budget(context, 300, train_win=True)
@@ -83,7 +86,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_unobserved_first_effect_policy(self):
         model = high_target_map()
         native, reference = self.pair(model)
-        actions = {effect: "keep" for effect in backend.ALL_EFFECTS}
+        actions = {effect: "keep" for effect in ALL_EFFECTS}
         actions[6] = ("cheat", 3)
         state = model.initial_state(4, 2, 60)
         self.assertEqual(native.evaluate_unobserved_effect_policy(state, actions, 1001, 80),
@@ -104,7 +107,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_cancel_and_resume_counts_and_statistics(self):
         model = high_target_map()
         native, reference = self.pair(model)
-        context = backend.DecisionContext("effect", model.initial_state(5, 2, 50), 5)
+        context = DecisionContext("effect", model.initial_state(5, 2, 50), 5)
         for controller in (native, reference):
             controller.refine_current_state(context, cancelled=self.cancel_after(13))
         self.assert_training_equal(native, reference)
@@ -120,7 +123,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_callback_exception_keeps_session_and_completed_training(self):
         model = linear_map()
         native, reference = self.pair(model)
-        context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 1, 50), 5)
         checks = 0
 
         def fail():
@@ -139,7 +142,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_progress_exception_after_mean_batch_keeps_all_completed_paths(self):
         model = linear_map()
         native, reference = self.pair(model, budget=30)
-        context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 1, 50), 5)
         checks = 0
 
         def fail_during_win_batch():
@@ -170,7 +173,7 @@ class NativeCountdownTests(unittest.TestCase):
 
     def test_arbitrary_precision_state_or_seed_never_truncates(self):
         model = linear_map()
-        context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 1, 50), 5)
         for seed, cd in ((2 ** 80, 50), (1, 2 ** 80)):
             native, reference = self.pair(model, seed=seed, budget=20)
             large_context = replace(context, state=replace(context.state, countdown=cd))
@@ -187,7 +190,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_sampling_callback_cannot_reenter_the_native_handle(self):
         model = linear_map()
         native, _reference = self.pair(model)
-        context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 1, 50), 5)
 
         def reenter():
             native.evaluate_actions(context)
@@ -202,12 +205,12 @@ class NativeCountdownTests(unittest.TestCase):
     def test_missing_library_and_oversized_map_use_python(self):
         model = linear_map()
         native, reference = self.pair(model)
-        context = backend.DecisionContext("effect", model.initial_state(2, 1, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 1, 50), 5)
         with patch("core.finger_snap.countdown_native.load_library", return_value=None):
             self.assertEqual(native.recommend(context, 52), reference.recommend(context, 52))
             self.assertEqual(native.sampling_backend, "python")
         nodes = [{"idx": index, "cx": index * 100, "cy": 0} for index in range(65)]
-        model = backend.CountdownMap(nodes, {i: [i + 1] if i < 64 else [] for i in range(65)}, 0, ())
+        model = CountdownMap(nodes, {i: [i + 1] if i < 64 else [] for i in range(65)}, 0, ())
         native, reference = self.pair(model, budget=20)
         context = replace(context, state=model.initial_state(2, 0, 50))
         self.assertEqual(native.evaluate_actions(context, 52), reference.evaluate_actions(context, 52))
@@ -216,7 +219,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_recommendation_keeps_all_intermediate_state_in_rust(self):
         model = high_target_map()
         native, reference = self.pair(model, budget=2000)
-        context = backend.DecisionContext("effect", model.initial_state(9, 2, 40), 6)
+        context = DecisionContext("effect", model.initial_state(9, 2, 40), 6)
         expected = reference.recommend(context, 80)
         with (patch.object(NativeSession, "snapshot", side_effect=AssertionError("exported intermediate state")),
               patch.object(backend.MonteCarloController, "_calibrate_successors",
@@ -236,7 +239,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_session_is_released_with_controller(self):
         model = linear_map()
         native, _ = self.pair(model, budget=20)
-        context = backend.DecisionContext("effect", model.initial_state(2, 0, 50), 5)
+        context = DecisionContext("effect", model.initial_state(2, 0, 50), 5)
         native.recommend(context, 52)
         release = native._native_session.release
         session = weakref.ref(native._native_session)
@@ -248,7 +251,7 @@ class NativeCountdownTests(unittest.TestCase):
     def test_cancelled_full_recommendation_can_resume(self):
         model = high_target_map()
         native, _ = self.pair(model, budget=2000)
-        context = backend.DecisionContext("effect", model.initial_state(5, 2, 50), 5)
+        context = DecisionContext("effect", model.initial_state(5, 2, 50), 5)
         with self.assertRaises(InterruptedError):
             native.recommend(context, 80, cancelled=self.cancel_after(13))
         self.assertGreater(native.total_control_rollouts, 0)
@@ -259,17 +262,17 @@ class NativeCountdownTests(unittest.TestCase):
 
     def test_full_recommendations_all_effects_and_decision_phases(self):
         model = high_target_map()
-        for effect in backend.ALL_EFFECTS:
+        for effect in ALL_EFFECTS:
             with self.subTest(effect=effect):
                 native, reference = self.pair(model, seed=-123, budget=800)
                 state = model.initial_state(3, 1, 60)
-                context = backend.DecisionContext("effect", state, effect)
+                context = DecisionContext("effect", state, effect)
                 self.assertEqual(native.recommend(context, 80), reference.recommend(context, 80))
                 self.assert_training_equal(native, reference)
         for phase, locked in (("target", 4), ("path", 3)):
             with self.subTest(phase=phase):
                 native, reference = self.pair(model, budget=800)
-                context = backend.DecisionContext(phase, model.initial_state(2, 1, 40), locked_effect=locked)
+                context = DecisionContext(phase, model.initial_state(2, 1, 40), locked_effect=locked)
                 self.assertEqual(native.recommend(context, 80), reference.recommend(context, 80))
                 self.assert_training_equal(native, reference)
 

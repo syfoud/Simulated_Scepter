@@ -1,9 +1,31 @@
 # 弹指倒计时评估模型
 
 本文是当前生产实现的统一数学说明。规则与接口以
-`core/finger_snap/countdown_evaluator.py`、`core/finger_snap/countdown_dp.py` 和 `core/finger_snap/engine.py` 为准。
+`core/finger_snap/countdown_model.py`、`core/finger_snap/countdown_evaluator.py`、
+`core/finger_snap/countdown_dp.py` 和 `core/finger_snap/engine.py` 为准。
 测试 GUI 与生产环境共用同一套评估后端；旧的典型图 W 表、三地图联合资源分配、
 DP 热启动 MC 等方案均不属于当前在线链路。
+
+## 0. 模块划分与依赖方向
+
+| 模块 | 职责 |
+|---|---|
+| `countdown_model.py` | 共享领域模型：`CountdownState`、`DecisionContext`、`MCConfig`、`MCRecommendation`、`MCSampleStats`、效果与阶段常量、`PATH_SCORE_BONUS_FIELD`，以及地图状态转移 `CountdownMap` |
+| `countdown_native.py` | Rust 采样会话与 Python 回退包装；只依赖 `countdown_model` |
+| `countdown_dp.py` | 乐观极限 DP 旁路分析；只依赖 `countdown_model` |
+| `countdown_evaluator.py` | 生产决策、MC 控制/评价与对游戏事实的接口；依赖 `countdown_model`、`countdown_native` 和 `countdown_dp` |
+
+依赖方向单向、无环：
+
+```text
+evaluator → native
+evaluator → dp
+dp → model
+native → model
+model 不依赖以上任何模块
+```
+
+评估器仍 re-export 从 `countdown_model` 移出的名称以兼容旧 import；新代码应直接从 `countdown_model` 导入这些类型和常量。
 
 ## 1. 求解边界
 
