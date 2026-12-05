@@ -1,7 +1,18 @@
 """装载选定的 JSON 脚本，并交由内核自身的运行入口执行。"""
 
+import json
+from collections import defaultdict
+
 from tool.stop import stop_requested
-from tool.public_ocr import load_actions
+
+
+def load_actions(json_path):
+    """读取动作脚本，按事件名分组；同名事件保留脚本中的顺序。"""
+    res = defaultdict(list)
+    with open(json_path, encoding="utf-8") as file:
+        for item in json.load(file):
+            res[item["name"]].append(item)
+    return res
 
 
 def run_script(engine, json_path):

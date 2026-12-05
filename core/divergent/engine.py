@@ -23,7 +23,8 @@ from core.divergent.utils import UniverseUtils
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, print_exc, set_debug_mode
 from tool.mask import MASK
-from tool.public_ocr import clean_text, load_actions, merge_text
+from tool.action_script import load_actions
+from tool.public_ocr import clean_text, merge_text
 from tool.utils.image_tool import find_image_by_name
 
 class DivergentUniverse(UniverseUtils):

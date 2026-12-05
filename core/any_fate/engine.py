@@ -19,7 +19,8 @@ from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
 from tool.mask import MASK, crop_region
 from tool.thread import ThreadWithException
-from tool.public_ocr import load_actions, merge_text
+from tool.action_script import load_actions
+from tool.public_ocr import merge_text
 from core.any_fate.analysis_map import (
     build_rightward_graph,
     compute_all_max_steps,

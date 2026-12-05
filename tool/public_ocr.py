@@ -1,5 +1,3 @@
-import json
-from collections import defaultdict
 from functools import cmp_to_key
 
 import cv2 as cv
@@ -15,14 +13,6 @@ def sort_text(text):
         return y1 - y2
     text = sorted(text, key=cmp_to_key(compare))
     return text
-def load_actions(json_path):
-    res = defaultdict(list)
-    with open(json_path, encoding="utf-8") as f:
-        for i in json.load(f):
-            res[i["name"]].append(i)
-    return res
-
-
 def clean_text(text, char=1):
     """
     清除内容中的特殊字符
