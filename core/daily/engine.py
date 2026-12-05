@@ -124,8 +124,6 @@ class DailyKernel(ScriptKernel):
         self.last_action = None
         # 委托页连续没认出可领奖励的帧数，用于区分「没奖励」与「页面还没渲染」。
         self.commission_misses = 0
-        # 每日实训已点击「领取」的次数，用来兜住「领取」二字被反复命中的情形。
-        self.claim_clicks = 0
         # 活跃度连续读不到的次数，用于区分被提示挡住和真读不出来。
         self.progress_retries = 0
         # 消耗品合成的阶段。进入页面与筛选弹窗里的勾选由脚本事件负责，这里从「点筛选」开始：
@@ -137,8 +135,6 @@ class DailyKernel(ScriptKernel):
         self.snack_index = 0
         # 本次运行是否已经合成过奇巧零食：合过之后不再重进合成流程。
         self.snack_done = False
-        # 每类「只在内容变化时打一条」的 debug 上次内容。
-        self.last_debug = {}
         # 上一轮算出的「进入」落框，用来判断列表是否已经停止滚动。
         self.enter_box = None
         # 上一轮算出的分类落框，同样用来跳过滚动途中那一帧的坐标。
@@ -300,19 +296,6 @@ class DailyKernel(ScriptKernel):
         self.default_json_path = str(path)
         self.default_json = load_actions(path)
 
-    def _log_once(self, tag, message, *args):
-        """同类提示只在内容变化时打一条，避免每轮轮询刷同一条 debug。
-
-        Args:
-            tag: 这条提示的类别，同一类别共用一份上次内容。
-            message: 带占位符的日志文本。
-            *args: 占位符参数。
-        """
-        text = message % args if args else message
-        if self.last_debug.get(tag) == text:
-            return
-        self.last_debug[tag] = text
-        CUS_LOGGER.debug(text)
 
     def _region_texts(self, box):
         """识别一块区域，返回其中的文字与落框。
@@ -489,7 +472,7 @@ class DailyKernel(ScriptKernel):
             # 滚上来占住这个位置的别的分类。两轮算出的落框一致才点，否则等下一轮。
             if not self._box_steady(item_box, self.category_box):
                 self.category_box = item_box
-                self._log_once("category_box", "分类 %s 的落框还在变化，本轮不点击：%s", target, item_box)
+                CUS_LOGGER.debug("分类 %s 的落框还在变化，本轮不点击：%s", target, item_box)
                 return False
             CUS_LOGGER.debug("点击分类 %s：识别内容 %s 识别框 %s", target, text, item_box)
             self.category_box = None
@@ -505,7 +488,7 @@ class DailyKernel(ScriptKernel):
         visible = [index for index, name in enumerate(MENU_ITEMS)
                    if any(name in text for text in texts)]
         if not visible:
-            self._log_once("menu_miss", "左侧菜单没认出分类 %s，本帧识别到：%s", target, texts)
+            CUS_LOGGER.debug("左侧菜单没认出分类 %s，本帧识别到：%s", target, texts)
             return False
         target_index = MENU_ITEMS.index(target)
         nearest = min(visible, key=lambda index: abs(index - target_index))
@@ -529,13 +512,13 @@ class DailyKernel(ScriptKernel):
         if not pairs:
             # 刚切到这一页时列表还没渲染出来：先把这一帧等过去再判方向，
             # 否则会对着空列表滚一屏，把本来就在最上方的副本滚走。
-            self._log_once("list_loading", "副本列表还没识别出文字（可能在加载），本轮不滚动")
+            CUS_LOGGER.debug("副本列表还没识别出文字（可能在加载），本轮不滚动")
             return
         named = [item_box for text, item_box in pairs if self._name_matches(name, text)]
         if named and not any(name in text for text in texts):
-            self._log_once("name_fuzzy", "副本名与配置有一字误差，按 %s 处理：%s", name, texts)
+            CUS_LOGGER.debug("副本名与配置有一字误差，按 %s 处理：%s", name, texts)
         if not named:
-            self._log_once("list_miss", "副本列表没找到 %s，本帧识别到：%s", name, texts)
+            CUS_LOGGER.debug("副本列表没找到 %s，本帧识别到：%s", name, texts)
             # 滚动后列表位置会变，之前记下的落框作废。
             self.enter_box = None
             # 刚切到这一页时右侧列表还在换内容：先空看两帧，确认新列表已经渲染出来，
@@ -568,7 +551,7 @@ class DailyKernel(ScriptKernel):
             # 离开生存索引页了：下次回来要重新点一次分类，才能拿到刷新过的副本列表。
             self.category_clicked = False
             return
-        self._log_once("enter_miss", "已识别到副本 %s，但没找到同一行的「进入」，本轮不动作", name)
+        CUS_LOGGER.debug("已识别到副本 %s，但没找到同一行的「进入」，本轮不动作", name)
 
     def _start_challenge(self, text, box):
         """点「开始挑战 / 挑战」并记下时间，静默期内不重复点。
@@ -586,7 +569,7 @@ class DailyKernel(ScriptKernel):
         if self._cooling(self.start_time):
             return False
         if not self._click_text_in(text, box):
-            self._log_once("start_miss", "还没认出「%s」，等界面刷新", text)
+            CUS_LOGGER.debug("还没认出「%s」，等界面刷新", text)
             return False
         self.start_time = time.monotonic()
         return True
@@ -600,9 +583,10 @@ class DailyKernel(ScriptKernel):
         """
         module = self._module()
         # 内外圈准备页的开拓力、次数、减号位置各自不同；加号两边在同一个位置。
+        # 外圈开拓力框是实测标出来的（左上 1635,54 / 右下 1739,76），刚好盖住数字、不带进图标。
         stamina_box, count_box, minus_box = {
             "inner": ([1505, 51, 1597, 78], [1600, 857, 1711, 883], [1447, 882, 1497, 911]),
-            "outer": ([1652, 53, 1739, 80], [1491, 850, 1601, 879], [1223, 876, 1276, 906]),
+            "outer": ([1635, 54, 1739, 76], [1491, 850, 1601, 879], [1223, 876, 1276, 906]),
         }[module]
         loaded = self._dungeon_name_visible()
         if loaded is None:
@@ -646,7 +630,8 @@ class DailyKernel(ScriptKernel):
             if planned is None:
                 # 读不到开拓力不等于没有开拓力：等页面渲染，等不到就按失败停下，
                 # 不能像以前那样当成 0 次把整轮刷本跳过。
-                self._log_once("stamina_wait", "准备页还没读到开拓力（%s），等界面刷新", stamina_box)
+                if self.wait_time is None:
+                    CUS_LOGGER.debug("准备页还没读到开拓力（%s），开始等界面刷新", stamina_box)
                 if self._wait_or_timeout(
                         f"准备页连续 {READ_TIMEOUT} 秒读不到开拓力（识别区域 {stamina_box}），"
                         "无法判断本次刷几次，请检查开拓力显示位置"):
@@ -662,7 +647,8 @@ class DailyKernel(ScriptKernel):
         current = self._read_number(count_box)
         if current is None:
             # 读不到挑战次数同样不等于 0：等渲染，超时就停下来说清楚，不静默停在准备页。
-            self._log_once("count_wait", "准备页还没读到挑战次数（%s），等界面刷新", count_box)
+            if self.wait_time is None:
+                CUS_LOGGER.debug("准备页还没读到挑战次数（%s），开始等界面刷新", count_box)
             if self._wait_or_timeout(
                     f"准备页连续 {READ_TIMEOUT} 秒读不到挑战次数（识别区域 {count_box}），"
                     "请检查挑战次数显示位置"):
@@ -684,15 +670,16 @@ class DailyKernel(ScriptKernel):
         if module == "inner" and self._support_on() and not self.support_done:
             # 支援入口本身是开关，隔一帧就点会把刚打开的浮层关掉：点过之后先等静默期
             # （_cooling 的 4 秒），还认得到支援（说明没点开）才重试。
+            # 静默期内不再重复点：等「支援列表」浮层出现，认到就交给支援页那条流程。
             if self._cooling(self.support_time):
-                self._log_once("support_wait", "刚点过支援入口，等「支援列表」出现，本轮不重复点")
                 return
             # 内圈支援入口在准备页右下角；认不到入口就等下一轮，不盲点。
             self.support_phase = 0
             if self._click_text_in("支援", [682, 870, 745, 918]):
                 self.support_time = time.monotonic()
-            else:
-                self._log_once("support_entry_miss", "准备页还没认出「支援」入口，等界面刷新")
+                CUS_LOGGER.debug("已点支援入口，等「支援列表」浮层出现")
+            elif self.support_time is None:
+                CUS_LOGGER.debug("准备页还没认出「支援」入口，开始等界面刷新")
             return
         # 内圈点「开始挑战」直接进副本，外圈点「挑战」先去队伍页（支援在队伍页处理）。
         text, box = (("开始挑战", [1656, 968, 1759, 1000]) if module == "inner"
@@ -749,6 +736,7 @@ class DailyKernel(ScriptKernel):
             key_mouse_manager.wait()
             if module == "outer":
                 # 外圈支援页多一个「确认」，点完才回到队伍页。
+                CUS_LOGGER.debug("支援角色页：角色已选，等「确认」出现再点它")
                 self.support_phase = 3
                 return
             self.support_phase = 0
@@ -756,7 +744,6 @@ class DailyKernel(ScriptKernel):
             return
         # 外圈：确认支援，回到队伍页后再点开始挑战。
         if not self._click_text_in("确认", [1656, 973, 1713, 1008]):
-            self._log_once("support_confirm_miss", "支援角色页还没认出「确认」，等界面刷新")
             return
         CUS_LOGGER.debug("支援角色页：确认外圈支援")
         self.support_phase = 0
@@ -847,7 +834,12 @@ class DailyKernel(ScriptKernel):
         key_mouse_manager.click_point(self.xx // 2, self.yy // 2)
 
     def _reset_challenge(self):
-        """清掉「本张挑战」范围内的临时状态，供刷完与刷不了两个出口共用。"""
+        """把「一张挑战」的状态边界划出来：调用后内核就回到刚进遗器本流程的状态。
+
+        当前一次运行只跑一张挑战，所以它清完紧接着就收尾、这些字段再没人读；保留它是因为
+        将来要支持「内圈刷完接着刷外圈」时，只需要在两张挑战之间调一次，而不用重新发现
+        哪些字段必须清——尤其是 support_done / skill_done：不清会让下一轮跳过支援与秘技。
+        """
         self.approach_time = None
         self.list_texts = {}
         self.list_misses = {}
@@ -866,41 +858,29 @@ class DailyKernel(ScriptKernel):
         self.finish_relic()
 
     def finish_relic(self):
-        """遗器本轮数刷完：清掉收尾链的临时状态，交给收尾链去领每日奖励。
+        """遗器本阶段结束：把脚本切到收尾链去领每日奖励。
 
-        本张挑战自己的状态（列表滚动、次数、支援、秘技）由 `_reset_challenge` 清，
-        这里只管收尾链用到的字段，两个出口（刷完 / 刷不了）都先调 `_reset_challenge`。
+        收尾链用到的字段（commission_misses / progress_retries / snack_*）
+        在 __init__ 里就是初值、遗器本阶段也不碰它们，所以这里不需要再重置一遍；
+        本张挑战自己的状态由 `_reset_challenge` 负责。
         """
-        self.claim_clicks = 0
-        self.commission_misses = 0
-        self.progress_retries = 0
-        self.snack_phase = 0
-        self.snack_index = 0
-        self.snack_done = False
         # 遗器本轮数刷完，固定走收尾链：委托 → 每日实训 → 满 500 收尾或卡 400 合成零食。
         self._switch_stage("委托", "daily_commission.json")
 
     def claim_commission(self):
-        """委托页：等页面渲染出来再点右下角那颗「领取奖励」，确认真没得领就退出去切实训。
+        """委托页：确认真的没奖励可领了，就退出去切实训。
 
-        只认右下角那颗：委托列表每行也有「领取奖励」字样，点行内那颗只会选中委托、
-        领不到东西，于是同一颗按钮被反复点。刚点进委托页的几帧按钮还没画出来，
-        单帧认不到不等于没有奖励，要连等几帧并认到「委托」标题才判定没得领。
+        点「领取奖励」由脚本事件 `委托页领取奖励` 负责（按钮在就一直点，消失才轮到本方法）；
+        这里只做脚本表达不了的部分：连等 3 帧采样确认「真没奖励了」，再按一次 ESC 并切脚本。
         """
-        # 只认下方那颗黄色领取按钮（实测文字框 [1425,911,1577,944]）：
-        # 页面上方的提示语「委托奖励已满，赶紧领取奖励帕！」也含「领取奖励」，
-        # 按整页去找就会反复点那句提示语，什么都领不到。
-        # 认到就点、认不到什么都不做：点击与「点完等队列执行完」都交给 _click_text_in。
-        if self._click_text_in("领取奖励", [1400, 900, 1600, 955]):
-            self.commission_misses = 0
-            return
         self.commission_misses += 1
         if self.commission_misses < 3:
             CUS_LOGGER.debug("委托页还没认出「领取奖励」，再等一帧（%s/3）", self.commission_misses)
             return
         # 委托页左上角标题实测 委托 [101,50,157,85]，放宽一点再用。
         if not self._text_visible("委托", [90, 40, 200, 100]):
-            self._log_once("commission_wait", "委托页还没出现，继续等")
+            if self.commission_misses == 3:
+                CUS_LOGGER.debug("委托页还没出现确认标题，开始等界面刷新")
             return
         self.commission_misses = 0
         # 委托领完了：按一次 ESC 退回手机页面，再把脚本切成每日实训继续收尾。
@@ -911,23 +891,11 @@ class DailyKernel(ScriptKernel):
         self._switch_stage("每日实训", "daily_train.json")
 
     def claim_training(self):
-        """每日实训页：逐个领奖，再按活跃度决定合成奇巧零食或结束收尾。
+        """每日实训页：领完奖后按活跃度决定合成奇巧零食还是结束收尾。
 
-        整块实训页正文按文字找「领取」，不写死单个按钮的坐标；每次点完都点一下左上角
-        空白并等 2 秒，避免「获得物品」提示一直盖着还没领的「领取」键。
+        点「领取」以及「点空白 + 等 2 秒」由脚本事件 `每日实训页点领取` 负责；
+        这里只做脚本表达不了的部分：读活跃度那个数字，再按 500 / 400 / 其它分支收尾。
         """
-        matched = self._match_box("领取", [150, 120, 1900, 1050])
-        if self.claim_clicks < 20 and matched is not None:
-            # 上限 20：防御「领取」二字被反复命中导致无限点击，正常一页的卡片远少于 20 张。
-            self.claim_clicks += 1
-            self.click_box(matched)
-            # 领完鼠标会停留在原地，正好盖住下面那张卡上的「领取」键；点一下左上角
-            # 那块空白（0,0 附近没有按钮）把提示关掉，再等 2 秒让提示消失、卡片刷新。
-            key_mouse_manager.click_point(0, 0)
-            # sleep 是入队执行的，必须等它执行完（wait）才真的等了 2 秒。
-            key_mouse_manager.sleep(2)
-            key_mouse_manager.wait()
-            return
         # 进度条上那一排刻度数字，用来判断是否已满 500、是否卡在 400。
         progress = self._read_number([316, 344, 368, 370])
         if progress is None:
@@ -955,6 +923,7 @@ class DailyKernel(ScriptKernel):
             # 活跃度卡在 400：合成奇巧零食补满，合成完再由 craft_snack 切回本脚本重判一次。
             self.snack_phase = 0
             self.snack_index = 0
+            CUS_LOGGER.debug("每日实训活跃度卡在 400：去合成奇巧零食，等「筛选」出现再点它")
             self._switch_stage("合成零食", "daily_snack.json")
             return
         if progress is None:
@@ -978,21 +947,18 @@ class DailyKernel(ScriptKernel):
         if self.snack_phase == 0:
             # 脚本点完筛选弹窗的「确认」这里才继续：弹窗还开着就等，别去点它背后的格子。
             if self._text_visible("筛选规则", [399, 252, 530, 288]):
-                self._log_once("snack_dialog", "筛选规则页还开着，等脚本关掉它")
                 return
             # 识别框只盖住「筛选」两个字，可点区域在它左边（含漏斗图标），实测点框中心点不到。
             if not self._text_visible("筛选", [161, 973, 216, 1004]):
-                self._log_once("snack_filter", "还没认出「筛选」，等界面刷新")
                 return
             key_mouse_manager.click_point(124, 990)
             key_mouse_manager.wait()
             self.snack_phase = 1
-            CUS_LOGGER.debug("消耗品合成：打开筛选")
+            CUS_LOGGER.debug("消耗品合成：打开筛选，等脚本勾选「回能类消耗品」并确认")
             return
         if self.snack_phase == 1:
             # 等脚本把弹窗勾完并确认关掉，再开始逐格扫描。
             if self._text_visible("筛选规则", [399, 252, 530, 288]):
-                self._log_once("snack_back", "筛选规则页还没关，等脚本确认")
                 return
             self.snack_index = 0
             self.snack_phase = 2
@@ -1024,15 +990,13 @@ class DailyKernel(ScriptKernel):
             return
         if self.snack_phase == 4:
             if not self._click_text_in("合成", [1159, 969, 1212, 999]):
-                self._log_once("snack_craft", "还没认出「合成」，等界面刷新")
                 return
             self.snack_phase = 5
-            CUS_LOGGER.debug("消耗品合成：合成奇巧零食")
+            CUS_LOGGER.debug("消耗品合成：合成奇巧零食，等确认数量弹窗出现")
             return
         if self.snack_phase == 5:
             # 弹窗出现后页面标题会被遮住，这条流程靠 `确认合成弹窗` 事件继续进来。
             if not self._text_visible("确认合成", [890, 360, 1032, 420]):
-                self._log_once("snack_dialog_wait", "合成数量弹窗还没出现，等界面刷新")
                 return
             CUS_LOGGER.debug("消耗品合成：点确认，随后连按两次 ESC 退回每日实训")
             key_mouse_manager.click_point(1188, 703)
@@ -1048,7 +1012,7 @@ class DailyKernel(ScriptKernel):
         # 阶段 6：放弃合成后的退出出口。阶段号没有别的取值，越界说明状态被写坏了，
         # 记一条日志再按放弃处理，不静默走退出流程。
         if self.snack_phase != 6:
-            self._log_once("snack_phase_odd", f"消耗品合成遇到未定义的阶段 {self.snack_phase}，按放弃退出")
+            CUS_LOGGER.warning("消耗品合成遇到未定义的阶段 %s，按放弃退出", self.snack_phase)
         self._press("esc")
         self._press("esc")
         self.snack_done = True
@@ -1208,7 +1172,8 @@ class DailyKernel(ScriptKernel):
         raw = self.ts.ocr_one_row(self.screen, stamina_box) or ""
         match = re.search(r"(\d+)\s*/", raw)
         if match is None:
-            self._log_once("stamina_read", "开拓力识别：%r → 读不到「当前值/上限」，本轮不判断能刷几次", raw)
+            if self.wait_time is None:
+                CUS_LOGGER.debug("开拓力识别：%r → 读不到「当前值/上限」，开始等界面刷新", raw)
             return None
         stamina = int(match.group(1))
         # 每次挑战固定消耗 40 点开拓力，能刷的次数就是「当前值 // 40」。
