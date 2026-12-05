@@ -1,13 +1,12 @@
 {
-    "battle_weight": 1.2,
-    "early_stop": false,
     "max_run_time": 0,
     "max_interact_time": 40,
     "pig_switch_2_role": false,
-    "silver_wolf_enable": false,
     "silver_wolf_switch": 1,
+    "silver_wolf_enable": false,
     "auto_attack_breakable": false,
-    "any_fate": "巡猎",
+    "early_stop": false,
     "record": false,
-    "record_add_label": false
+    "record_add_label": false,
+    "any_fate": "巡猎"
 }

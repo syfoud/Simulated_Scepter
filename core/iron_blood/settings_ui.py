@@ -63,8 +63,7 @@ class SettingsDialog(BaseDialog):
             ("third_plane_pause_count", "third_plane_pause", int), ("boss_before_pause_count", "boss_before_pause", int),
         ):
             values[key] = convert(getattr(ui, f"Iron_blood_{field}_input").text())
-        shared = self.runtime.collect() | {"battle_weight": values.pop("battle_weight")}
-        save_json_configs([(runtime_config.__file__, shared), (__file__, values)])
+        save_json_configs([(runtime_config.__file__, self.runtime.collect()), (__file__, values)])
 
     def eventFilter(self, obj, event):
         """

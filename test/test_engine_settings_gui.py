@@ -143,6 +143,8 @@ class EngineSettingsGuiTests(unittest.TestCase):
         self.assertEqual(stored["finger_snap_model"]["seed"], 123)
         self.assertEqual(stored["other"], {"keep": True})
         self.assertNotIn("gui_debug", stored)
+        self.assertEqual(self.values("IronBlood")["battle_weight"], 1.2)
+        self.assertNotIn("battle_weight", self.values("AnyFate"))
 
     def test_record_label_option_is_shared_across_kernels(self):
         dialog = self.dialog("AnyFate")
