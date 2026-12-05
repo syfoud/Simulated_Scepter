@@ -7,13 +7,17 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from typing import Callable, Optional
 
-try:
-    from .countdown_backend import CountdownMap, DEFAULT_MAP_FILES
-except ImportError:
-    from countdown_backend import CountdownMap, DEFAULT_MAP_FILES
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_TEST_DIR = os.path.join(_PROJECT_ROOT, "test")
+for _path in (_PROJECT_ROOT, os.path.dirname(os.path.abspath(__file__))):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from test.countdown_backend import CountdownMap, DEFAULT_MAP_FILES
 
 
 _images_loaded = False
@@ -52,8 +56,7 @@ def _merge_match_groups(*groups) -> list:
 
 
 def default_map_paths() -> tuple[str, str, str]:
-    example_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)))
-    return tuple(os.path.abspath(os.path.join(example_dir, name)) for name in DEFAULT_MAP_FILES)
+    return tuple(os.path.abspath(os.path.join(_TEST_DIR, name)) for name in DEFAULT_MAP_FILES)
 
 
 def load_countdown_map(image_path: str, plane: int = 1, match_mode: int = 1,

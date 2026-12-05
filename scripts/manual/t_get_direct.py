@@ -1,4 +1,9 @@
+import os
 from datetime import datetime
+
+from _bootstrap import ensure_project_root
+
+PROJECT_ROOT = ensure_project_root()
 
 from tool.utils.image_tool import find_image_by_name
 from importing import load_img
@@ -266,7 +271,7 @@ def get_now_direct(loc_scr):
     crop_size = 12  # 24x24区域的一半是12
     loc_tp = loc_tp[center_h - crop_size - 5:center_h + crop_size - 5,
              center_w - crop_size:center_w + crop_size]
-    path = "../resource/imgs/combined_arrows.jpg"
+    path = os.path.join(PROJECT_ROOT, "resource", "imgs", "combined_arrows.jpg")
     arrows_img = cv2.imread(path)
     # 在拼接的大图上进行一次匹配
     result = cv2.matchTemplate(arrows_img, loc_tp, cv2.TM_SQDIFF)

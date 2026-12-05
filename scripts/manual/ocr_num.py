@@ -7,6 +7,10 @@ import cv2
 import numpy as np
 import os
 import re
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder

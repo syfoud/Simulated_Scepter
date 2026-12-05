@@ -17,10 +17,10 @@ from unittest.mock import Mock, call, patch
 import cv2
 import numpy as np
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
 # core.any_fate.engine 在导入期会读取图像内存切片，必须先预热图片缓存。
-load_img()
+load_all_images_from_directory()
 
 from core.any_fate.engine import AnyFateUniverse  # noqa: E402
 from core.any_fate.ocr_num import (  # noqa: E402

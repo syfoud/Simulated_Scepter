@@ -1,3 +1,7 @@
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from tool.utils.minimap_util import re_get_position
 position=[321,202]
 position2=[612.1,605.9]

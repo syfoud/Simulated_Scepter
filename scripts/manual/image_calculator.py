@@ -7,6 +7,10 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt
 import cv2
 
+from _bootstrap import ensure_project_root
+
+PROJECT_ROOT = ensure_project_root()
+
 
 class ImageCalculator(QWidget):
     def __init__(self):
@@ -98,7 +102,7 @@ class ImageCalculator(QWidget):
                 return
             
             # 构建完整路径 (使用指定的resource\imgs目录)，统一添加.jpg后缀
-            image_path = os.path.join('../resource', 'imgs', filename + '.jpg')
+            image_path = os.path.join(PROJECT_ROOT, 'resource', 'imgs', filename + '.jpg')
             if not os.path.exists(image_path):
                 # 如果 resource\imgs 目录中没有，则在当前目录查找
                 image_path = filename + '.jpg'
