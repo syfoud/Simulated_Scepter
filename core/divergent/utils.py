@@ -2,7 +2,6 @@ import time
 
 import cv2 as cv
 import numpy as np
-import pyautogui
 
 import core.divergent.keyops as keyops
 import core.divergent.ocr as ocr
@@ -76,17 +75,16 @@ class UniverseUtils(RouteKernel):
 
     # 由click_target调用，返回图片匹配结果
     def scan_screenshot(self, prepared, mask=None, refine_mask=None, use_binary=False):
-        temp = pyautogui.screenshot()
-        screenshot = np.array(temp)
-        screenshot = cv.cvtColor(screenshot, cv.COLOR_BGR2RGB)
+        # get_screen() 已是 1920x1080 游戏客户区的 BGR 截图，和 cv.imread 读入的模板同色序
+        screenshot = self.get_screen()
         if use_binary:
             if len(screenshot.shape) == 3:
-                gray_screenshot = cv.cvtColor(screenshot, cv.COLOR_RGB2GRAY)
+                gray_screenshot = cv.cvtColor(screenshot, cv.COLOR_BGR2GRAY)
             else:
                 gray_screenshot = screenshot
 
             if len(prepared.shape) == 3:
-                gray_prepared = cv.cvtColor(prepared, cv.COLOR_RGB2GRAY)
+                gray_prepared = cv.cvtColor(prepared, cv.COLOR_BGR2GRAY)
             else:
                 gray_prepared = prepared
 
