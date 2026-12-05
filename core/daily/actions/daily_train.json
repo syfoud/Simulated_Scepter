@@ -1,33 +1,13 @@
 [
     {
-        "name": "领取实训进度奖励",
+        "name": "关闭获得物品提示",
         "trigger": {
-            "photo": "get_reward",
-            "pos": {
-                "x": 1611,
-                "y": 313
-            },
-            "threshold": 0.98
-        },
-        "actions": [
-            {
-                "position": [
-                    638,
-                    316
-                ]
-            }
-        ]
-    },
-    {
-        "name": "点击空白",
-        "trigger": {
-            "threshold": 0.96,
             "text": "点击空白处关闭",
             "box": [
                 875,
-                776,
-                1047,
-                807
+                775,
+                1045,
+                806
             ]
         },
         "actions": [
@@ -40,41 +20,62 @@
         ]
     },
     {
-        "name": "领取奖励",
+        "name": "每日实训页领奖",
         "trigger": {
-            "threshold": 0.96,
-            "text": "领取",
+            "text": "每日实训",
             "box": [
-                412,
-                813,
-                464,
-                842
+                104,
+                66,
+                203,
+                94
             ]
         },
         "actions": [
+            "claim_training"
+        ]
+    },
+    {
+        "name": "指南页切每日实训",
+        "trigger": {
+            "text": "星际和平指南",
+            "box": [
+                95,
+                30,
+                300,
+                80
+            ],
+            "interval": 2
+        },
+        "actions": [
             {
-                "box": [
-                    412,
-                    813,
-                    464,
-                    842
-                ],
-                "text": "领取"
+                "position": [
+                    364,
+                    215
+                ]
             }
         ]
     },
     {
-        "name": "结束领取",
+        "name": "手机页面点指南",
         "trigger": {
-            "threshold": 0.98,
-            "photo": "end_get_reward",
-            "pos": {
-                "x": 1613,
-                "y": 314
-            }
+            "text": "指南",
+            "box": [
+                1300,
+                770,
+                1385,
+                825
+            ]
         },
         "actions": [
-            "esc_end"
+            {
+                "text": "指南",
+                "box": [
+                    1300,
+                    770,
+                    1385,
+                    825
+                ]
+            }
         ]
     },
     {
@@ -85,11 +86,12 @@
                 "x": 32,
                 "y": 67
             },
-            "threshold": 0.96
+            "threshold": 0.96,
+            "interval": 6
         },
         "actions": [
             {
-                "press": "f4",
+                "press": "esc",
                 "time": 0
             }
         ]

@@ -1,0 +1,93 @@
+[
+    {
+        "name": "退出副本后的副本页",
+        "trigger": {
+            "text": "挑战次数",
+            "box": [
+                1450,
+                780,
+                1750,
+                900
+            ]
+        },
+        "actions": [
+            {
+                "press": "esc",
+                "time": 0
+            }
+        ]
+    },
+    {
+        "name": "关闭获得物品提示",
+        "trigger": {
+            "text": "点击空白处关闭",
+            "box": [
+                875,
+                775,
+                1045,
+                806
+            ]
+        },
+        "actions": [
+            {
+                "position": [
+                    1732,
+                    309
+                ]
+            }
+        ]
+    },
+    {
+        "name": "委托页领奖",
+        "trigger": {
+            "text": "委托",
+            "box": [
+                90,
+                40,
+                200,
+                100
+            ]
+        },
+        "actions": [
+            "claim_commission"
+        ]
+    },
+    {
+        "name": "手机页面点委托",
+        "trigger": {
+            "text": "指南",
+            "box": [
+                1300,
+                770,
+                1385,
+                825
+            ]
+        },
+        "actions": [
+            {
+                "position": [
+                    1731,
+                    408
+                ]
+            }
+        ]
+    },
+    {
+        "name": "大世界",
+        "trigger": {
+            "photo": "smartphone",
+            "pos": {
+                "x": 32,
+                "y": 67
+            },
+            "threshold": 0.96,
+            "interval": 6
+        },
+        "actions": [
+            {
+                "press": "esc",
+                "time": 0
+            }
+        ]
+    }
+]
