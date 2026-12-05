@@ -6,11 +6,11 @@ import time
 import numpy as np
 
 from core.common.runtime import ScriptKernel
-from tool.GLOBAL import get_global_stop_flag
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import clean_text
 from tool.storage import load_module_settings
+from tool.stop import stop_requested
 from tool.utils.minimap_util import MINIMAP_RADIUS, get_minimap
 
 # 生存索引左侧菜单的固定顺序，从上到下。
@@ -50,7 +50,7 @@ class DailyKernel(ScriptKernel):
         module = self._relic_module()
         target = MODULE_CATEGORY[module]
         target_idx = MENU_ITEMS.index(target)
-        if self._stop or get_global_stop_flag():
+        if self._stop or stop_requested():
             return
         items = self._scan_menu_texts()
         target_box = self._find_menu_item(items, target)
@@ -73,7 +73,7 @@ class DailyKernel(ScriptKernel):
         deadline = time.monotonic() + timeout
         # 最多识别 16 次，每次没找到就向下滚一屏。
         for _ in range(16):
-            if self._stop or get_global_stop_flag():
+            if self._stop or stop_requested():
                 return
             if time.monotonic() > deadline:
                 break
@@ -96,7 +96,7 @@ class DailyKernel(ScriptKernel):
         delay = float(self.relic_config["inner_skill_delay"])
         switch_delay = float(self.relic_config["inner_skill_switch_delay"])
         for index, slot in enumerate(order):
-            if self._stop or get_global_stop_flag():
+            if self._stop or stop_requested():
                 return
             CUS_LOGGER.debug("释放秘技：%s 号位", slot)
             key_mouse_manager.press(slot)
@@ -113,7 +113,7 @@ class DailyKernel(ScriptKernel):
         """内圈：按小地图红点接近敌人并左键攻击，进入战斗后返回。"""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if self._stop or get_global_stop_flag():
+            if self._stop or stop_requested():
                 return
             self.get_screen()
             if self._battle_active():
@@ -186,7 +186,7 @@ class DailyKernel(ScriptKernel):
     def _wait_text(self, anchor, box, timeout):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if self._stop or get_global_stop_flag():
+            if self._stop or stop_requested():
                 return False
             self.ts.forward(self.get_screen())
             items = self.ts.find_with_box(box=box, redundancy=20)
@@ -197,7 +197,7 @@ class DailyKernel(ScriptKernel):
     def _wait_click(self, anchor, box, timeout):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if self._stop or get_global_stop_flag():
+            if self._stop or stop_requested():
                 return False
             self.ts.forward(self.get_screen())
             items = self.ts.find_with_box(box=box, redundancy=20)

@@ -276,7 +276,7 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
                 with patch.object(self.window, "start_task", side_effect=lambda task: task()), \
                         patch.object(self.window.registry, "create_engine", return_value=engine) as factory, \
                         patch("core.common.engine.key_mouse_manager", manager), \
-                        patch("tool.action_script.get_global_stop_flag", return_value=False):
+                        patch("tool.action_script.stop_requested", return_value=False):
                     self.window.run_script_btn.click()
                 factory.assert_called_once_with(kernel_id, script=True)
                 self.assertEqual(phases, ["big_world", "battle_ready"])
@@ -760,6 +760,40 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
                 if self.window.task_thread is not None:
                     self.window.task_thread.join(2)
                 self.window._check_task_thread()
+
+
+    def test_stop_request_is_scoped_to_the_current_task(self):
+        self.window.scheduler.timer.stop()
+        entered, release = Event(), Event()
+        seen, second_seen = [], []
+
+        def first():
+            seen.append(self.module.stop_requested())
+            entered.set()
+            release.wait(2)
+            seen.append(self.module.stop_requested())
+
+        def second():
+            second_seen.append(self.module.stop_requested())
+
+        with patch.object(self.window, "cleanup_at"):
+            self.window.start_task(first)
+            self.assertTrue(entered.wait(2))
+            first_token = self.window._task_token
+            self.window.stop_task()
+            release.set()
+            self.window.task_thread.join(2)
+            self.assertFalse(self.window.task_thread.is_alive())
+            self.window._check_task_thread()
+
+            self.window.start_task(second)
+            second_token = self.window._task_token
+            self.window.task_thread.join(2)
+            self.window._check_task_thread()
+
+        self.assertEqual(seen, [False, True])
+        self.assertEqual(second_seen, [False])
+        self.assertIsNot(first_token, second_token)
 
 
 if __name__ == "__main__":

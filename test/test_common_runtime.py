@@ -19,8 +19,8 @@ class CommonRuntimeTests(unittest.TestCase):
         self.manager = Mock()
         self.enterContext(patch.object(runtime, "key_mouse_manager", self.manager))
         self.enterContext(patch("core.common.engine.key_mouse_manager", self.manager))
-        self.stop_flag = self.enterContext(patch.object(runtime, "get_global_stop_flag", return_value=False))
-        self.enterContext(patch("tool.action_script.get_global_stop_flag", side_effect=lambda: self.stop_flag.return_value))
+        self.stop_flag = self.enterContext(patch.object(runtime, "stop_requested", return_value=False))
+        self.enterContext(patch("tool.action_script.stop_requested", side_effect=lambda: self.stop_flag.return_value))
         self.enterContext(patch.object(runtime, "set_game_foreground"))
         self.window = self.enterContext(patch.object(runtime, "get_foreground_game_window", return_value=
             GameWindow(1, "local", "game", "UnityWndClass", 1920, 1080)))
