@@ -6,7 +6,7 @@ import pyautogui
 
 import core.divergent.keyops as keyops
 import core.divergent.ocr as ocr
-from core.any_fate.text_key import text_keys
+from core.divergent.text_key import text_keys
 from core.common.runtime import RouteKernel
 from core.divergent.config import config
 from tool.key_mouse_manager import key_mouse_manager
@@ -28,7 +28,7 @@ class UniverseUtils(RouteKernel):
         self.slow = 0
         self.allow_e = 1
         self.quan = 0
-        # 祝福文本表暂时沿用命途内核的数据，后续会替换为差分宇宙专用版本
+        # 差分宇宙的祝福文本表暂用本模块 text_key.py 的占位副本，后续替换为差分专属表
         self.tk = text_keys(self.my_fate)
         # 祝福匹配需要一个「本命途」名字；差分宇宙不做命途选择，沿用默认下标
         self.fate = self.tk.fates[self.my_fate]

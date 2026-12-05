@@ -13,6 +13,7 @@ import core.common.ocr as common_ocr  # noqa: E402
 import core.common.runtime as common_runtime  # noqa: E402
 import core.divergent.config as divergent_config  # noqa: E402
 import core.divergent.ocr as divergent_ocr  # noqa: E402
+import core.divergent.text_key as divergent_text_key  # noqa: E402
 import core.divergent.utils as divergent_utils  # noqa: E402
 from core.any_fate.text_key import text_keys  # noqa: E402
 
@@ -46,8 +47,9 @@ class DivergentReuseTest(unittest.TestCase):
                 self.assertNotIn(name, divergent_utils.UniverseUtils.__dict__)
                 self.assertTrue(hasattr(divergent_utils.UniverseUtils, name))
 
-    def test_blessing_data_reuses_the_shared_static_table(self):
-        self.assertIs(divergent_utils.text_keys, text_keys)
+    def test_blessing_data_uses_the_divergent_placeholder_table(self):
+        self.assertIs(divergent_utils.text_keys, divergent_text_key.text_keys)
+        self.assertIsNot(divergent_utils.text_keys, text_keys)
 
 
 class DivergentConfigTest(unittest.TestCase):
