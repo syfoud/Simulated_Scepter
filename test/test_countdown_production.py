@@ -13,6 +13,9 @@ from core.finger_snap.countdown_evaluator import (
     DECISION_MC,
     DECISION_WIN_RATE,
     DECISION_WIN_RATE_DP,
+    parse_effect_text,
+)
+from core.finger_snap.countdown_model import (
     DecisionContext,
     EFFECT_ADJACENT,
     EFFECT_NOTHING,
@@ -25,7 +28,6 @@ from core.finger_snap.countdown_evaluator import (
     PHASE_EFFECT,
     PHASE_TARGET,
     PHASE_TERMINAL,
-    parse_effect_text,
 )
 from core.finger_snap.config import (
     DECISION_MODES, EARLY_STOP_FIELDS, load_finger_snap_settings,
