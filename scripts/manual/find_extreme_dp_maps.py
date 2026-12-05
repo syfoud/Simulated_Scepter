@@ -5,11 +5,11 @@
 找出每位面 max/min 的图，以及三位面线性相加的 max/min 组合。
 
 用法：
-    python test/find_extreme_dp_maps.py                     # 并行扫描全部
-    python test/find_extreme_dp_maps.py --sample 10         # 每位面随机抽样 N 张（快）
-    python test/find_extreme_dp_maps.py --use-cache         # 只补算未缓存的图
-    python test/find_extreme_dp_maps.py --report-only       # 只看缓存中的已有结果
-    python test/find_extreme_dp_maps.py --workers 4 -p 3    # 指定并行数 + 位面
+    python scripts/manual/find_extreme_dp_maps.py                     # 并行扫描全部
+    python scripts/manual/find_extreme_dp_maps.py --sample 10         # 每位面随机抽样 N 张（快）
+    python scripts/manual/find_extreme_dp_maps.py --use-cache         # 只补算未缓存的图
+    python scripts/manual/find_extreme_dp_maps.py --report-only       # 只看缓存中的已有结果
+    python scripts/manual/find_extreme_dp_maps.py --workers 4 -p 3    # 指定并行数 + 位面
 """
 
 from __future__ import annotations
@@ -25,8 +25,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Optional
 
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_TEST_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_TEST_DIR = os.path.join(_PROJECT_ROOT, "test")
+_MANUAL_DIR = os.path.dirname(os.path.abspath(__file__))
 
 if sys.platform == "win32":
     try:
@@ -67,18 +68,18 @@ class SingleMapResult:
 # ======================================================================
 def _worker(args: tuple) -> dict:
     """子进程：加载地图 -> DP 求解 -> 返回 dict。"""
-    image_path, plane, cd, cheat, reroll, project_root, test_dir = args
+    image_path, plane, cd, cheat, reroll, project_root, manual_dir = args
     sys.path.insert(0, project_root)
-    sys.path.insert(0, test_dir)
+    sys.path.insert(0, manual_dir)
     logging.disable(logging.CRITICAL)
 
     result = {"image_path": image_path, "plane": plane, "max_cd": 0,
               "final_cheat": cheat, "final_reroll": reroll, "states": 0, "error": None}
 
     try:
-        from countdown_backend import (
+        from test.countdown_backend import (
             ALL_EFFECTS, CountdownState, DecisionContext, PHASE_EFFECT)
-        from countdown_dp import ExactCountdownDP
+        from test.countdown_dp import ExactCountdownDP
         from countdown_map_loader import load_countdown_map
 
         prepared = load_countdown_map(image_path, plane=plane)
@@ -163,7 +164,7 @@ def compute_maps(task_list, workers):
         return cache
 
     worker_args = [(path, pl, INITIAL_CD_PLANE[pl], INITIAL_CHEAT, INITIAL_REROLL,
-                    _PROJECT_ROOT, _TEST_DIR) for path, pl in pending]
+                    _PROJECT_ROOT, _MANUAL_DIR) for path, pl in pending]
     total = len(pending)
     workers = max(1, min(workers, total))
     print(f"  待算 {total} 张 -> {workers} 进程并行")

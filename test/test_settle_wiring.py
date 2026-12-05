@@ -13,10 +13,10 @@ import json
 import unittest
 from pathlib import Path
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
 # 内核在导入期就会读图像记忆切片，必须先预热图片缓存
-load_img()
+load_all_images_from_directory()
 
 from core.any_fate.engine import AnyFateUniverse  # noqa: E402
 

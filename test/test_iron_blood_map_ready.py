@@ -21,10 +21,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
 # core.iron_blood.engine 在导入期会读取灰度模板，必须先预热图片缓存。
-load_img()
+load_all_images_from_directory()
 
 from core.any_fate import engine as any_fate_engine
 from core.iron_blood import engine as iron_blood_engine

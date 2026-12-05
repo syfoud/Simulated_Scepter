@@ -5,6 +5,10 @@ from datetime import datetime
 import cv2 as cv
 import numpy as np
 
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_by_name
@@ -24,7 +28,7 @@ def get_local(x, y, size,screen, large=True):
            :,
            ]
 
-    return image
+
 def get_bw_map(local_screen=None,screen=None):
     """
         进一步得到小地图的黑白格式

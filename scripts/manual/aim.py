@@ -1,3 +1,7 @@
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 import cv2
 import numpy as np
 from PIL import Image

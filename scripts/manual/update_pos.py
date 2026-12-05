@@ -1,6 +1,10 @@
 from dataclasses import dataclass
 from typing import Any
 
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from tool.timer import timer
 from tool.utils.image_tool import find_image_in_folder
 from tool.utils.minimap_util import get_minimap, image_size, crop, area_offset, cubic_find_maximum, subtract_blur

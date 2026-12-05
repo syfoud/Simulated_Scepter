@@ -1,5 +1,9 @@
 import numpy as np
 import cv2 as cv
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from importing import load_img
 load_img()
 from tool.utils.tool import get_dis

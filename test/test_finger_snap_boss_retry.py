@@ -6,10 +6,10 @@
 import unittest
 from unittest.mock import Mock, call, patch
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
 # core.finger_snap.engine 在导入期会读取灰度模板，必须先载入图像缓存。
-load_img()
+load_all_images_from_directory()
 
 from core.finger_snap.engine import FingerSnap
 from tool.utils.Error import NoMatchError

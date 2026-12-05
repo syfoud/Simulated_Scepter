@@ -3,6 +3,10 @@ from copy import deepcopy
 import numpy as np
 import cv2 as cv
 
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from tool.utils.minimap_util import get_minimap, MINIMAP_RADIUS
 
 

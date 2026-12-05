@@ -7,13 +7,14 @@ import unittest
 from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "scripts", "manual"))
 
 from PyQt5.QtGui import QColor, QPixmap
 from PyQt5.QtWidgets import QApplication, QPlainTextEdit, QScrollArea
 
-import countdown_backend as backend
-import countdown_dp as dp
+import test.countdown_backend as backend
+import test.countdown_dp as dp
 import countdown_gui as gui
 import countdown_map_loader as loader
 

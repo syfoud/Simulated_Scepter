@@ -27,10 +27,10 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
 # core.any_fate.engine 在导入期会读图像记忆切片，需要先装载图像缓存（同其它内核测试）。
-load_img()
+load_all_images_from_directory()
 
 from core.any_fate.engine import AnyFateUniverse
 

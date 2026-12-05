@@ -5,6 +5,10 @@ import time
 import numpy as np
 import cv2 as cv
 import win32gui
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
+
 from tool.key_mouse_manager import key_mouse_manager
 from tool.screenshot import Screen
 from core.common.runtime import set_forground
@@ -105,7 +109,7 @@ def main(show):
     def is_admin():
         try:
             return ctypes.windll.shell32.IsUserAnAdmin()
-        except:
+        except Exception:
             return False
 
 
@@ -121,7 +125,7 @@ def main(show):
                 show
             )
             return True
-        except:
+        except Exception:
             return False
 
 

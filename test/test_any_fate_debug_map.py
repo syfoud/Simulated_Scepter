@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
-load_img()
+load_all_images_from_directory()
 
 import core.any_fate.utils as fate_utils  # noqa: E402
 from core.any_fate.engine import AnyFateUniverse  # noqa: E402

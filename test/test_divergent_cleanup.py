@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from importing import load_img
+from tool.utils.image_tool import load_all_images_from_directory
 
-load_img()
+load_all_images_from_directory()
 
 import core.common.ocr as common_ocr  # noqa: E402
 import core.common.runtime as common_runtime  # noqa: E402

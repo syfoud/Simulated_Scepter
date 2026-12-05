@@ -1,6 +1,6 @@
 """倒计时最大化模拟器 GUI。
 
-启动方式：``python test/countdown_gui.py``。窗口先显示，识图与每个当前状态的
+启动方式：``python scripts/manual/countdown_gui.py``。窗口先显示，识图与每个当前状态的
 蒙特卡洛续采样均在后台线程运行。
 """
 
@@ -11,7 +11,7 @@ import sys
 import traceback
 from time import perf_counter
 
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, _PROJECT_ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -24,22 +24,13 @@ from PyQt5.QtWidgets import (
     QSpinBox, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-try:
-    from .countdown_backend import (
-        ALL_EFFECTS, CAMPAIGN_DEFAULT_TARGETS, CampaignProgress,
-        CountdownSession, EFFECT_NAMES, MCConfig, MonteCarloController,
-        PHASE_EFFECT, PHASE_PATH, PHASE_TARGET, PHASE_TERMINAL, format_action,
-    )
-    from .countdown_map_loader import default_map_paths, load_countdown_map
-    from .countdown_dp import ExactCountdownDP
-except ImportError:
-    from countdown_backend import (
-        ALL_EFFECTS, CAMPAIGN_DEFAULT_TARGETS, CampaignProgress,
-        CountdownSession, EFFECT_NAMES, MCConfig, MonteCarloController,
-        PHASE_EFFECT, PHASE_PATH, PHASE_TARGET, PHASE_TERMINAL, format_action,
-    )
-    from countdown_map_loader import default_map_paths, load_countdown_map
-    from countdown_dp import ExactCountdownDP
+from test.countdown_backend import (
+    ALL_EFFECTS, CAMPAIGN_DEFAULT_TARGETS, CampaignProgress,
+    CountdownSession, EFFECT_NAMES, MCConfig, MonteCarloController,
+    PHASE_EFFECT, PHASE_PATH, PHASE_TARGET, PHASE_TERMINAL, format_action,
+)
+from countdown_map_loader import default_map_paths, load_countdown_map
+from test.countdown_dp import ExactCountdownDP
 
 
 PHASE_LABELS = {
