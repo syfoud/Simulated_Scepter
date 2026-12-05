@@ -30,11 +30,8 @@ from importing import load_img
 # core.finger_snap.engine 在导入期会读取灰度模板，必须先载入图像缓存。
 load_img()
 
-from core.finger_snap.countdown_evaluator import (
-    EFFECT_NAMES,
-    EFFECT_NOTHING,
-    EFFECT_SELECT,
-)
+from core.finger_snap.countdown_evaluator import EFFECT_NAMES
+from core.finger_snap.countdown_model import EFFECT_NOTHING, EFFECT_SELECT
 from core.finger_snap.engine import FingerSnap
 
 XX, YY = 1920, 1080

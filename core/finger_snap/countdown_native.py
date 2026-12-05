@@ -11,6 +11,11 @@ from pathlib import Path
 from threading import get_ident
 from weakref import finalize, ref
 
+from core.finger_snap.countdown_model import (
+    CountdownState, DecisionContext, MCRecommendation, MCSampleStats,
+    PATH_SCORE_BONUS_FIELD,
+)
+
 
 class Context(ct.Structure):
     _fields_ = [("mask", ct.c_uint64), ("cd", ct.c_int64),
@@ -121,7 +126,6 @@ def sampling_session(method):
             values.pop("self")
             context = values.get("context")
             if context is None:
-                from core.finger_snap.countdown_evaluator import DecisionContext
                 context = DecisionContext("effect", values["state"], 1)
             session = get_session(controller, context)
             if session:
@@ -133,11 +137,9 @@ def sampling_session(method):
 
 
 def get_session(controller, context):
-    from core.finger_snap.countdown_evaluator import MonteCarloController
-
     session = getattr(controller, "_native_session", None)
     # 子类/实例覆盖继续使用 Python，避免绕过调用者扩展的规则。
-    supported = (type(controller) is MonteCarloController
+    supported = (getattr(controller, "_native_compatible", False)
                  and not any(name in controller.__dict__ for name in
                              ("_rollout", "_advance", "_greedy_action", "_greedy_win_action",
                               "evaluate_actions", "_refine_with_budget", "_calibrate_successors",
@@ -177,12 +179,10 @@ class NativeSession:
         self.indices = {node: index for index, node in enumerate(self.ids)}
         self.full_mask = sum(1 << node for node in self.ids)
         self._dense_ids = self.ids == list(range(len(self.ids)))
-        from core.finger_snap.countdown_evaluator import _PATH_SCORE_BONUS_FIELD
-
         nodes = (Node * len(self.ids))()
         for index, node in enumerate(self.ids):
             edges = controller.map.edges[node]
-            field = _PATH_SCORE_BONUS_FIELD.get(str(controller.map.node_map[node].get("name", "")))
+            field = PATH_SCORE_BONUS_FIELD.get(str(controller.map.node_map[node].get("name", "")))
             nodes[index] = Node(
                 self.pack_mask(controller.map.future_masks[node]),
                 self.pack_mask(controller.map.neighbor_masks[node]),
@@ -263,8 +263,6 @@ class NativeSession:
         return Context(mask, cd, node, cheat, reroll, phase, observed, locked, action)
 
     def unpack_context(self, context):
-        from core.finger_snap.countdown_evaluator import CountdownState, DecisionContext
-
         return DecisionContext(PHASES[context.phase], CountdownState(
             self.ids[context.node], self.unpack_mask(context.mask), context.cd, context.cheat, context.reroll),
             context.observed or None, context.locked or None)
@@ -335,8 +333,6 @@ class NativeSession:
         return None if action < 0 else self.unpack_action(packed.phase, action)
 
     def execute(self, method, values, context):
-        from core.finger_snap.countdown_evaluator import MCRecommendation
-
         controller = self.controller
         config = controller.config
         target = values.get("target")
@@ -427,5 +423,4 @@ class NativeSession:
 
     @staticmethod
     def stats(value):
-        from core.finger_snap.countdown_evaluator import MCSampleStats
         return MCSampleStats(**{field: getattr(value, field) for field in STAT_FIELDS})

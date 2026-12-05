@@ -11,6 +11,9 @@ from time import perf_counter
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core.finger_snap import countdown_evaluator as backend
+from core.finger_snap.countdown_model import (
+    ALL_EFFECTS, DecisionContext, MCConfig,
+)
 from core.finger_snap.countdown_native import load_library
 from test.test_countdown_backend import high_target_map
 
@@ -23,10 +26,10 @@ def benchmark(budget, path_samples, selected="both"):
     if load_library() is None:
         raise RuntimeError("请先运行 uv run python scripts/build_countdown_native.py")
     model = high_target_map()
-    config = backend.MCConfig(control_rollouts=budget, evaluation_rollouts=budget,
+    config = MCConfig(control_rollouts=budget, evaluation_rollouts=budget,
                               min_visits=2, seed=20260802)
     state = model.initial_state(9, 3, 40)
-    context = backend.DecisionContext("effect", state, 6)
+    context = DecisionContext("effect", state, 6)
     results, recommendations, path_stats = {}, [], []
     for name, controller_type in (("python", PythonController), ("rust", backend.MonteCarloController)):
         if selected != "both" and name != selected:
@@ -36,7 +39,7 @@ def benchmark(budget, path_samples, selected="both"):
         recommendation = controller.recommend(context, 80)
         recommendation_seconds = perf_counter() - start
         first_actions = {effect: controller._greedy_action(
-            backend.DecisionContext("effect", state, effect)) for effect in backend.ALL_EFFECTS}
+            DecisionContext("effect", state, effect)) for effect in ALL_EFFECTS}
         start = perf_counter()
         stats = controller.evaluate_unobserved_effect_policy(state, first_actions, path_samples, 80)
         path_seconds = perf_counter() - start
@@ -90,7 +93,9 @@ def main():
 
         executable = args.package.resolve()
         archive = CArchiveReader(str(executable)).open_embedded_archive("PYZ-00.pyz")
-        for name in ("core.finger_snap.countdown_native", "core.finger_snap.countdown_evaluator"):
+        for name in ("core.finger_snap.countdown_model",
+                     "core.finger_snap.countdown_native",
+                     "core.finger_snap.countdown_evaluator"):
             module = types.ModuleType(name)
             module.__file__ = str(executable.parent / "_internal" / (name.replace(".", "/") + ".py"))
             module.__package__ = "tool"
