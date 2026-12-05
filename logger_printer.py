@@ -1,18 +1,24 @@
+import base64
 import datetime
 from pathlib import Path
 
+import cv2
+import numpy
+import numpy as np
 from PyQt5 import QtCore, QtWidgets
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtGui import QColor, QTextCursor
+from PyQt5.QtWidgets import QApplication
 
 from load_ui import QMainWindowLoadUI
 from route import PATHS
-from tool.log import set_ui_sink
+from tool.log import set_image_sink, set_ui_sink
 
 
 class QMainWindowLog(QMainWindowLoadUI):
     signal_dialog = pyqtSignal(str, str)  # 标题, 正文
     signal_print_to_ui = pyqtSignal(str, str, bool)
+    signal_image_to_ui = pyqtSignal(numpy.ndarray)
 
     def __init__(self):
         # 继承父类构造方法
@@ -28,6 +34,13 @@ class QMainWindowLog(QMainWindowLoadUI):
 
         # 真正的 发送信息激活 print 的函数, 被链接到直接发送信息到ui的函数
         self.signal_print_to_ui.connect(self.print_to_ui)
+
+        # 用于支持 输入 路径 或 numpy.ndarray
+        self.image_print = self.MidSignalImage(signal_1=self.signal_image_to_ui)
+        set_image_sink(self.image_print)
+
+        # 真正的 发送图片到ui的函数, 被链接到直接发送图片到ui的函数
+        self.signal_image_to_ui.connect(self.image_to_ui)
 
         # 打印默认输出提示
         self.start_print()
@@ -94,6 +107,27 @@ class QMainWindowLog(QMainWindowLoadUI):
                     text = "_" * 59
             # 处理缺省参数
             self.signal_1.emit(text, color, time)
+
+    class MidSignalImage:
+        """
+        模仿信号的类, 但其实本身完全不是信号, 是为了可以接受缺省参数而模仿的中间类,
+        该类的emit方法是 一个可以输入 numpy.ndarray 或 图片路径 并判断是否读取的方法
+        并调用信号发送真正的图片
+        """
+
+        def __init__(self, signal_1):
+            super().__init__()
+            self.signal_1 = signal_1
+
+        def emit(self, image):
+            # 根据 路径 或者 numpy.ndarray 选择是否读取
+            if type(image) is not np.ndarray:
+                # 读取目标图像,中文路径兼容方案
+                image_ndarray = cv2.imdecode(buf=np.fromfile(file=image, dtype=np.uint8), flags=-1)
+            else:
+                image_ndarray = image
+            # 处理缺省参数
+            self.signal_1.emit(image_ndarray)
 
     def start_print(self):
         """打印默认输出提示"""
@@ -212,6 +246,32 @@ class QMainWindowLog(QMainWindowLoadUI):
             self.TextBrowser.verticalScrollBar().maximum()
         )
 
+
+    def image_to_ui(self, image_ndarray: numpy.ndarray):
+        """
+        :param image_ndarray: 必须是 numpy.ndarray 对象
+        :return:
+        """
+
+        # 編碼字節流
+        _, img_encoded = cv2.imencode('.png', image_ndarray)
+
+        # base64
+        img_base64 = base64.b64encode(img_encoded).decode('utf-8')
+
+        image_html = f"<img src='data:image/png;base64,{img_base64}'>"
+
+        # self.TextBrowser.insertHtml(image_html)
+
+        # 输出到输出框
+        self.TextBrowser.append(image_html)
+
+        # 实时输出
+        cursor = self.TextBrowser.textCursor()
+        cursor.setPosition(cursor.position(), QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(cursor.position() + 1, QTextCursor.MoveMode.KeepAnchor)  # 移动到末尾
+        self.TextBrowser.setTextCursor(cursor)
+        QApplication.processEvents()
 
     def check_model_file(self):
 

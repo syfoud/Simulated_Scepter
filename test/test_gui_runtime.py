@@ -60,6 +60,7 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         self.window.hide()
         self.window.tray_icon.hide()
         log.set_ui_sink(None)
+        log.set_image_sink(None)
         self.window.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 

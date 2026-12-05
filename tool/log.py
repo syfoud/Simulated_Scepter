@@ -45,6 +45,28 @@ def debug_mode():
     """当前是否处于全局调试模式。"""
     return _debug_mode
 
+
+_image_sink = None
+
+
+def set_image_sink(sink):
+    """设置图片打印出口；传 None 时 print_image 静默忽略。"""
+    global _image_sink
+    _image_sink = sink
+
+
+def image_sink():
+    """返回当前的图片打印出口；没有界面时返回 None。"""
+    return _image_sink
+
+
+def print_image(image):
+    """把图片（numpy.ndarray 或图片路径）交给界面出口；没有注册出口时不做事。"""
+    sink = _image_sink
+    if sink is not None:
+        sink.emit(image)
+
+
 logs_path = Path(PATHS["logs"])
 logs_path.mkdir(exist_ok=True, parents=True)
 

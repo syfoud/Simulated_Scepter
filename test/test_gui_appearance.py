@@ -51,6 +51,7 @@ class AppearanceTests(unittest.TestCase):
         self.config.write_text(json.dumps(defaults), encoding="utf-8")
         self.enterContext(patch.dict(PATHS, {"user": folder.name}))
         self.addCleanup(log.set_ui_sink, None)
+        self.addCleanup(log.set_image_sink, None)
         self.window = QMainWindowLog()
         self.addCleanup(self.dispose)
         self.window.resize(1240, 760)
