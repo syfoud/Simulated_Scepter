@@ -88,6 +88,20 @@ class CalibrateResultTest(unittest.TestCase):
         saved = save.call_args.args[0]
         self.assertAlmostEqual(saved, 1.0, places=6)
 
+    def test_out_of_range_multiplier_is_not_saved_and_resets_memory_value(self):
+        kernel = Mock()
+        manager = self.enterContext(patch.object(calibration, "key_mouse_manager", Mock()))
+        manager.multi = 1.0
+
+        # 每次转身只变化 1°，倍率约 60；非法结果不能写回用户配置
+        with patch.object(calibration, "save_calibration_multi") as save, \
+                patch.object(calibration, "time", Mock(sleep=Mock())), \
+                patch.object(calibration, "get_angle", side_effect=[100.0, 101.0]):
+            self.assertFalse(calibration._calibrate([1], kernel))
+
+        save.assert_not_called()
+        self.assertEqual(1, manager.multi)
+
     def test_save_failure_is_reported_as_calibration_failure(self):
         kernel = Mock()
         manager = self.enterContext(patch.object(calibration, "key_mouse_manager", Mock()))

@@ -100,8 +100,10 @@ def _calibrate(ang, su):
         key_mouse_manager.multi *= ax / ay
     key_mouse_manager.multi += 1e-9
     if abs(key_mouse_manager.multi) > 5.0 or key_mouse_manager.multi <= 0.0:
-        CUS_LOGGER.warning(f"校准结果{key_mouse_manager.multi}超出合理范围，重置为默认值1")
+        CUS_LOGGER.warning(f"校准结果{key_mouse_manager.multi}超出合理范围，未保存")
+        # 本次运行后续也要用正常倍率，只复位内存值，不改写用户配置
         key_mouse_manager.multi = 1
+        return False
 
     # 打印基本校准后的角度校准值
     CUS_LOGGER.info(f"基本角度校准值: {key_mouse_manager.multi}")
