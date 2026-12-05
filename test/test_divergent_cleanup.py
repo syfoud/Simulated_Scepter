@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from tool.public_ocr import clean_text as public_clean_text
 from tool.utils.image_tool import load_all_images_from_directory
 
 load_all_images_from_directory()
@@ -53,6 +54,13 @@ class DivergentReuseTest(unittest.TestCase):
 
 
 class DivergentConfigTest(unittest.TestCase):
+    def test_clean_text_reuses_public_ocr_rules(self):
+        config = divergent_config.config
+        raw = " 流萤 A1! "
+        self.assertEqual("流萤A1", config.clean_text(raw, 0))
+        self.assertEqual(public_clean_text(raw, 0), config.clean_text(raw, 0))
+        self.assertEqual("流萤", config.clean_text(raw, 1))
+
     def test_machine_level_calibration_fields_are_gone(self):
         config = divergent_config.config
         for name in ("angle", "long_press_sprint"):

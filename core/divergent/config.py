@@ -2,6 +2,7 @@ import json
 import os
 
 from route import PATHS
+from tool.public_ocr import clean_text as public_clean_text
 from tool.storage import config_path, save_json_values
 from tool.log import CUS_LOGGER
 
@@ -39,11 +40,8 @@ class Config:
         return int(self.difficult) if int(self.difficult) in self.allow_difficult else 5
 
     def clean_text(self, text, char=1):
-        symbols = r"[!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~—“”‘’«»„…·¿¡£¥€©®™°±÷×¶§‰]，。！？；：（）【】「」《》、￥"
-        if char:
-            symbols += r"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-        translator = str.maketrans('', '', symbols)
-        return text.translate(translator)
+        """复用公共 OCR 的清洗规则；角色名不保留空格。"""
+        return public_clean_text(text, char)
 
     def update_skill(self, skill: list[str]):
         self.skill_char = []
