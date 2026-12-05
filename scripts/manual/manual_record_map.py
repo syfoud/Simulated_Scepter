@@ -18,7 +18,7 @@
 - 走完全部流程后，在命令行窗口按回车结束：只要有交互点就自动转正。
 
 用法（房间类型：event / rest / trade）：
-    uv run python tool/scripts/manual_record_map.py event
+    python scripts/manual/manual_record_map.py event
 
 注意：
 - 需要 1920x1080 的本地或云游戏窗口，简体中文，无遮挡；
@@ -40,7 +40,9 @@ from collections import deque
 import cv2 as cv
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from _bootstrap import ensure_project_root
+
+ensure_project_root()
 
 from route import PATHS  # noqa: E402
 from tool.mask import MASK  # noqa: E402
@@ -218,7 +220,7 @@ def promote_dir(map_file):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in MAP_ROOTS:
-        print("用法: uv run python tool/scripts/manual_record_map.py event|rest|trade")
+        print("用法: python scripts/manual/manual_record_map.py event|rest|trade")
         return 1
     map_root = MAP_ROOTS[sys.argv[1]]
     load_all_images_from_directory(PATHS["image"])

@@ -12,7 +12,6 @@ from PyQt5.QtWidgets import QApplication
 
 import tool.settings as tool_settings
 from route import PATHS
-from tool.calibration import get_multi
 
 
 class AgreementMarkerTests(unittest.TestCase):
@@ -84,13 +83,25 @@ class CalibrationAngleTests(unittest.TestCase):
 
     def test_calibrated_value_is_used_as_turn_multiplier(self):
         self.write_angle(0.73)
-        self.assertAlmostEqual(get_multi(), 0.73)
+        self.assertAlmostEqual(tool_settings.get_calibration_multi(), 0.73)
 
     def test_out_of_range_value_is_treated_as_uncalibrated(self):
         for angle in (0, -1, 5.5, 7):
             with self.subTest(angle=angle):
                 self.write_angle(angle)
-                self.assertEqual(get_multi(), 1.0)
+                self.assertEqual(tool_settings.get_calibration_multi(), 1.0)
+
+    def test_valid_calibration_value_is_saved(self):
+        self.assertTrue(tool_settings.save_calibration_multi(0.73))
+        self.assertAlmostEqual(tool_settings.load_settings()["calibration_angle"], 0.73)
+
+    def test_invalid_calibration_value_is_not_saved(self):
+        self.write_angle(0.73)
+        for value in (0, -1, 5.5, 7, None, "bad"):
+            with self.subTest(value=value):
+                self.assertFalse(tool_settings.save_calibration_multi(value))
+                self.assertAlmostEqual(
+                    tool_settings.load_settings()["calibration_angle"], 0.73)
 
 
 if __name__ == "__main__":

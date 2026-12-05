@@ -2,11 +2,10 @@ import time
 
 import cv2 as cv
 import numpy as np
-import pyautogui
 
 import core.divergent.keyops as keyops
 import core.divergent.ocr as ocr
-from core.any_fate.text_key import text_keys
+from core.divergent.text_key import text_keys
 from core.common.runtime import RouteKernel
 from core.divergent.config import config
 from tool.key_mouse_manager import key_mouse_manager
@@ -28,7 +27,7 @@ class UniverseUtils(RouteKernel):
         self.slow = 0
         self.allow_e = 1
         self.quan = 0
-        # 祝福文本表暂时沿用命途内核的数据，后续会替换为差分宇宙专用版本
+        # 差分宇宙的祝福文本表暂用本模块 text_key.py 的占位副本，后续替换为差分专属表
         self.tk = text_keys(self.my_fate)
         # 祝福匹配需要一个「本命途」名字；差分宇宙不做命途选择，沿用默认下标
         self.fate = self.tk.fates[self.my_fate]
@@ -76,17 +75,16 @@ class UniverseUtils(RouteKernel):
 
     # 由click_target调用，返回图片匹配结果
     def scan_screenshot(self, prepared, mask=None, refine_mask=None, use_binary=False):
-        temp = pyautogui.screenshot()
-        screenshot = np.array(temp)
-        screenshot = cv.cvtColor(screenshot, cv.COLOR_BGR2RGB)
+        # get_screen() 已是 1920x1080 游戏客户区的 BGR 截图，和 cv.imread 读入的模板同色序
+        screenshot = self.get_screen()
         if use_binary:
             if len(screenshot.shape) == 3:
-                gray_screenshot = cv.cvtColor(screenshot, cv.COLOR_RGB2GRAY)
+                gray_screenshot = cv.cvtColor(screenshot, cv.COLOR_BGR2GRAY)
             else:
                 gray_screenshot = screenshot
 
             if len(prepared.shape) == 3:
-                gray_prepared = cv.cvtColor(prepared, cv.COLOR_RGB2GRAY)
+                gray_prepared = cv.cvtColor(prepared, cv.COLOR_BGR2GRAY)
             else:
                 gray_prepared = prepared
 

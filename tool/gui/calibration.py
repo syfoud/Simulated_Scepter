@@ -1,7 +1,8 @@
-"""鼠标转角倍率（校准角度）的读写与校准流程。
+"""鼠标转角倍率（校准角度）的校准流程。
 
 不同电脑的鼠标移动速度、画面缩放比和分辨率不同，同一个“转身 60 度”指令
 在不同机器上转过的角度并不一致，因此需要实测出一个倍率并缓存到用户设置里。
+校准需要通用内核的截图和小地图朝向识别，所以放在 GUI 功能层，不反向依赖业务内核。
 """
 
 import time
@@ -10,28 +11,7 @@ import numpy as np
 
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
-from tool.settings import load_settings, update_settings
-
-
-
-def get_multi():
-    """读取已保存的校准倍率。
-
-    未校准或数值超出合理范围时返回 1.0（相当于不做修正）。
-
-    Returns:
-        float: 校准倍率。
-    """
-    try:
-        value = float(load_settings()["calibration_angle"])
-    except (KeyError, TypeError, ValueError):
-        CUS_LOGGER.warning("校准角度配置不是有效数字，按未校准处理")
-        return 1.0
-    # 校准倍率的合理范围：超出说明测量被打断或配置被手改过
-    if 0.0 < value <= 5.0:
-        return value
-    CUS_LOGGER.warning(f"校准角度配置异常（{value}），按未校准处理")
-    return 1.0
+from tool.settings import save_calibration_multi
 
 
 def create_kernel():
@@ -68,7 +48,7 @@ def main(ang=[1, 1, 3], su=None):
         su: 已就绪的内核实例；为空时自行创建通用内核并在结束后释放。
 
     Returns:
-        bool: 校准成功返回 True，无法识别初始朝向返回 False。
+        bool: 校准成功返回 True，无法识别初始朝向或保存失败返回 False。
     """
     key_mouse_manager.start()
     own_kernel = su is None
@@ -120,14 +100,17 @@ def _calibrate(ang, su):
         key_mouse_manager.multi *= ax / ay
     key_mouse_manager.multi += 1e-9
     if abs(key_mouse_manager.multi) > 5.0 or key_mouse_manager.multi <= 0.0:
-        CUS_LOGGER.warning(f"校准结果{key_mouse_manager.multi}超出合理范围，重置为默认值1")
+        CUS_LOGGER.warning(f"校准结果{key_mouse_manager.multi}超出合理范围，未保存")
+        # 本次运行后续也要用正常倍率，只复位内存值，不改写用户配置
         key_mouse_manager.multi = 1
+        return False
 
     # 打印基本校准后的角度校准值
     CUS_LOGGER.info(f"基本角度校准值: {key_mouse_manager.multi}")
 
+    if not save_calibration_multi(float(key_mouse_manager.multi)):
+        return False
     CUS_LOGGER.info("所有校准完成")
-    update_settings({"calibration_angle": float(key_mouse_manager.multi)})
     return True
 
 

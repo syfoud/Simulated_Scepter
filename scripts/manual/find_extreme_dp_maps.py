@@ -77,9 +77,9 @@ def _worker(args: tuple) -> dict:
               "final_cheat": cheat, "final_reroll": reroll, "states": 0, "error": None}
 
     try:
-        from test.countdown_backend import (
+        from core.finger_snap.countdown_dp import ExactCountdownDP
+        from core.finger_snap.countdown_evaluator import (
             ALL_EFFECTS, CountdownState, DecisionContext, PHASE_EFFECT)
-        from test.countdown_dp import ExactCountdownDP
         from countdown_map_loader import load_countdown_map
 
         prepared = load_countdown_map(image_path, plane=plane)
