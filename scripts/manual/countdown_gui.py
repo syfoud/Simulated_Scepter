@@ -24,13 +24,13 @@ from PyQt5.QtWidgets import (
     QSpinBox, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from test.countdown_backend import (
+from core.finger_snap.countdown_dp import ExactCountdownDP
+from core.finger_snap.countdown_evaluator import (
     ALL_EFFECTS, CAMPAIGN_DEFAULT_TARGETS, CampaignProgress,
     CountdownSession, EFFECT_NAMES, MCConfig, MonteCarloController,
     PHASE_EFFECT, PHASE_PATH, PHASE_TARGET, PHASE_TERMINAL, format_action,
 )
 from countdown_map_loader import default_map_paths, load_countdown_map
-from test.countdown_dp import ExactCountdownDP
 
 
 PHASE_LABELS = {
