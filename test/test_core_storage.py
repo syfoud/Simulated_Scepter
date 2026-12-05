@@ -90,7 +90,7 @@ class CoreStorageTests(unittest.TestCase):
         self.assertEqual(values["config"]["team"], self.default_values("divergent")["config"]["team"])
 
     def test_second_file_write_failure_restores_first_file(self):
-        first = config_path(self.source("common"))
+        first = config_path(self.source("daily"))
         second = config_path(self.source("any_fate"))
         before = {first: first.read_bytes(), second: second.read_bytes()}
 
@@ -104,7 +104,7 @@ class CoreStorageTests(unittest.TestCase):
         with patch("tool.storage.write_data", side_effect=fail_second):
             with self.assertRaises(OSError):
                 save_json_configs([
-                    (self.source("common"), {"max_run_time": 7}),
+                    (self.source("daily"), {"test_key": 7}),
                     (self.source("any_fate"), {"any_fate": "智识"}),
                 ])
 

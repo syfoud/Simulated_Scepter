@@ -4,9 +4,8 @@ from PyQt5.QtCore import QEvent, Qt
 from PyQt5.QtGui import QKeySequence
 from PyQt5.QtWidgets import QMessageBox
 
-from core.common import config as runtime_config
-from core.common.config import load_runtime_settings
-from core.common.runtime_ui import RuntimeSettings, advanced_user_file_exists
+from core.any_fate import settings as runtime_config
+from core.any_fate.family_settings_ui import AnyFateFamilySettings
 from tool.gui.settings_dialog import SettingsDialog as BaseDialog
 from tool.log import CUS_LOGGER
 from tool.storage import (
@@ -20,16 +19,14 @@ from tool.storage import (
 class SettingsDialog(BaseDialog):
     def __init__(self, parent=None):
         super().__init__("铁血战士配置", parent)
-        data = load_runtime_settings() | load_module_settings(__file__)
-        self.runtime = RuntimeSettings(data, self)
+        shared = runtime_config.load_runtime_settings()
+        module_data = load_module_settings(__file__)
+        data = shared | module_data
+        self.runtime = AnyFateFamilySettings(shared, self)
         self.content_layout.addWidget(self.runtime)
-        self.record_checkbox = self.runtime.add_record_checkbox("录制铁血战士视频")
-        authorized = advanced_user_file_exists()
-        self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(authorized)
+        self.record_checkbox = self.runtime.add_record_controls("录制铁血战士视频")
+        self.record_checkbox.setChecked(bool(module_data.get("record", False)))
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
-        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
-        ui.Record_label_checkbox.setEnabled(authorized)
         ui.Iron_blood_del_record_time_input.setText(str(data.get("del_record_time", 14)))
         for key, default, field in (
             ("first_plane", 14, "first_plane"), ("second_plane", 31, "second_plane"),
@@ -39,6 +36,7 @@ class SettingsDialog(BaseDialog):
             getattr(ui, f"Iron_blood_{field}_input").setText(str(data.get(key, default)))
         self._battle_weight_warning_shown = data.get("battle_weight_warning_shown", False)
         ui.Iron_blood_battle_weight_input.installEventFilter(self)
+        self.record_checkbox.toggled.connect(self.update_record_controls)
         self.runtime.early_stop_checkbox.toggled.connect(self.update_controls)
         self.update_controls()
 
@@ -46,12 +44,17 @@ class SettingsDialog(BaseDialog):
         for field in ("first_plane", "second_plane", "battle_weight", "first_plane_min_weight",
                       "third_plane_pause", "boss_before_pause"):
             getattr(self.section, f"Iron_blood_{field}_input").setEnabled(self.runtime.early_stop_enabled())
+        self.update_record_controls()
+
+    def update_record_controls(self):
+        """保留视频的战斗数阈值只在录像可用且已开启时生效。"""
+        self.section.Iron_blood_del_record_time_input.setEnabled(
+            self.record_checkbox.isEnabled() and self.record_checkbox.isChecked())
 
     def persist(self):
         ui = self.section
         values = {
             "record": self.record_checkbox.isChecked(),
-            "record_add_label": ui.Record_label_checkbox.isChecked(),
             "del_record_time": int(ui.Iron_blood_del_record_time_input.text()),
         }
         for key, field, convert in (
@@ -60,8 +63,7 @@ class SettingsDialog(BaseDialog):
             ("third_plane_pause_count", "third_plane_pause", int), ("boss_before_pause_count", "boss_before_pause", int),
         ):
             values[key] = convert(getattr(ui, f"Iron_blood_{field}_input").text())
-        shared = self.runtime.collect() | {"battle_weight": values.pop("battle_weight")}
-        save_json_configs([(runtime_config.__file__, shared), (__file__, values)])
+        save_json_configs([(runtime_config.__file__, self.runtime.collect()), (__file__, values)])
 
     def eventFilter(self, obj, event):
         """

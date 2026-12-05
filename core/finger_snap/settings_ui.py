@@ -1,8 +1,7 @@
 """弹指一挥模型与共享运行参数的配置界面。"""
 
-from core.common import config as runtime_config
-from core.common.config import load_runtime_settings
-from core.common.runtime_ui import RuntimeSettings, advanced_user_file_exists
+from core.any_fate import settings as runtime_config
+from core.any_fate.family_settings_ui import AnyFateFamilySettings
 from core.finger_snap.config import (
     CONFIG_KEY,
     DECISION_MODES,
@@ -20,16 +19,14 @@ from tool.storage import (
 class SettingsDialog(BaseDialog):
     def __init__(self, parent=None):
         super().__init__("弹指一挥配置", parent)
-        data = load_runtime_settings() | load_module_settings(__file__)
-        self.runtime = RuntimeSettings(data, self)
+        shared = runtime_config.load_runtime_settings()
+        module_data = load_module_settings(__file__)
+        data = shared | module_data
+        self.runtime = AnyFateFamilySettings(shared, self)
         self.content_layout.addWidget(self.runtime)
-        self.record_checkbox = self.runtime.add_record_checkbox("录制弹指一挥视频")
-        authorized = advanced_user_file_exists()
-        self.record_checkbox.setChecked(bool(data.get("record", False)))
-        self.record_checkbox.setEnabled(authorized)
+        self.record_checkbox = self.runtime.add_record_controls("录制弹指一挥视频")
+        self.record_checkbox.setChecked(bool(module_data.get("record", False)))
         self.section = ui = self.add_section(resource_path(__file__, "ui/settings.ui"))
-        ui.Record_label_checkbox.setChecked(bool(data.get("record_add_label", False)))
-        ui.Record_label_checkbox.setEnabled(authorized)
         model = normalize_finger_snap_settings(data.get(CONFIG_KEY, {}))
         for field in MC_SETTING_FIELDS:
             getattr(ui, f"Finger_snap_{field}_input").setText(str(model[field]))
@@ -69,6 +66,5 @@ class SettingsDialog(BaseDialog):
         save_json_configs([(runtime_config.__file__, self.runtime.collect()),
                            (__file__, {
                                "record": self.record_checkbox.isChecked(),
-                               "record_add_label": ui.Record_label_checkbox.isChecked(),
                                CONFIG_KEY: normalize_finger_snap_settings(values),
                            })])
