@@ -7,16 +7,17 @@ resource/gui_settings_default.json 创建；之后的读写都只针对这份用
 import json
 import os
 import shutil
+from pathlib import Path
 
 from route import PATHS
-from tool import EXTRA
-from tool.storage import merge_defaults
+from tool import storage
+from tool.storage import FILE_LOCK, merge_defaults
 
 
 def ensure_settings():
     """确保用户配置存在，返回其路径；不存在时复制默认配置创建。"""
     path = os.path.join(PATHS["user"], "gui_settings.json")
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         if not os.path.exists(path):
             os.makedirs(PATHS["user"], exist_ok=True)
             shutil.copy2(
@@ -37,27 +38,26 @@ def read_json(path) -> dict | None:
     path = os.fspath(path)
     if not os.path.isfile(path):
         return None
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         try:
-            with open(path, encoding="utf-8") as file:
-                data = json.load(file)
+            data = storage.read_json(Path(path))
         except (OSError, ValueError):
             return None
     return data if isinstance(data, dict) else None
 
 
 def write_json(path, data: dict) -> None:
-    """以统一缩进写入 JSON 对象，目录不存在时自动创建。
+    """以统一缩进原子写入 JSON 对象，目录不存在时自动创建。
 
     Args:
         path: 配置文件路径。
         data: 待写入的配置字典。
     """
-    path = os.fspath(path)
-    with EXTRA.FILE_LOCK:
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        with open(path, mode="w", encoding="utf-8") as file:
-            file.write(json.dumps(data, ensure_ascii=False, indent=4))
+    with FILE_LOCK:
+        storage.write_data(
+            Path(os.fspath(path)),
+            json.dumps(data, ensure_ascii=False, indent=4),
+        )
 
 
 def load_default_settings() -> dict | None:
@@ -68,9 +68,8 @@ def load_default_settings() -> dict | None:
 def load_settings():
     """读取用户配置；首次运行时用默认配置创建，缺失字段按默认配置补齐。"""
     path = ensure_settings()
-    with EXTRA.FILE_LOCK:
-        with open(path, encoding="utf-8") as file:
-            data = json.load(file)
+    with FILE_LOCK:
+        data = storage.read_json(Path(path))
         merged = merge_defaults(data, load_default_settings() or {})
         if merged != data:
             write_json(path, merged)
@@ -82,7 +81,7 @@ def update_settings(updates):
 
     读-改-写全程持锁，避免自动清理等后台写入覆盖本次保存的字段。
     """
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         data = load_settings()
         data.update(updates)
         write_json(os.path.join(PATHS["user"], "gui_settings.json"), data)

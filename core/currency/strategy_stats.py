@@ -10,7 +10,7 @@ from collections import Counter
 
 from core.currency.strategies import STRATEGY_NAMES
 from route import PATHS
-from tool import EXTRA
+from tool.storage import FILE_LOCK
 
 DEFAULT_SAMPLE_PATH = os.path.join(PATHS["backup"], "strategy_samples.csv")
 DEFAULT_SUMMARY_PATH = os.path.join(PATHS["backup"], "strategy_summary.txt")
@@ -71,7 +71,7 @@ class StrategySampler:
             f"{'|'.join(options)},{chosen or ''},{'|'.join(hits)}\n"
         )
         try:
-            with EXTRA.FILE_LOCK:
+            with FILE_LOCK:
                 os.makedirs(os.path.dirname(self.sample_path) or ".", exist_ok=True)
                 new_file = not os.path.exists(self.sample_path)
                 with open(self.sample_path, "a", encoding="utf-8") as handle:
@@ -99,7 +99,7 @@ class StrategySampler:
             rows.append(f"\n# 全名单尚未出现（{len(missing)} 条）：\n")
             rows.extend(f"    {name}\n" for name in missing)
         try:
-            with EXTRA.FILE_LOCK:
+            with FILE_LOCK:
                 os.makedirs(os.path.dirname(self.summary_path) or ".", exist_ok=True)
                 with open(self.summary_path, "w", encoding="utf-8") as handle:
                     handle.writelines(rows)

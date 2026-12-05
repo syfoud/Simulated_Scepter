@@ -5,10 +5,13 @@ import copy
 import json
 import os
 import tempfile
+import threading
 from pathlib import Path
 
 from route import PATHS
-from tool import EXTRA
+
+# 配置读写的唯一进程内锁；所有配置入口共用，避免并发写入互相覆盖。
+FILE_LOCK = threading.RLock()
 
 
 def module_path(source):
@@ -74,7 +77,7 @@ def config_path(source):
     default = resource_path(source, section["default"])
     if not default.is_file():
         raise FileNotFoundError(f"缺少模块默认配置：{default}")
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         values = read_json(path)
         merged = merge_defaults(values, read_json(default))
         if not path.is_file() or merged != values:
@@ -84,13 +87,13 @@ def config_path(source):
 
 def load_module_settings(source):
     path = config_path(source)
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         return json.loads(path.read_text(encoding="utf-8"))
 
 
 def update_module_settings(source, values):
     path = config_path(source)
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         current = json.loads(path.read_text(encoding="utf-8"))
         current.update(values)
         write_data(path, json.dumps(current, ensure_ascii=False, indent=4))
@@ -100,7 +103,7 @@ def update_module_settings(source, values):
 def save_json_values(source, values):
     """合并 JSON 已有未知字段，避免新增参数被旧配置窗口覆盖。"""
     path = config_path(source)
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         try:
             current = json.loads(path.read_text(encoding="utf-8")) or {}
         except (OSError, ValueError):
@@ -116,7 +119,7 @@ def save_json_values(source, values):
 def save_json_configs(changes):
     """共同保存共享参数和模块参数；写入失败时恢复已写入的文件。"""
     paths = [(config_path(source), values) for source, values in changes]
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         originals = {path: path.read_bytes() for path, values in paths}
         updated = []
         try:

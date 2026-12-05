@@ -4,8 +4,6 @@ import json
 from dataclasses import asdict, fields
 from pathlib import Path
 
-from tool.storage import config_path, write_data
-from tool import EXTRA
 from core.finger_snap.countdown_evaluator import (
     CAMPAIGN_DEFAULT_TARGETS,
     DECISION_DP,
@@ -14,6 +12,7 @@ from core.finger_snap.countdown_evaluator import (
     DECISION_WIN_RATE_DP,
     MCConfig,
 )
+from tool.storage import FILE_LOCK, config_path, write_data
 
 CONFIG_KEY = "finger_snap_model"
 MC_SETTING_FIELDS = tuple(field.name for field in fields(MCConfig))
@@ -72,14 +71,14 @@ def load_finger_snap_settings(path=None):
     path = config_path(__file__) if path is None else Path(path)
     if not path.exists():
         return normalize_finger_snap_settings()
-    with EXTRA.FILE_LOCK, path.open(encoding="utf-8") as file:
+    with FILE_LOCK, path.open(encoding="utf-8") as file:
         return normalize_finger_snap_settings(json.load(file).get(CONFIG_KEY, {}))
 
 
 def save_finger_snap_settings(values, path=None):
     path = config_path(__file__) if path is None else Path(path)
     normalized = normalize_finger_snap_settings(values)
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         data[CONFIG_KEY] = normalized
         write_data(path, json.dumps(data, ensure_ascii=False, indent=4))

@@ -2,8 +2,7 @@ import json
 import os
 from pathlib import Path
 
-from tool import EXTRA
-from tool.storage import config_path, write_data
+from tool.storage import FILE_LOCK, config_path, write_data
 
 EXIT_PLANES = (1, 2, 3)
 DEFAULT_EXIT_PLANE = 1
@@ -193,7 +192,7 @@ def load_currency_settings(path=None):
     if not os.path.exists(path):
         return normalize_currency_settings()
 
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         try:
             with open(path, encoding="utf-8") as config_file:
                 values = json.load(config_file) or {}
@@ -205,7 +204,7 @@ def load_currency_settings(path=None):
 def save_currency_settings(values, path=None):
     """Update currency-war settings while preserving future config fields."""
     path = os.fspath(config_path(__file__) if path is None else path)
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         try:
             with open(path, encoding="utf-8") as config_file:
                 current = json.load(config_file) or {}

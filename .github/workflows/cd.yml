@@ -508,7 +508,7 @@ jobs:
           ./scripts/uv_fallback.ps1
           exit $LASTEXITCODE
 
-      # 打包前先把版本号写进工作区的源码：EXTRA.py 会被 PyInstaller 打进 exe，
+      # 打包前先把版本号写进工作区的源码：pyproject.toml 会被 PyInstaller 打进 exe，
       # 版本号是运行时读取的，所以必须先改再打包，exe 里才会是新版本号。
       # 这一步只改打包环境里的文件、不提交（提交在 release 任务发布成功后进行）。
       - name: Write version into source
@@ -524,10 +524,6 @@ jobs:
             @{
               Path    = "pyproject.toml"
               Pattern = '(?m)^(\s*version\s*=\s*")[^"]*(")'
-            },
-            @{
-              Path    = "tool\EXTRA.py"
-              Pattern = '(?m)^(\s*VERSION\s*=\s*")[^"]*(")'
             },
             @{
               # uv.lock 里项目自己那条也带版本号，必须一起改：uv 会拿它和 pyproject.toml 比对，
@@ -757,16 +753,12 @@ jobs:
           # 默认不创建 PR：内容没变化时直接结束
           "pr=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-          # 三处版本号：pyproject.toml 的 [project] version、tool/EXTRA.py 的 VERSION、uv.lock 里项目自己那条
+          # 两处版本号：pyproject.toml 的 [project] version、uv.lock 里项目自己那条
           # 只替换版本号本身，不动引号/空格等原有写法
           $targets = @(
             @{
               Path    = "pyproject.toml"
               Pattern = '(?m)^(\s*version\s*=\s*")[^"]*(")'
-            },
-            @{
-              Path    = "tool\EXTRA.py"
-              Pattern = '(?m)^(\s*VERSION\s*=\s*")[^"]*(")'
             },
             @{
               # 只在项目自己那个块内替换；锁文件里每个依赖也有 version 行

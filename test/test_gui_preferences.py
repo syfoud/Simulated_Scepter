@@ -4,7 +4,6 @@ import json
 import os
 import shutil
 import tempfile
-import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,7 +30,13 @@ from test.core_fixture import copy_core
 from test.test_task_completion import load_task
 from tool.gui.appearance import AnimatedButton
 from tool.registry import KernelRegistry
-from tool.script_files import discover_scripts, match_script, read_script, script_key, script_path
+from tool.script_files import (
+    discover_scripts,
+    match_script,
+    read_script,
+    script_key,
+    script_path,
+)
 from tool.settings import load_default_settings, load_settings, update_settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +93,6 @@ class GuiPreferencesTests(unittest.TestCase):
             "script_key": script_key, "script_path": script_path,
             "update_settings": update_settings,
             "load_default_settings": load_default_settings,
-            "EXTRA": SimpleNamespace(FILE_LOCK=threading.Lock()),
             "PATHS": {"root": str(self.root), "user": str(self.config),
                       "core": str(self.core), "backup": str(self.root / "backup")},
         })

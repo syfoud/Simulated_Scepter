@@ -95,7 +95,7 @@ def load_recorder_module(stubs):
         "win32gui": stubs["win32gui"],
         "win32ui": Mock(),
         "route": stubs["route"],
-        "tool.EXTRA": stubs["extra"],
+        "tool.version": stubs["version"],
         "tool.log": stubs["logger"],
         "tool.thread": stubs["thread"],
         "tool.window_recorder.recorder_writer": stubs["writer"],
@@ -236,8 +236,8 @@ class WindowRecorderTests(unittest.TestCase):
         route = types.ModuleType("route")
         route.PATHS = {"video": self.output_path}
 
-        extra = types.ModuleType("tool.EXTRA")
-        extra.VERSION = "test"
+        version = types.ModuleType("tool.version")
+        version.get_version = lambda: "test"
 
         self.stubs = {
             "cv2": cv2_stub,
@@ -251,7 +251,7 @@ class WindowRecorderTests(unittest.TestCase):
             "writer": writer,
             "remux": remux,
             "route": route,
-            "extra": extra,
+            "version": version,
         }
         self.stubs["thread"].ThreadWithException = self.thread_class
         self.module = load_recorder_module(self.stubs)
