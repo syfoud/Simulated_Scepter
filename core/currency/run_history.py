@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from route import PATHS
-from tool import EXTRA
+from tool.storage import FILE_LOCK
 
 RUN_START_ACTION = "选择难度后开始对局"
 RUN_END_ACTION = "重开最终"
@@ -59,7 +59,7 @@ class CurrencyRunHistory:
         investments = "、".join(self._unlocked_investments) or "无"
 
         try:
-            with EXTRA.FILE_LOCK:
+            with FILE_LOCK:
                 run_count = self._read_last_run_count() + 1
                 record = (
                     f"对局次数：{run_count}，本局解锁的投资策略：{investments}，"

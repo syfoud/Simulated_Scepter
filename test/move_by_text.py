@@ -5,7 +5,7 @@ import time
 import numpy as np
 import cv2 as cv
 import win32gui
-from tool.GLOBAL import key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.screenshot import Screen
 from core.common.runtime import set_forground
 from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory

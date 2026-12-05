@@ -88,7 +88,7 @@ class StateKernelTests(unittest.TestCase):
 
                 engine.start.side_effect = step
                 with patch("tool.action_script.load_actions", return_value={"动作": []}), \
-                        patch("tool.action_script.get_global_stop_flag", return_value=False):
+                        patch("tool.action_script.stop_requested", return_value=False):
                     if failure:
                         with self.assertRaisesRegex(RuntimeError, "识别失败"):
                             run_script(engine, "script.json")
@@ -104,7 +104,7 @@ class StateKernelTests(unittest.TestCase):
         engine = Mock(_stop=False)
         engine.start.side_effect = OSError("输入资源初始化失败")
         with patch("tool.action_script.load_actions", return_value={"动作": []}), \
-                patch("tool.action_script.get_global_stop_flag", return_value=False):
+                patch("tool.action_script.stop_requested", return_value=False):
             with self.assertRaises(OSError):
                 run_script(engine, "script.json")
         engine.stop.assert_called_once()
@@ -112,7 +112,7 @@ class StateKernelTests(unittest.TestCase):
     def test_cancelled_script_does_not_start_or_reset_stop_request(self):
         engine = Mock(_stop=True)
         with patch("tool.action_script.load_actions", return_value={"动作": []}), \
-                patch("tool.action_script.get_global_stop_flag", return_value=True):
+                patch("tool.action_script.stop_requested", return_value=True):
             run_script(engine, "script.json")
         engine.start.assert_not_called()
         self.assertTrue(engine._stop)

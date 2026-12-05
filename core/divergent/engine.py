@@ -17,14 +17,14 @@ import win32con
 import core.divergent.keyops as keyops
 from route import PATHS
 from tool.storage import resource_path
-from tool import GLOBAL
 from core.divergent.config import config
 from core.divergent.keyops import KeyController
 from core.divergent.utils import UniverseUtils
-from tool.GLOBAL import key_mouse_manager
-from tool.log import CUS_LOGGER, print_exc
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER, print_exc, set_debug_mode
 from tool.mask import MASK
-from tool.public_ocr import clean_text, load_actions, merge_text
+from tool.action_script import load_actions
+from tool.public_ocr import clean_text, merge_text
 from tool.utils.image_tool import find_image_by_name
 
 class DivergentUniverse(UniverseUtils):
@@ -58,7 +58,7 @@ class DivergentUniverse(UniverseUtils):
         self.count = self.my_cnt = 0
         self.debug = debug
         # 设置全局调试模式标志，供 UILogHandler 使用
-        GLOBAL.DEBUG_MODE = bool(self.debug)
+        set_debug_mode(bool(self.debug))
         self.nums = nums
         self.speed = speed
         self.init_tm = time.time()

@@ -89,7 +89,7 @@ def _warn_once(key, message):
 def _load_game_keys():
     """读取用户键位配置，缺失项回退到默认键位。"""
     global _GAME_KEYS, _DEFAULT_KEYS, _DEFAULT_KEY_TO_NAME, _game_keys_loaded
-    # 延迟导入：导入 tool.GLOBAL 时就会构造 KeyMouseManager，而 load_settings 有写盘副作用，
+    # 延迟导入：导入 tool.key_mouse_manager 时就会构造 KeyMouseManager，而 load_settings 有写盘副作用，
     # 不能在模块导入阶段读配置。
     from tool.settings import load_default_settings, load_settings
     try:
@@ -694,3 +694,17 @@ class KeyMouseManager:
             'force': force
         }
         self._enqueue(operation)
+
+
+_manager_instance = None
+
+
+def get_key_mouse_manager():
+    """返回进程内唯一的键鼠管理器；首次调用时创建。"""
+    global _manager_instance
+    if _manager_instance is None:
+        _manager_instance = KeyMouseManager()
+    return _manager_instance
+
+
+key_mouse_manager = get_key_mouse_manager()

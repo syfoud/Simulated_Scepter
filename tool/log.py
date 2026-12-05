@@ -19,18 +19,53 @@ from PyQt5.QtWidgets import QApplication
 
 from route import PATHS
 
+# 日志 UI 出口与调试模式由本模块持有，避免日志设施反向依赖业务模块。
+_ui_sink = None
+_debug_mode = False
 
-# 延迟导入 GLOBAL，避免循环导入
-def get_GLOBAL():
-    try:
-        from tool import GLOBAL
-        return GLOBAL
-    except ImportError:
-        # 如果直接运行此文件，可能无法导入config模块
-        # 返回一个模拟对象以避免错误
-        class MockGlobal:
-            PRINT_TO_UI = None
-        return MockGlobal()
+
+def set_ui_sink(sink):
+    """设置日志转发到界面的出口；传 None 时只写文件与控制台。"""
+    global _ui_sink
+    _ui_sink = sink
+
+
+def ui_sink():
+    """返回当前的日志 UI 出口；没有界面时返回 None。"""
+    return _ui_sink
+
+
+def set_debug_mode(enabled):
+    """设置全局调试模式；关闭时界面不显示 DEBUG 日志。"""
+    global _debug_mode
+    _debug_mode = bool(enabled)
+
+
+def debug_mode():
+    """当前是否处于全局调试模式。"""
+    return _debug_mode
+
+
+_image_sink = None
+
+
+def set_image_sink(sink):
+    """设置图片打印出口；传 None 时 print_image 静默忽略。"""
+    global _image_sink
+    _image_sink = sink
+
+
+def image_sink():
+    """返回当前的图片打印出口；没有界面时返回 None。"""
+    return _image_sink
+
+
+def print_image(image):
+    """把图片（numpy.ndarray 或图片路径）交给界面出口；没有注册出口时不做事。"""
+    sink = _image_sink
+    if sink is not None:
+        sink.emit(image)
+
 
 logs_path = Path(PATHS["logs"])
 logs_path.mkdir(exist_ok=True, parents=True)
@@ -77,18 +112,18 @@ class UILogHandler(StreamHandler):
         self.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
 
     def emit(self, record):
-        GLOBAL = get_GLOBAL()
         # 非调试模式下过滤 DEBUG 日志
-        if not getattr(GLOBAL, 'DEBUG_MODE', True) and record.levelno < logging.INFO:
+        if not debug_mode() and record.levelno < logging.INFO:
             return
 
-        if GLOBAL.PRINT_TO_UI is not None:
+        sink = ui_sink()
+        if sink is not None:
             msg = self.format(record)
             level_colors = {
                 'DEBUG': 4, 'INFO': 5, 'WARNING': 2, 'ERROR': 1, 'CRITICAL': 1
             }
             color_level = level_colors.get(record.levelname, 5)
-            GLOBAL.PRINT_TO_UI.emit(text=msg, color_level=color_level, time=True)
+            sink.emit(text=msg, color_level=color_level, time=True)
 
 class KeywordFilter(logging.Filter):
     """多关键词过滤器"""
@@ -316,14 +351,6 @@ pyqt_logger.addHandler(pyqt_console_handler)
 # 并通过 PyQt5 Logger 的两个 Handler 统一处理。
 logging.getLogger('PyQt5.uic').setLevel(logging.DEBUG)
 
-
-def my_print(*args, **kwargs):
-    CUS_LOGGER.info(" ".join(map(str, args)))
-    # GLOBAL.PRINT_TO_UI.emit(
-    #     text=" ".join(map(str, args)),
-    #     time=False)
-    if len(kwargs):
-        print(*args, **kwargs)
 
 def print_exc():
     with io.StringIO() as buf, open(logs_path / f"{LOG_PREFIX}error_log.txt", "a", encoding="utf-8") as f:

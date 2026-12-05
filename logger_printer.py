@@ -12,7 +12,7 @@ from PyQt5.QtWidgets import QApplication
 
 from load_ui import QMainWindowLoadUI
 from route import PATHS
-from tool import GLOBAL
+from tool.log import set_image_sink, set_ui_sink
 
 
 class QMainWindowLog(QMainWindowLoadUI):
@@ -28,20 +28,19 @@ class QMainWindowLog(QMainWindowLoadUI):
         self.signal_dialog.connect(self.show_dialog)
 
         # 并不是直接输出, 其emit方法是 一个可以输入 缺省的颜色 或 时间参数 来生成文本 调用 signal_print_to_ui_1
-        GLOBAL.PRINT_TO_UI = self.MidSignalPrint(signal_1=self.signal_print_to_ui, theme=self.theme)
+        self.ui_print = self.MidSignalPrint(signal_1=self.signal_print_to_ui, theme=self.theme)
+        set_ui_sink(self.ui_print)
         self.appearance_changed.connect(self.update_log_theme)
 
         # 真正的 发送信息激活 print 的函数, 被链接到直接发送信息到ui的函数
         self.signal_print_to_ui.connect(self.print_to_ui)
 
         # 用于支持 输入 路径 或 numpy.ndarray
-        GLOBAL.IMAGE_TO_UI = self.MidSignalImage(signal_1=self.signal_image_to_ui)
+        self.image_print = self.MidSignalImage(signal_1=self.signal_image_to_ui)
+        set_image_sink(self.image_print)
 
         # 真正的 发送图片到ui的函数, 被链接到直接发送图片到ui的函数
         self.signal_image_to_ui.connect(self.image_to_ui)
-
-        # 储存在全局
-        GLOBAL.DIALOG = self.signal_dialog
 
         # 打印默认输出提示
         self.start_print()
@@ -133,28 +132,28 @@ class QMainWindowLog(QMainWindowLoadUI):
     def start_print(self):
         """打印默认输出提示"""
         if self.check_model_file():
-            GLOBAL.PRINT_TO_UI.emit(
+            self.ui_print.emit(
                 text="您好，高级用户！！！欢迎使用ω- u13权杖系统。本系统将用于求解铁血战士计算的终点,一道完美的「毁灭」方程式……",
                 color_level=5,
                 time=False)
         else:
-            GLOBAL.PRINT_TO_UI.emit(
+            self.ui_print.emit(
                 text="用户，您好！欢迎使用ω- u13权杖系统。本系统将用于求解铁血战士第一因。",
                 color_level=5,
                 time=False)
 
-        GLOBAL.PRINT_TO_UI.emit(
+        self.ui_print.emit(
             text="如果认为本项目对您践行「毁灭」有帮助,可以为开发者于github点免费的star以表支持,或是赞助请开发者喝杯咖啡~",
             color_level=4,
             time=False)
-        GLOBAL.PRINT_TO_UI.emit(
+        self.ui_print.emit(
             text="项目开源地址:https://github.com/syfoud/Simulated_Scepter 一群:1072802257（已满）二群:870863632",
             color_level=3,
             time=False)
 
     def update_log_theme(self, theme):
         """切换语义日志颜色，同时保留已有内容、选区与滚动位置。"""
-        printer = GLOBAL.PRINT_TO_UI
+        printer = self.ui_print
         old_colors = printer.color_scheme
         printer.set_theme(theme)
         colors = {value.upper(): printer.color_scheme[level] for level, value in old_colors.items()}

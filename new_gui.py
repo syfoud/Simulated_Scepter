@@ -35,7 +35,6 @@ from tool.cleanup import (
     write_config,
 )
 from tool.debug_overlay import DebugOverlay, overlay_signal
-from tool.GLOBAL import get_global_stop_flag, set_global_stop_flag
 from tool.gui.advanced_features import show_unlock_dialog
 from tool.gui.appearance import AnimatedButton
 from tool.gui.schedule_dialog import ScheduleDialog, ScheduleTimer
@@ -51,6 +50,7 @@ from tool.script_files import (
 )
 from tool.script_tools import capture_sample, debug_events
 from tool.settings import load_default_settings, load_settings, update_settings
+from tool.stop import StopToken, install as install_stop_token, stop_requested
 from tool.thread import ThreadWithException
 from tool.utils.game_install import (
     find_star_rail_executable,
@@ -480,6 +480,9 @@ class MainWindow(QMainWindowLog):
         self.current_task = None
         self.task_thread = None
         self._task_thread = None
+        # 当前任务的停止请求与原始闭包；每个任务各一份，不能复用
+        self._task_token = None
+        self._task_target = None
         # 异常视频封装的后台线程，避免重复触发
         self._video_convert_thread = None
         self.scheduler = None
@@ -569,6 +572,8 @@ class MainWindow(QMainWindowLog):
                 raise RuntimeError("上一个任务仍在停止，请稍候")
             self.task_thread = None
             self.current_task = None
+            self._task_token = None
+            self._task_target = None
 
         if self.start_game_checkbox.isChecked():
             game_running = find_game_window() is not None
@@ -613,10 +618,19 @@ class MainWindow(QMainWindowLog):
         if self.scheduler is not None:
             self.scheduler.release_active()
 
-        set_global_stop_flag(False)
+        # 每个任务独立一份停止请求；任务线程一启动就绑定，内核在 __init__
+        # 等窗口期间也能响应停止，且上一任务的停止不会带到下一任务。
+        token = StopToken()
+        self._task_token = token
+        self._task_target = task_func
+
+        def run_task():
+            install_stop_token(token)
+            task_func()
+
         # 捕获本次任务的线程对象本身：录制要绑的是「这一个」任务线程，
         # 而不是 self.task_thread 这个会被下一次任务覆盖的属性。
-        task_thread = ThreadWithException(target=task_func, name="主任务线程")
+        task_thread = ThreadWithException(target=run_task, name="主任务线程")
         self.task_thread = task_thread
         self._task_thread = task_thread
         task_thread.start()
@@ -645,7 +659,8 @@ class MainWindow(QMainWindowLog):
         # 线程已经确认退出，现在才清理引用
         self.task_thread = None
         self.current_task = None
-        set_global_stop_flag(False)
+        self._task_token = None
+        self._task_target = None
 
         self.Label_RunningState.setText("尚未开始")
         self._task_monitor_timer.stop()
@@ -665,11 +680,12 @@ class MainWindow(QMainWindowLog):
         不等待线程退出，由 QTimer 异步检查线程状态。
         """
         if self.task_thread is None:
-            set_global_stop_flag(False)
             return False
 
-        # 发出停止请求
-        set_global_stop_flag(True)
+        # 只停止本次任务的 token：任务可能在等待窗口的内核构造期，
+        # 此时 current_task 还没赋上，engine.stop() 覆盖不到。
+        if self._task_token is not None:
+            self._task_token.request()
 
         if self.current_task and hasattr(self.current_task, 'stop'):
             self.current_task.stop()
@@ -1297,14 +1313,14 @@ class MainWindow(QMainWindowLog):
                 # 玩法内核初始化后默认待启动；先激活再交给停止入口，避免覆盖停止请求。
                 engine._stop = False
                 self.current_task = engine
-                if not engine._stop and not get_global_stop_flag():
+                if not engine._stop and not stop_requested():
                     from tool.gui.game_key_dialog import display_key_name
 
                     CUS_LOGGER.info("脚本编辑器开始%s，使用 %s 内核；按 %s 可停止。",
                                     description, kernel,
                                     display_key_name(self.load_hotkey_config()["stop"]) or "未设置")
                     result = operation(engine)
-                    if get_global_stop_flag():
+                    if stop_requested():
                         result = {"message": "操作已停止"}
             except InterruptedError:
                 result = {"message": "操作已停止"}
@@ -1332,7 +1348,7 @@ class MainWindow(QMainWindowLog):
             return
         if self.scheduler.cancel_task(task):
             self.script_tool_result.emit(session, {"message": "排队任务已取消"})
-        elif self.task_thread is not None and self.task_thread.target is task:
+        elif self.task_thread is not None and self._task_target is task:
             try:
                 self.stop_task()
             except Exception as error:

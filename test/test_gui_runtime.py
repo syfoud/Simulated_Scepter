@@ -21,7 +21,7 @@ from PyQt5.QtWidgets import (
 )
 
 from test.core_fixture import copy_core
-from tool import GLOBAL
+from tool import log
 from tool.registry import KernelRegistry
 from tool.schedule import Plan
 from tool.settings import load_settings, update_settings
@@ -52,9 +52,6 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         self.stack.enter_context(patch.object(self.module.MainWindow, "check_first_launch"))
         self.stack.enter_context(patch.object(self.module, "find_game_window", return_value=Mock()))
         self.stack.enter_context(patch.object(self.module.QTimer, "singleShot"))
-        # 主窗口会重绑全局日志信号；销毁后恢复原引用，避免后续测试向已释放的 Qt 窗口发信号。
-        for name in ("PRINT_TO_UI", "IMAGE_TO_UI", "DIALOG"):
-            self.stack.enter_context(patch.object(GLOBAL, name, None, create=True))
         self.window = self.module.MainWindow()
         self.addCleanup(self.dispose_window)
 
@@ -62,7 +59,8 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         # closeEvent 会退出整个进程，因此释放窗口时不调用 close。
         self.window.hide()
         self.window.tray_icon.hide()
-        GLOBAL.PRINT_TO_UI = GLOBAL.IMAGE_TO_UI = GLOBAL.DIALOG = None
+        log.set_ui_sink(None)
+        log.set_image_sink(None)
         self.window.deleteLater()
         self.app.sendPostedEvents(None, QEvent.DeferredDelete)
 
@@ -279,7 +277,7 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
                 with patch.object(self.window, "start_task", side_effect=lambda task: task()), \
                         patch.object(self.window.registry, "create_engine", return_value=engine) as factory, \
                         patch("core.common.engine.key_mouse_manager", manager), \
-                        patch("tool.action_script.get_global_stop_flag", return_value=False):
+                        patch("tool.action_script.stop_requested", return_value=False):
                     self.window.run_script_btn.click()
                 factory.assert_called_once_with(kernel_id, script=True)
                 self.assertEqual(phases, ["big_world", "battle_ready"])
@@ -763,6 +761,40 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
                 if self.window.task_thread is not None:
                     self.window.task_thread.join(2)
                 self.window._check_task_thread()
+
+
+    def test_stop_request_is_scoped_to_the_current_task(self):
+        self.window.scheduler.timer.stop()
+        entered, release = Event(), Event()
+        seen, second_seen = [], []
+
+        def first():
+            seen.append(self.module.stop_requested())
+            entered.set()
+            release.wait(2)
+            seen.append(self.module.stop_requested())
+
+        def second():
+            second_seen.append(self.module.stop_requested())
+
+        with patch.object(self.window, "cleanup_at"):
+            self.window.start_task(first)
+            self.assertTrue(entered.wait(2))
+            first_token = self.window._task_token
+            self.window.stop_task()
+            release.set()
+            self.window.task_thread.join(2)
+            self.assertFalse(self.window.task_thread.is_alive())
+            self.window._check_task_thread()
+
+            self.window.start_task(second)
+            second_token = self.window._task_token
+            self.window.task_thread.join(2)
+            self.window._check_task_thread()
+
+        self.assertEqual(seen, [False, True])
+        self.assertEqual(second_seen, [False])
+        self.assertIsNot(first_token, second_token)
 
 
 if __name__ == "__main__":

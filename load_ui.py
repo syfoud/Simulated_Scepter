@@ -8,11 +8,12 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QMenu, QSystemTrayIcon
 
 from route import PATHS
-from tool import EXTRA
 from tool.gui.appearance import apply_appearance
 from tool.gui.wheel_guard import install_wheel_guard
 from tool.scripts.createicon import create_qt_icon
 from tool.settings import ensure_settings, update_settings
+from tool.storage import FILE_LOCK
+from tool.version import get_version
 
 
 class QMainWindowLoadUI(QtWidgets.QMainWindow):
@@ -32,7 +33,7 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
 
         self.setWindowIcon(QIcon(os.path.join(PATHS["logo"], "圆角-FetDeathWing-256x-AllSize.ico")))
 
-        self.Title_Version.setText(EXTRA.VERSION)
+        self.Title_Version.setText(get_version())
 
         self.tray_icon = None
         self.init_tray_icon()
@@ -366,7 +367,7 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
 
         self.setGeometry(geometry)
     def json_to_opt(self,file) -> None:
-        with EXTRA.FILE_LOCK:
+        with FILE_LOCK:
             with open(file=file, encoding="UTF-8") as file:
                 data = json.load(file)
 

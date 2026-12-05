@@ -10,15 +10,16 @@ from pathlib import Path
 import cv2 as cv
 
 from route import PATHS
-from tool.GLOBAL import get_global_stop_flag, key_mouse_manager
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import merge_text
+from tool.stop import stop_requested
 from tool.utils.game_window import get_foreground_game_window, set_game_foreground
 
 
 def wait_game_focus(engine, deadline):
     """在期限内确认游戏持续获得焦点，等待期间响应停止。"""
-    if engine._stop or get_global_stop_flag():
+    if engine._stop or stop_requested():
         raise InterruptedError("操作已停止")
     window = set_game_foreground()
     if window is None:
@@ -26,7 +27,7 @@ def wait_game_focus(engine, deadline):
     CUS_LOGGER.debug("等待游戏窗口获得焦点；若未自动切换，请点击游戏窗口。")
     focused_since = None
     while time.monotonic() < deadline:
-        if engine._stop or get_global_stop_flag():
+        if engine._stop or stop_requested():
             raise InterruptedError("操作已停止")
         foreground = get_foreground_game_window()
         if foreground is None or foreground.hwnd != window.hwnd:
@@ -48,7 +49,7 @@ def capture_sample(engine, recognize):
         if foreground is not None and foreground.hwnd == window.hwnd:
             break
         # 截图期间被其他窗口抢占时丢弃画面，在同一期限内重新等待。
-    if engine._stop or get_global_stop_flag():
+    if engine._stop or stop_requested():
         raise InterruptedError("截图已停止")
     if screen.ndim != 3 or screen.shape[2] != 3 or not screen.size:
         raise ValueError("没有取得有效游戏截图")
@@ -121,7 +122,7 @@ def save_marker(screen, box, path):
 
 def debug_events(engine, events, direct):
     """执行一轮调试，等待已提交的键鼠动作完成后才返回。"""
-    if engine._stop or get_global_stop_flag():
+    if engine._stop or stop_requested():
         return "调试已停止"
     wait_game_focus(engine, time.monotonic() + 6)
     engine.prepare_script()
@@ -129,21 +130,21 @@ def debug_events(engine, events, direct):
         count = 0
         for event in events:
             for step in event["actions"]:
-                if engine._stop or get_global_stop_flag():
+                if engine._stop or stop_requested():
                     return f"调试已停止，已执行 {count} 个动作"
                 CUS_LOGGER.debug("直接调试事件“%s”的动作：%s", event["name"], step)
                 engine.do_action(step)
                 key_mouse_manager.wait()
-                if engine._stop or get_global_stop_flag():
+                if engine._stop or stop_requested():
                     return f"调试已停止，已执行 {count} 个动作"
                 count += 1
         return f"直接调试完成：{len(events)} 个事件，{count} 个动作"
     engine.ts.forward(engine.get_screen())
-    if engine._stop or get_global_stop_flag():
+    if engine._stop or stop_requested():
         return "调试已停止"
     # 使用序号保留编辑器的事件顺序，同名事件也不重新分组。
     matched, _ = engine.match_actions(json_file={index: [event] for index, event in enumerate(events)})
     key_mouse_manager.wait()
-    if engine._stop or get_global_stop_flag():
+    if engine._stop or stop_requested():
         return "调试已停止"
     return f"触发调试完成：已命中“{matched}”并执行动作" if matched else "触发调试完成：当前画面未命中所选触发条件"

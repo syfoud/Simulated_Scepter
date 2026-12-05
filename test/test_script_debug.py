@@ -18,7 +18,7 @@ class ScriptDebugTests(unittest.TestCase):
         self.addCleanup(self.manager.stop)
         self.enterContext(patch("core.common.engine.key_mouse_manager", self.manager))
         self.enterContext(patch("tool.script_tools.key_mouse_manager", self.manager))
-        self.enterContext(patch("tool.script_tools.get_global_stop_flag", return_value=False))
+        self.enterContext(patch("tool.script_tools.stop_requested", return_value=False))
         window = SimpleNamespace(hwnd=17)
         self.enterContext(patch("tool.script_tools.set_game_foreground", return_value=window))
         self.enterContext(patch("tool.script_tools.get_foreground_game_window", return_value=window))
@@ -159,8 +159,7 @@ class KeyMouseWaitTests(unittest.TestCase):
 
     def test_wait_reports_worker_failure_instead_of_hanging_or_claiming_completion(self):
         with patch.object(self.manager, "_execute_operation", side_effect=RuntimeError("模拟输入失败")), \
-                patch("tool.thread.get_logger", return_value=(Mock(), Mock())), \
-                patch("tool.thread.get_globals", return_value=Mock()):
+                patch("tool.thread.get_logger", return_value=(Mock(), Mock())):
             self.manager.start()
             self.manager.click_point(10, 20)
             self.manager.worker_thread.join(2)

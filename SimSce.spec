@@ -10,7 +10,7 @@ a = Analysis(
     ['new_gui.py'],
     pathex=['.'],
     binaries=[],
-    datas=[],
+    datas=[('pyproject.toml', '.')],
     hiddenimports=hiddenimports,
     hookspath=['.\\packaging\\hooks'],
     hooksconfig={},

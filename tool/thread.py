@@ -3,11 +3,6 @@ import threading
 import traceback
 
 
-# 延迟导入，避免循环导入
-def get_globals():
-    from tool.GLOBAL import PRINT_TO_UI
-    return PRINT_TO_UI
-
 def get_logger():
     from tool.log import CUS_LOGGER, log_emitter
     return CUS_LOGGER, log_emitter
@@ -48,9 +43,8 @@ class ThreadWithException(threading.Thread):
                 CUS_LOGGER.debug(f"[{self.name}] Start")
             self.return_value = self.target(**self.kwargs)
         except Exception:
-            PRINT_TO_UI = get_globals()
-            PRINT_TO_UI.emit("任务发生错误, 子线程已中断, 详见日志或信息框体.")
-            _, log_emitter = get_logger()
+            CUS_LOGGER, log_emitter = get_logger()
+            CUS_LOGGER.error("任务发生错误, 子线程已中断, 详见日志或信息框体.")
             err_msg = traceback.format_exc()
             log_emitter.show_error_signal.emit(f"任务执行器的子线程中发生错误 - {self.name}", err_msg)
             CUS_LOGGER.error(err_msg)

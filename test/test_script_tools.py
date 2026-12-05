@@ -34,7 +34,7 @@ class ScriptToolsTests(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.root = Path(self.folder.name).resolve()  # 生产代码返回的是解析后的长路径
         self.enterContext(patch.dict(PATHS, {"image": str(self.root / "imgs")}))
-        self.enterContext(patch("tool.script_tools.get_global_stop_flag", return_value=False))
+        self.enterContext(patch("tool.script_tools.stop_requested", return_value=False))
         self.enterContext(patch("tool.script_tools.key_mouse_manager", Mock()))
         self.clock = SimpleNamespace(now=0)
         def advance(seconds):
@@ -139,7 +139,7 @@ class ScriptToolsTests(unittest.TestCase):
     def test_stop_while_waiting_prevents_capture(self):
         engine = Mock(_stop=False)
         self.foreground.return_value = None
-        with patch("tool.script_tools.get_global_stop_flag", side_effect=lambda: self.clock.now >= 0.15):
+        with patch("tool.script_tools.stop_requested", side_effect=lambda: self.clock.now >= 0.15):
             with self.assertRaises(InterruptedError):
                 capture_sample(engine, False)
         engine.get_screen.assert_not_called()
@@ -252,7 +252,7 @@ class ScriptToolsTests(unittest.TestCase):
     def test_stop_during_debug_focus_wait_prevents_input(self):
         self.foreground.return_value = None
         engine = Mock(_stop=False)
-        with patch("tool.script_tools.get_global_stop_flag", side_effect=lambda: self.clock.now >= 0.15):
+        with patch("tool.script_tools.stop_requested", side_effect=lambda: self.clock.now >= 0.15):
             with self.assertRaises(InterruptedError):
                 debug_events(engine, [new_event()], True)
         engine.prepare_script.assert_not_called()

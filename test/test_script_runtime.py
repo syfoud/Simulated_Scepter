@@ -28,9 +28,10 @@ def script_fixture(kernel_id, path):
     namespace = {"StateKernel": StateKernel,
                  "key_mouse_manager": manager,
                  "CUS_LOGGER": Mock(), "time": SimpleNamespace(time=lambda: 100, sleep=Mock()),
-                 "os": os, "PATHS": PATHS, "random": random, "factor": "测试",
+                 "os": os, "PATHS": PATHS, "random": random, "FACTOR": "测试",
                  "merge_text": merge_text, "NormalEndError": NormalEndError,
                  "load_settings": Mock(return_value={}), "set_forground": Mock(),
+                 "stop_requested": lambda: False,
                  "get_window_kind": lambda hwnd: "local"}
     definitions = [
         ("common/runtime.py", "RouteKernel",
@@ -121,7 +122,7 @@ def script_fixture(kernel_id, path):
 class ScriptRuntimeTests(unittest.TestCase):
     def test_business_start_route_and_normal_advance_big_world_to_navigation_and_battle(self):
         with tempfile.TemporaryDirectory() as temporary, \
-                patch("tool.action_script.get_global_stop_flag", return_value=False):
+                patch("tool.action_script.stop_requested", return_value=False):
             path = Path(temporary) / "selected.json"
             for kernel_id in ("AnyFate", "IronBlood", "FingerSnap"):
                 with self.subTest(kernel_id=kernel_id):

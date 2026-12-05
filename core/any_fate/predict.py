@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2
 import numpy as np
 
-from tool.GLOBAL import factor
+from tool.constants import FACTOR
 from tool.log import CUS_LOGGER
 from tool.utils.image_tool import find_image_in_folder
 from tool.utils.minimap_util import subtract_blur
@@ -460,7 +460,7 @@ def _predict_main(image, item):
         draw_item, points_item = predict_item(image)
     kv = {'enemy': aimed_enemy(points_enemy), 'item': aimed_item(points_item)}
     if kv['enemy'] is not None or kv['item'] is not None:
-        CUS_LOGGER.info(f'{factor}恍惚间看见了宇宙的「毁灭」: {kv}')
+        CUS_LOGGER.info(f'{FACTOR}恍惚间看见了宇宙的「毁灭」: {kv}')
     return kv, draw_enemy, draw_item
 
 
@@ -492,7 +492,7 @@ def predict(image, enemy=True, item=True, debug=False):
         right_point = None
     if right_point is not None:
         kv['enemy'] = right_point
-        CUS_LOGGER.info(f'{factor}恍惚间看见了宇宙的「毁灭」: {kv}')
+        CUS_LOGGER.info(f'{FACTOR}恍惚间看见了宇宙的「毁灭」: {kv}')
         if debug and draw_enemy is not None:
             cv2.circle(draw_enemy, right_point, 40, 255, 2)
     if debug:

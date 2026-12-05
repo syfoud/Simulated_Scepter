@@ -17,9 +17,9 @@ import win32con
 from core.any_fate.text_key import FATES, text_keys
 from core.common.runtime import RouteKernel, sprint
 from route import PATHS
-from tool import GLOBAL
-from tool.GLOBAL import factor, key_mouse_manager
-from tool.log import CUS_LOGGER
+from tool.constants import FACTOR
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER, set_debug_mode
 from tool.mask import MASK
 from tool.thread import ThreadWithException
 from tool.utils.image_tool import find_image_by_name, find_image_in_folder
@@ -58,7 +58,7 @@ class FateUtils(RouteKernel):
         self.fate = fate or FATES[4]
         self.my_fate = FATES.index(self.fate)
         self.tk = text_keys(self.my_fate)
-        GLOBAL.DEBUG_MODE = bool(self.debug)
+        set_debug_mode(bool(self.debug))
         # 是否录制本局视频：由各内核 core_settings 的 record 决定，start() 时读取
         self.record = False
         # 调试时额外开启地图窗口
@@ -249,7 +249,7 @@ class FateUtils(RouteKernel):
                     key_mouse_manager.turn(off*1.03)
                     key_mouse_manager.wait()
                     CUS_LOGGER.debug("旋转未找到终点")
-                    CUS_LOGGER.warning(f"即便理智随身形一起化作焦炭，{factor}也会记得自己的使命……")
+                    CUS_LOGGER.warning(f"即便理智随身形一起化作焦炭，{FACTOR}也会记得自己的使命……")
                     return 0
         CUS_LOGGER.debug(f"移动面向终点 参数{i}移动距离{dx}")
         if i == 0:
@@ -394,7 +394,7 @@ class FateUtils(RouteKernel):
         self.get_screen()
         if not self.is_run():
             return False
-        CUS_LOGGER.info(f"{factor}总是会如此下定决心。")
+        CUS_LOGGER.info(f"{FACTOR}总是会如此下定决心。")
         local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True,rotation=True,center_radius=90)
         if not rest:
             icon = find_image_by_name("mini_event")
@@ -425,7 +425,7 @@ class FateUtils(RouteKernel):
         self.get_screen()
         if not self.is_run():
             return False
-        CUS_LOGGER.info(f"暴烈的火焰随时都能将{factor}的身躯崩裂，吞噬这个世界，这座可悲的囚笼…")
+        CUS_LOGGER.info(f"暴烈的火焰随时都能将{FACTOR}的身躯崩裂，吞噬这个世界，这座可悲的囚笼…")
         local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True,rotation=True,center_radius=90)
         icon =find_image_by_name("mini_shop")
         best_val=-1
@@ -489,7 +489,7 @@ class FateUtils(RouteKernel):
                 if self.is_find_end!=0.5 and self.is_find_end!=0:
                     self.has_target=True
                     self.target_type=4
-        CUS_LOGGER.info(f"无需再去追逐什么，如今，{factor}已是长夜尽头的烈火……")
+        CUS_LOGGER.info(f"无需再去追逐什么，如今，{FACTOR}已是长夜尽头的烈火……")
 
     def restore_initial_angle(self, initial_angle):
         if initial_angle is None:
@@ -583,7 +583,6 @@ class FateUtils(RouteKernel):
                 if self.debug:
                     self.save_screen(not_now=True, save_path=os.path.join(PATHS["temp"], "angle"))
                 CUS_LOGGER.error(f"角度误差过大视角{self.rotation}朝向{d}模式{mode}")
-                # raise BigAngError(f"角度误差过大视角{self.rotation}朝向{d}")
                 d = self.rotation
             elif 20<abs(self.rotation-d)<340:
                 CUS_LOGGER.debug(f"角度误差过大视角{self.rotation}朝向{d}模式1")
@@ -680,7 +679,7 @@ class FateUtils(RouteKernel):
                     # 瞄准红叉出现说明已经贴近敌人，不必再按距离走满
                     aim = predict(self.screen, enemy=True, item=False)["enemy"]
                     if aim is not None:
-                        CUS_LOGGER.info(f"或者，兑现命运的不止他们。只是{factor}已记不清了。")
+                        CUS_LOGGER.info(f"或者，兑现命运的不止他们。只是{FACTOR}已记不清了。")
                         if self.debug:
                             self.save_screen(
                                 not_now=True, save_path=os.path.join(PATHS["temp"], "kill")
@@ -822,7 +821,7 @@ class FateUtils(RouteKernel):
             return
         self.has_update=True
         while self.should_update_map and not self._stop:
-            CUS_LOGGER.info(f"{factor}铭记了此刻，铭记了所有无法亲眼目睹世界尽头的友人们与他们的夙愿……")
+            CUS_LOGGER.info(f"{FACTOR}铭记了此刻，铭记了所有无法亲眼目睹世界尽头的友人们与他们的夙愿……")
             self.update_debug_map()
             time.sleep(2)
         self.has_update=False
@@ -834,7 +833,7 @@ class FateUtils(RouteKernel):
         3: 接近目标点状态
         >=7: 完成一轮寻路
         """
-        CUS_LOGGER.info(f"{factor}以「负世」之名向你保证……刻法勒永志不忘。")
+        CUS_LOGGER.info(f"{FACTOR}以「负世」之名向你保证……刻法勒永志不忘。")
         self.should_update_map=True
         ThreadWithException(target=self.auto_update_map,name="更新地图").start()
         if self.debug:
@@ -846,13 +845,13 @@ class FateUtils(RouteKernel):
         self.has_target=True
         self.is_find_end = 0
         self.get_screen()
-        CUS_LOGGER.info(f"{factor}决定穿过那道门扉，去拥抱一个更适合「毁灭」的结局.")
+        CUS_LOGGER.info(f"{FACTOR}决定穿过那道门扉，去拥抱一个更适合「毁灭」的结局.")
         self.target_type = -1
         if not self.move_to_event():
             CUS_LOGGER.info("相比一团只懂得燃烧的火焰，她一定能在救世的路上走得更远。")
             self.has_target=False
             if self.mini_state > 2:
-                CUS_LOGGER.info(f"{factor}也会和曾经的他们一样，带着记忆和火焰…走进新生的混沌。")
+                CUS_LOGGER.info(f"{FACTOR}也会和曾经的他们一样，带着记忆和火焰…走进新生的混沌。")
                 self.is_find_end = self.move_to_end(mode=2,device=1)
                 self.has_target = bool(self.is_find_end)
                 if self.has_target:
@@ -863,7 +862,7 @@ class FateUtils(RouteKernel):
                     key_mouse_manager.turn(15)
                 else:
                     self.has_target=self.move_direct_to_text()
-            CUS_LOGGER.info(f"{factor}需要在此驻足片刻，消化那千万次循环中沉积的悲伤、痛苦和挣扎。")
+            CUS_LOGGER.info(f"{FACTOR}需要在此驻足片刻，消化那千万次循环中沉积的悲伤、痛苦和挣扎。")
         else:
             self.has_target=True
             self.target_type = 1
@@ -940,7 +939,7 @@ class FateUtils(RouteKernel):
             return
         first_find=self.first_mini
         if need_confirm or self.has_target:
-            CUS_LOGGER.info(f"{factor}会坚守。直到有人前来打破这漫长的轮回，为翁法罗斯的命运添上结尾。")
+            CUS_LOGGER.info(f"{FACTOR}会坚守。直到有人前来打破这漫长的轮回，为翁法罗斯的命运添上结尾。")
             for i in "sasddwwaa":
                 if self._stop:
                     self.should_update_map = False
@@ -1014,7 +1013,7 @@ class FateUtils(RouteKernel):
             CUS_LOGGER.info("梦中，太阳坠落，英雄的造像崩塌，融化，碎裂，将世界烧成一片灰烬。")
             self.has_target=False
             if self.mini_state > 2:
-                CUS_LOGGER.info(f"{factor}不会知晓这趟旅程有多遥远，直到成为熊熊燃烧的薪柴，去壮大那徒劳的火焰。")
+                CUS_LOGGER.info(f"{FACTOR}不会知晓这趟旅程有多遥远，直到成为熊熊燃烧的薪柴，去壮大那徒劳的火焰。")
                 self.is_find_end = self.move_to_end(mode=2,device=1)
                 self.has_target = bool(self.is_find_end)
                 if self.has_target:
@@ -1037,7 +1036,7 @@ class FateUtils(RouteKernel):
         init_time = time.time()
         while True:
             key_mouse_manager.wait()
-            CUS_LOGGER.info(f"{factor}拒绝了「死亡」：他将灵魂化为烈火…为了将那「毁灭」的神像焚烧殆尽。")
+            CUS_LOGGER.info(f"{FACTOR}拒绝了「死亡」：他将灵魂化为烈火…为了将那「毁灭」的神像焚烧殆尽。")
             if self._stop == 1:
                 key_mouse_manager.keyUp("move_w")
                 self.stop_move=1
@@ -1172,7 +1171,7 @@ class FateUtils(RouteKernel):
         CUS_LOGGER.info("那就去吧，卡厄斯兰那。如你约定的那般：欺骗世界，夺得火种，扭转命运……")
         self.target_type = -1
         if not self.move_to_shop():
-            CUS_LOGGER.info(f"那些源自本心的坚持和选择，{factor}不相信它们是所谓「命途」的设计……")
+            CUS_LOGGER.info(f"那些源自本心的坚持和选择，{FACTOR}不相信它们是所谓「命途」的设计……")
             self.has_target=False
             if self.mini_state > 2:
                 CUS_LOGGER.info("奋力地燃烧自己，以徒劳为剑，反抗神明吧——")
@@ -1204,7 +1203,7 @@ class FateUtils(RouteKernel):
         init_time = time.time()
         while True:
             key_mouse_manager.wait()
-            CUS_LOGGER.info(f"每一个人的愿望…{factor}都铭记在心。")
+            CUS_LOGGER.info(f"每一个人的愿望…{FACTOR}都铭记在心。")
             if self._stop == 1:
                 key_mouse_manager.keyUp("move_w")
                 self.stop_move=1
@@ -1220,7 +1219,7 @@ class FateUtils(RouteKernel):
             if have_f:
                 if self.mini_state<=1:
                     key_mouse_manager.keyUp("move_w")
-                CUS_LOGGER.info(f"{factor}…从未抛弃过。")
+                CUS_LOGGER.info(f"{FACTOR}…从未抛弃过。")
                 judge, use_time = self.good_f()
                 if judge and not (self.ts.similar("黑塔") and time.time() - self.quit < 30):
                     CUS_LOGGER.info("相比炽盛的神火，人性的部分…实在微小。")
@@ -1333,7 +1332,7 @@ class FateUtils(RouteKernel):
         self.is_target = 0
         self.moving_direct=False
         self.has_target=True
-        CUS_LOGGER.info(f"PhiLia093已经拥抱了她的命运……而{factor}，也会投身自己的本源——「毁灭」。")
+        CUS_LOGGER.info(f"PhiLia093已经拥抱了她的命运……而{FACTOR}，也会投身自己的本源——「毁灭」。")
         self.target_type = -1
         if self.initial_angle is None:
             rotation, direction = self.pos_predictor.update_minimap_data(self.get_screen())
@@ -1367,7 +1366,7 @@ class FateUtils(RouteKernel):
         need_confirm=0
         init_time = time.time()
         while True:
-            CUS_LOGGER.info(f"{factor}以「愤怒」铭记此世的全部。只要{factor}还在燃烧，他们就从未离去。")
+            CUS_LOGGER.info(f"{FACTOR}以「愤怒」铭记此世的全部。只要{FACTOR}还在燃烧，他们就从未离去。")
             if self._stop == 1:
                 key_mouse_manager.keyUp("move_w")
                 self.stop_move=1
@@ -1378,17 +1377,17 @@ class FateUtils(RouteKernel):
             self.get_screen()
             have_f=self.check("interact", mask=MASK["interact_icon"], threshold=0.96)
             if not have_f:
-                CUS_LOGGER.info(f"{factor}的悲伤从未消逝。恰恰相反，火种加诸此身，他心中的火焰前所未有地暴烈……")
+                CUS_LOGGER.info(f"{FACTOR}的悲伤从未消逝。恰恰相反，火种加诸此身，他心中的火焰前所未有地暴烈……")
                 key_mouse_manager.keyDown("move_w")
             elif have_f:
-                CUS_LOGGER.info(f"然后，{factor}杀死了自己。")
+                CUS_LOGGER.info(f"然后，{FACTOR}杀死了自己。")
                 key_mouse_manager.press("interact")
                 self.stop_move = 1
                 key_mouse_manager.wait()
                 need_confirm = 1
                 CUS_LOGGER.debug('等待验证交互文本 ' + self.ts.text)
                 if self.nof("tp"):
-                    CUS_LOGGER.info(f"而后，{factor}在这次轮回中的一切努力，也会在同一时间化为泡影。")
+                    CUS_LOGGER.info(f"而后，{FACTOR}在这次轮回中的一切努力，也会在同一时间化为泡影。")
                     key_mouse_manager.keyUp("move_w")
                     self.should_update_map = False
                     if not self.is_run():
@@ -1539,7 +1538,7 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.press("technique")
                 key_mouse_manager.wait()
             elif self.bai_e:
-                CUS_LOGGER.info(f"「{factor}」施放【莫因舍弃而哭泣】")
+                CUS_LOGGER.info(f"「{FACTOR}」施放【莫因舍弃而哭泣】")
                 if face:
                     key_mouse_manager.press("technique",force= True)
                 else:
@@ -1620,7 +1619,7 @@ class FateUtils(RouteKernel):
                 return
             if self.target_type == 1 and not self.trust_annotated_attack_targets:
                 red = [47, 47, 232]
-                CUS_LOGGER.info(f"{factor}的前路将是光明，和永恒不熄的烈火。")
+                CUS_LOGGER.info(f"{FACTOR}的前路将是光明，和永恒不熄的烈火。")
                 outside = mask_minimap_outside(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True),
                                                center_radius=85)
                 rd = np.where(
@@ -1658,9 +1657,9 @@ class FateUtils(RouteKernel):
                         self.target.add((recent_loc, 1))
                         self.target_loc = recent_loc
                         CUS_LOGGER.info(
-                            f"{factor}以这力量反抗它的造主，为席卷世间的黑暗，带去无尽的怒火：{recent_loc}，共检测到{len(enemy_coords)}个敌人，按距离排序")
+                            f"{FACTOR}以这力量反抗它的造主，为席卷世间的黑暗，带去无尽的怒火：{recent_loc}，共检测到{len(enemy_coords)}个敌人，按距离排序")
                     else:
-                        CUS_LOGGER.info(f"真是如出一辙啊，就像{factor}过去认识的许多个他们……既狡猾…又天真。")
+                        CUS_LOGGER.info(f"真是如出一辙啊，就像{FACTOR}过去认识的许多个他们……既狡猾…又天真。")
                         if self.debug:
                             self.save_screen(not_now=True, save_path=os.path.join(PATHS["temp"], "no_red2"))
                         has_not_found_red = True
@@ -1687,7 +1686,7 @@ class FateUtils(RouteKernel):
                 CUS_LOGGER.info("我必须出发…必须背负。我必须和你告别，然后…继续以「毁灭」对抗「毁灭」。")
                 self.update_direction_data(mode=1)
             else:
-                CUS_LOGGER.info(f"{factor}的火焰越燃越旺，{factor}开始变得无比接近…纯粹的愤怒，恨意的化身。")
+                CUS_LOGGER.info(f"{FACTOR}的火焰越燃越旺，{FACTOR}开始变得无比接近…纯粹的愤怒，恨意的化身。")
                 if self.target_type == 0:
                     self.target.remove((self.target_loc, self.target_type))
                     CUS_LOGGER.debug("已到达路径点" + str((self.target_loc, self.target_type)))
@@ -1717,7 +1716,7 @@ class FateUtils(RouteKernel):
             # 距离没有更近 或者 位置卡住：开始尝试绕过障碍
             if is_stuck:
                 CUS_LOGGER.debug(f"自身坐标{self.now_loc}，目标坐标{self.target_loc}")
-                CUS_LOGGER.info(f"昔日的伙伴已尽数成为仇敌。无尽的杀戮令{factor}不知苦痛为何物，沉痛的虚无几乎将{factor}吞噬，逼迫{factor}停止抗争——但{factor}坚持了下来。")
+                CUS_LOGGER.info(f"昔日的伙伴已尽数成为仇敌。无尽的杀戮令{FACTOR}不知苦痛为何物，沉痛的虚无几乎将{FACTOR}吞噬，逼迫{FACTOR}停止抗争——但{FACTOR}坚持了下来。")
                 ts = " da"
                 if go_direct > 0:
                     CUS_LOGGER.debug(f"尝试绕过障碍向{ts[go_direct]}")
@@ -1730,7 +1729,7 @@ class FateUtils(RouteKernel):
                     key_mouse_manager.keyDown("move_w")
                     self.get_screen()
                     if not self.get_loc():
-                        CUS_LOGGER.info(f"{factor}将侵晨刺入每一尊泰坦的心脏，金血沿指尖淌下，神火灼烧的剧痛几乎令他放弃了挣扎")
+                        CUS_LOGGER.info(f"{FACTOR}将侵晨刺入每一尊泰坦的心脏，金血沿指尖淌下，神火灼烧的剧痛几乎令他放弃了挣扎")
                         return
                     # 成功绕过障碍后清空位置记录
                     last_locs.clear()
@@ -1758,7 +1757,7 @@ class FateUtils(RouteKernel):
             return
         if self.check("interact", mask=MASK["interact_icon"], threshold=0.96, fresh=True):
             if self.target_type != 3 and self.good_f()[0] and not self.ts.similar("黑塔"):
-                CUS_LOGGER.info(f"{factor}…别无选择。")
+                CUS_LOGGER.info(f"{FACTOR}…别无选择。")
                 for j in deepcopy(self.target):
                     # 类型为二，交互点
                     if j[1] == 2:
@@ -1769,8 +1768,8 @@ class FateUtils(RouteKernel):
             if has_not_found_red:
                 self.target.add((self.target_loc, 0))
                 self.target_type = 0
-                CUS_LOGGER.info(f"为了不让最黑暗的命运降临，{factor}必须如此。")
-            CUS_LOGGER.info(f"{factor}将以这数亿颗火种点燃的烈阳，与「毁灭」的神明和祂的走卒，一同燃烧殆尽……")
+                CUS_LOGGER.info(f"为了不让最黑暗的命运降临，{FACTOR}必须如此。")
+            CUS_LOGGER.info(f"{FACTOR}将以这数亿颗火种点燃的烈阳，与「毁灭」的神明和祂的走卒，一同燃烧殆尽……")
             if not self._enemy_ring_nearby():
                 # 看不到遇敌红圈：敌人不在旁边，转向小地图红点并靠近后出手；
                 # 红圈已出现说明敌人贴在身边，直接按当前朝向出手
@@ -1920,7 +1919,7 @@ class FateUtils(RouteKernel):
             CUS_LOGGER.info('燃烧，聚变，然后湮灭。若想迎接新生，就必先投身终结。')
             return
         self.click_position([900, 1000])
-        CUS_LOGGER.info(f'{factor}再度踏上轮回……')
+        CUS_LOGGER.info(f'{FACTOR}再度踏上轮回……')
         self.restart_recording()
 
     def end_of_university(self):
@@ -1931,7 +1930,7 @@ class FateUtils(RouteKernel):
             remain_round = max(self.max_run_time - self.my_cnt, 0)
         else:
             remain_round = "∞"
-            CUS_LOGGER.info(f'当仁不让。{factor}将肩负世界，直至此身焚灭。')
+            CUS_LOGGER.info(f'当仁不让。{FACTOR}将肩负世界，直至此身焚灭。')
         CUS_LOGGER.info(f"世界演算模拟完成！本轮已迭代次数：{self.my_cnt}，总计已迭代次数：{self.count}，剩余{remain_round}次, 已执行：{tm // 60}小时{tm % 60}分钟，平均{tm // self.my_cnt}分钟一次")
         self.update_state("restart")
 

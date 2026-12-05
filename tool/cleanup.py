@@ -22,9 +22,9 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from route import PATHS
-from tool import EXTRA
 from tool.log import CUS_LOGGER, current_log_file, log_emitter
 from tool.settings import ensure_settings, load_default_settings, read_json, write_json
+from tool.storage import FILE_LOCK
 
 # 自动清理设置在用户配置中的字段名。
 CONFIG_KEY = "cleanup"
@@ -280,7 +280,7 @@ def write_config(config: CleanupConfig, path=None) -> None:
         path: 配置文件路径，默认使用用户配置。
     """
     path = path or ensure_settings()
-    with EXTRA.FILE_LOCK:
+    with FILE_LOCK:
         data = read_json(path) or {}
         data[CONFIG_KEY] = {
             category: {
@@ -309,7 +309,7 @@ def update_last_cleanup(category: str, cleaned_at: str, path=None) -> bool:
         写入成功返回 True；读取或写入失败返回 False。
     """
     try:
-        with EXTRA.FILE_LOCK:
+        with FILE_LOCK:
             config = load_cleanup_config(path)
             items = dict(config.items)
             current = config.item(category)

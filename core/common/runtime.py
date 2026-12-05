@@ -15,15 +15,16 @@ import win32com.client
 from core.common.engine import StateKernel
 from core.common.ocr import get_global_my_ts
 from route import PATHS
-from tool import GLOBAL
 from tool.calibration import get_multi
-from tool.GLOBAL import factor, get_global_stop_flag, key_mouse_manager
-from tool.log import CUS_LOGGER
+from tool.constants import FACTOR
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER, set_debug_mode
 from tool.mask import crop_region, quad_box, region_center_point
 from tool.public_ocr import merge_text
 from tool.screenshot import Screen, resolve_capture_backend
 from tool.screenshot import create_capture as create_window_capture
 from tool.settings import load_settings
+from tool.stop import stop_requested
 from tool.utils.Error import NormalEndError
 from tool.utils.game_window import (
     find_game_window,
@@ -68,7 +69,7 @@ class ScriptKernel(StateKernel):
         # 全局调试模式来自用户配置（gui_settings.json 的 debug）：日志过滤与调试遮罩都按它开关。
         # 必须在这里就设置，等待游戏窗口期间也该按正确的调试模式运行。
         settings = load_settings()
-        GLOBAL.DEBUG_MODE = bool(settings.get("debug", False))
+        set_debug_mode(bool(settings.get("debug", False)))
         # 后台模式：截图与键盘走窗口消息，允许游戏窗口被遮挡（不能最小化）；鼠标仍为前台
         self.background_mode = bool(settings.get("background_mode", False))
         self.capture_backend = resolve_capture_backend(settings, self.background_mode)
@@ -92,7 +93,8 @@ class ScriptKernel(StateKernel):
         if not self.background_mode and self.focus_on_init:
             set_forground()
         self.wait_game_window()
-        if self._stop:
+        if self._stop or stop_requested():
+            self._stop = True
             return
         self.sct = self.create_screen()
         self.multi = get_multi()
@@ -109,10 +111,10 @@ class ScriptKernel(StateKernel):
         """等待游戏窗口出现并记录客户区坐标。
 
         `find_window()` 与 `bind_window()` 是子类的窗口差异点；这里只负责轮询、
-        超时与用户中断。用户中断时不复位全局停止标志，由任务监控线程统一处理。
+        超时与用户中断。用户中断时不复位停止请求，由任务监控线程统一清理本次任务。
         """
         deadline = time.monotonic() + self.window_timeout
-        while not get_global_stop_flag():
+        while not stop_requested():
             window = self.find_window()
             if window is not None and self.bind_window(window):
                 return
@@ -170,7 +172,7 @@ class ScriptKernel(StateKernel):
         return get_global_my_ts(father=self)
 
     def prepare_script(self):
-        if self._stop or get_global_stop_flag():
+        if self._stop or stop_requested():
             return
         super().prepare_script()
 
@@ -180,13 +182,13 @@ class ScriptKernel(StateKernel):
             return run_script(self, json_path)
         if not getattr(self, "default_json", None):
             raise ValueError("通用内核需要选择 JSON 动作脚本。")
-        if self._stop or get_global_stop_flag():
+        if self._stop or stop_requested():
             return
         try:
             self.prepare_script()
-            while not self._stop and not get_global_stop_flag():
+            while not self._stop and not stop_requested():
                 self.ts.forward(self.get_screen())
-                if self._stop or get_global_stop_flag():
+                if self._stop or stop_requested():
                     break
                 self.run_static()
         finally:
@@ -256,7 +258,7 @@ class ScriptKernel(StateKernel):
             img = self.screen
         if box:
             match = self.ts.ocr_one_row(img, box)
-            CUS_LOGGER.info(f"{factor}请求：{text}响应：{match}")
+            CUS_LOGGER.info(f"{FACTOR}请求：{text}响应：{match}")
             targets = text if isinstance(text, list) else [text]
             # 检查匹配结果是否包含目标文本
             if len(match) and any(t in match for t in targets):
@@ -348,6 +350,9 @@ class RouteKernel(ScriptKernel):
 
     def start(self):
         """启动业务主循环，统一处理正常停止与异常退出。"""
+        if stop_requested():
+            self._stop = True
+            return
         self._stop = False
         try:
             self.prepare_script()
@@ -371,7 +376,7 @@ class RouteKernel(ScriptKernel):
     def route(self):
         """主循环：每轮确认游戏窗口后执行一步，直到收到停止请求。"""
         wait_window = self.before_route()
-        while not self._stop:
+        while not self._stop and not stop_requested():
             if wait_window:
                 self.wait_game_foreground()
                 if self._stop:
@@ -415,7 +420,7 @@ class RouteKernel(ScriptKernel):
         # 抢焦点的轮询次数：每轮等待 0.5 秒，配置值单位为秒。
         focus_reclaim_wait = max(
             1, 2 * load_settings().get("game_focus_reclaim_wait_seconds", 600))
-        while get_window_kind(hwnd) is None and not self._stop:
+        while get_window_kind(hwnd) is None and not self._stop and not stop_requested():
             self.on_waiting_window()
             if not warn_game:
                 warn_game = True

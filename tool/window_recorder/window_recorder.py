@@ -14,7 +14,6 @@ import win32gui
 import win32ui
 
 from route import PATHS
-from tool.EXTRA import VERSION
 from tool.log import CUS_LOGGER
 from tool.thread import ThreadWithException
 from tool.utils.game_window import (
@@ -24,6 +23,7 @@ from tool.utils.game_window import (
     get_window_kind,
     is_usable_game_window,
 )
+from tool.version import get_version
 from tool.window_recorder.recorder_writer import RecorderWriter
 from tool.window_recorder.video_remux import convert_in_background
 from tool.window_recorder.wgc_capture import WgcCapture
@@ -418,7 +418,7 @@ class WindowRecorder:
             state = instance.state
         runtime_env = "Frozen" if getattr(sys, "frozen", False) else "Source"
         return (
-            f"Simulated Scepter, version: v{VERSION}, runtime_env: {runtime_env}, "
+            f"Simulated Scepter, version: v{get_version()}, runtime_env: {runtime_env}, "
             f"count: {count}, kernel: {kernel}, script: {script}, state: {state}"
         )
 
