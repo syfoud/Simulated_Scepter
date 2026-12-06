@@ -11,6 +11,7 @@ from route import PATHS
 from core.any_fate.settings import load_runtime_settings
 from core.common.runtime import set_forground, sprint
 from core.any_fate.utils import FateUtils
+from core.any_fate.ocr import AnyFateTS
 from core.any_fate.text_key import FATES
 from tool.settings import load_settings
 from tool.storage import resource_path
@@ -150,6 +151,10 @@ class AnyFateUniverse(FateUtils):
         self.cheat_target = None  # 本次作弊要选的骰面效果名，由各模式在点「作弊」按钮前写入
         self.last_interact_time = time.time() # 上次有效交互时间（移动、施法、交互等），用于判定是否暂离
         CUS_LOGGER.info("宇宙的中心有一团火种,它愈烧愈旺,直至燃尽整片星河。")
+
+    def create_ts(self):
+        """寰宇命途系使用带颜色分割识别的 OCR 包装。"""
+        return AnyFateTS(father=self)
 
     def restart_recording(self):
         super().restart_recording()
