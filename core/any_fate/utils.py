@@ -33,7 +33,7 @@ from tool.utils.minimap_util import (
     mask_minimap_outside,
     re_get_position,
 )
-from tool.utils.mminimap import PositionPredict
+from tool.utils.mminimap import PositionPredict, correct_rotation
 from core.any_fate.ocr_num import match_skill_numbers_in_region
 from core.any_fate.predict import get_text_position, predict
 from tool.utils.tool import get_dis
@@ -267,7 +267,7 @@ class FateUtils(RouteKernel):
 
 
     def get_blank_state(self, save_debug_dir=None):
-        local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True, rotation=True, center_radius=90)
+        local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         #作用是筛选掉蓝色，但会意外筛去一些颜色
         # local_screen = local_screen - cv.bitwise_and(local_screen, local_screen,mask=cv.inRange(cv.cvtColor(local_screen, cv.COLOR_BGR2HSV),np.array([80, 0, 0]), np.array([110, 255, 255])))
         bw_map = np.zeros(local_screen.shape[:2], dtype=np.uint8)
@@ -343,7 +343,9 @@ class FateUtils(RouteKernel):
                 and not self.trust_annotated_attack_targets):
             red = [47, 47, 232]
             # self.save_screen(not_now=True)
-            rd = np.where(np.sum((get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True,rotation=True) - red) ** 2, axis=-1) <= self.red_threshold)
+            minimap = correct_rotation(
+                get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True))
+            rd = np.where(np.sum((minimap - red) ** 2, axis=-1) <= self.red_threshold)
             if rd[0].shape[0] > 0:
                 self.target.remove((recent_loc, 1))
                 new_loc = re_get_position(self.now_loc)
@@ -376,7 +378,7 @@ class FateUtils(RouteKernel):
         if not self.is_run():
             return False
         CUS_LOGGER.info("终于，还是……看来，避免刀剑交锋，果真是天方夜谭。")
-        local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True, rotation=True,center_radius=90)
+        local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         # 找红色点位（敌人）
         rd = np.where(np.sum((local_screen - [47, 47, 232]) ** 2, axis=-1) <= 5000)
         CUS_LOGGER.debug(f"敌人检测结果{rd[0].shape[0]}")
@@ -395,7 +397,7 @@ class FateUtils(RouteKernel):
         if not self.is_run():
             return False
         CUS_LOGGER.info(f"{FACTOR}总是会如此下定决心。")
-        local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True,rotation=True,center_radius=90)
+        local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         if not rest:
             icon = find_image_by_name("mini_event")
         else:
@@ -426,7 +428,7 @@ class FateUtils(RouteKernel):
         if not self.is_run():
             return False
         CUS_LOGGER.info(f"暴烈的火焰随时都能将{FACTOR}的身躯崩裂，吞噬这个世界，这座可悲的囚笼…")
-        local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS,copy=True,rotation=True,center_radius=90)
+        local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         icon =find_image_by_name("mini_shop")
         best_val=-1
         best_scale=-1
@@ -629,14 +631,14 @@ class FateUtils(RouteKernel):
     def _nearest_enemy(self):
         """返回小地图上离玩家最近的敌人红点坐标。
 
-        坐标取正北朝上的旋转小地图（rotation=True），与 update_direction_data(mode=2)
+        坐标取旋转校正后的小地图（correct_rotation），与 update_direction_data(mode=2)
         使用的目标坐标口径一致；该小地图会遮掉中心以外的区域，只能找到一定距离内的红点。
 
         Returns:
             (x, y) 小地图像素坐标；小地图上没有红点时返回 None。
         """
         red = [47, 47, 232]
-        minimap = get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True, rotation=True)
+        minimap = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True))
         rd = np.where(np.sum((minimap - red) ** 2, axis=-1) <= self.red_threshold)
         if not rd[0].shape[0]:
             return None
@@ -1633,9 +1635,10 @@ class FateUtils(RouteKernel):
                     CUS_LOGGER.info("让它点燃你的血液…你的愤怒…！")
                     CUS_LOGGER.debug(f"距离小于20,开始清除{(self.target_loc, 1)}从{self.target}")
                     self.target.remove((self.target_loc, 1))
+                    minimap = correct_rotation(
+                        get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True))
                     rd = np.where(
-                        np.sum((get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True,
-                                            rotation=True) - red) ** 2, axis=-1) <= self.red_threshold)
+                        np.sum((minimap - red) ** 2, axis=-1) <= self.red_threshold)
                     if rd[0].shape[0] > 0:
                         CUS_LOGGER.info("还不够……以此身祭火…燃烧下去…！来…让怒火吞噬…！或成为此世…下一座焦碑…！")
                         # 创建所有检测到的敌人坐标的列表
@@ -1837,9 +1840,10 @@ class FateUtils(RouteKernel):
 
                     # 扫描地图红色点位，尝试添加回检测到的目标点
                     red = [47, 47, 232]
+                    minimap = correct_rotation(
+                        get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True))
                     rd = np.where(
-                        np.sum((get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True,
-                                            rotation=True) - red) ** 2, axis=-1) <= self.red_threshold)
+                        np.sum((minimap - red) ** 2, axis=-1) <= self.red_threshold)
                     if rd[0].shape[0] > 0:
                         CUS_LOGGER.info("他的眼泪还未落下,便蒸发不见。")
                         # 创建所有检测到的敌人坐标的列表

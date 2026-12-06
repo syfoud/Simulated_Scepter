@@ -8,6 +8,7 @@ from _bootstrap import ensure_project_root
 ensure_project_root()
 
 from tool.utils.minimap_util import get_minimap, MINIMAP_RADIUS
+from tool.utils.mminimap import correct_rotation
 
 
 def get_bw_map(local_screen=None):
@@ -21,7 +22,7 @@ def get_bw_map(local_screen=None):
     gray = np.array([55, 55, 55])
     # local_screen=screen[46:222,43:219]#[43,46,219,222]源范围  正确范围#[45,56,231,242]
     # local_screen=screen[56:242,45:231]#[43,46,219,222]源范围  正确范围#[45,56,231,242] 偏移[2,10,12,20]
-    local_screen = get_minimap(local_screen, radius=MINIMAP_RADIUS, copy=True, rotation=True, center_radius=93)
+    local_screen = correct_rotation(get_minimap(local_screen, radius=MINIMAP_RADIUS, copy=True), center_radius=93)
 
     # local_screen[np.sum(np.abs(local_screen - blue), axis=-1) <= 50] = 0
     hsv = cv.cvtColor(local_screen, cv.COLOR_BGR2HSV)  # 转HSV

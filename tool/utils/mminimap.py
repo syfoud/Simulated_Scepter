@@ -4,7 +4,7 @@ from scipy import signal
 
 from tool.constants import FACTOR
 from tool.log import CUS_LOGGER
-from tool.utils.image_tool import find_image_in_folder
+from tool.utils.image_tool import find_image_by_name, find_image_in_folder
 from tool.utils.minimap_util import (
     DIRECTION_ARROW_COLOR,
     DIRECTION_RADIUS,
@@ -32,9 +32,11 @@ from tool.utils.minimap_util import (
     get_minimap,
     image_center_crop,
     image_size,
+    mask_minimap_center,
     peak_confidence,
     re_get_position,
     rgb2yuv,
+    rotate_minimap,
     subtract_blur,
 )
 
@@ -98,6 +100,47 @@ def update_rotation(or_image=None, minimap=None):
     degree = int(degree % 360)
 
     return degree
+
+
+def correct_rotation(minimap, center_radius=80):
+    """把小地图减去按当前视角对齐的静态纹理，并保留中心区域。
+
+    小地图上的地形随视角旋转，先用 update_rotation 估出当前视角，再把
+    0 度视角纹理旋到同一角度后相减，剩下的主要是敌人红点等动态内容；
+    最后掩掉中心以外的区域，避免圆环上的遇敌红圈干扰敌人追踪。
+
+    Args:
+        minimap: 已按 MINIMAP_RADIUS 裁剪的小地图图像。
+        center_radius: 中心掩膜半径，单位为像素。
+
+    Returns:
+        旋转校正后的 BGR 小地图图像。
+    """
+    # 获取输入图片的视角角度
+    input_rotation = update_rotation(minimap=minimap)
+    # 读取0度视角纹理图
+    zero_texture = find_image_by_name("only_rotated.png")
+
+    # 根据输入图片的视角旋转0度视角纹理图
+    rotated_texture = rotate_minimap(zero_texture, input_rotation)
+    # 从纹理中心裁剪以匹配目标图像尺寸
+    if rotated_texture.shape != minimap.shape:
+        tex_h, tex_w = rotated_texture.shape[:2]
+        target_h, target_w = minimap.shape[:2]
+        center_y, center_x = tex_h // 2, tex_w // 2
+        half_target_h, half_target_w = target_h // 2, target_w // 2
+
+        # 计算裁剪边界
+        y1 = max(0, center_y - half_target_h)
+        y2 = min(tex_h, center_y + half_target_h + (target_h % 2))
+        x1 = max(0, center_x - half_target_w)
+        x2 = min(tex_w, center_x + half_target_w + (target_w % 2))
+
+        rotated_texture = rotated_texture[y1:y2, x1:x2]
+    minimap = cv2.subtract(minimap, rotated_texture)
+
+    # 掩膜掩盖非中心区域避免遇敌红色圈干扰敌人追踪
+    return mask_minimap_center(minimap, center_radius=center_radius)
 
 
 def update_direction(or_image=None, minimap=None):

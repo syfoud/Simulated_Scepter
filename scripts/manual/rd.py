@@ -8,11 +8,12 @@ from importing import load_img
 load_img()
 from tool.utils.tool import get_dis
 from tool.utils.minimap_util import get_minimap, re_get_position, MINIMAP_RADIUS, POSITION_SEARCH_SCALE
+from tool.utils.mminimap import correct_rotation
 
 red = [47, 47, 232]
 now_loc=(800.3,317.9)
 screen=cv.imread("20260320_173147.png")
-img1=get_minimap(screen, radius=MINIMAP_RADIUS, copy=True, rotation=True)
+img1=correct_rotation(get_minimap(screen, radius=MINIMAP_RADIUS, copy=True))
 cv.imshow("i",img1)
 cv.imwrite("1.png",img1)
 cv.waitKey(0)

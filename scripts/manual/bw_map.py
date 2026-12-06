@@ -13,6 +13,7 @@ from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_by_name
 from tool.utils.minimap_util import rotate_minimap, mask_minimap_center, crop, area_offset, get_minimap
+from tool.utils.mminimap import correct_rotation
 
 MINIMAP_RADIUS = 93
 #(138,149)精准中心点
@@ -43,7 +44,7 @@ def get_bw_map(local_screen=None,screen=None):
         # local_screen=screen[46:222,43:219]#[43,46,219,222]源范围  正确范围#[45,56,231,242]
         # local_screen=screen[56:242,45:231]#[43,46,219,222]源范围  正确范围#[45,56,231,242] 偏移[2,10,12,20]
         if local_screen is None:
-            local_screen = get_minimap(screen, radius=MINIMAP_RADIUS, copy=True, rotation=True,center_radius=95)
+            local_screen = correct_rotation(get_minimap(screen, radius=MINIMAP_RADIUS, copy=True), center_radius=95)
 
         # local_screen[np.sum(np.abs(local_screen - blue), axis=-1) <= 50] = 0
         hsv = cv.cvtColor(local_screen, cv.COLOR_BGR2HSV)  # 转HSV
@@ -91,7 +92,7 @@ def get_bw_map(local_screen=None,screen=None):
 
 
 def get_blank_state(screen=None):
-    local_screen = get_minimap(screen, radius=MINIMAP_RADIUS, copy=True, rotation=True, center_radius=95)
+    local_screen = correct_rotation(get_minimap(screen, radius=MINIMAP_RADIUS, copy=True), center_radius=95)
     local_screen = local_screen - cv.bitwise_and(local_screen, local_screen, mask=cv.inRange(cv.cvtColor(local_screen, cv.COLOR_BGR2HSV), np.array([80, 0, 0]) , np.array([110, 255, 255])))
     bw_map = np.zeros(local_screen.shape[:2], dtype=np.uint8)
     grey_map = deepcopy(bw_map)

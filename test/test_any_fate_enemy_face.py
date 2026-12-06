@@ -33,6 +33,20 @@ load_all_images_from_directory(str(ROOT / "resource" / "imgs"))
 
 from core.any_fate.utils import FateUtils  # noqa: E402
 
+# 旋转校正依赖实机截图和资源纹理；本文件只验证红点判定，统一打桩成原样返回。
+_ROTATION_PATCH = patch(
+    "core.any_fate.utils.correct_rotation",
+    side_effect=lambda minimap, **kwargs: minimap,
+)
+
+
+def setUpModule():
+    _ROTATION_PATCH.start()
+
+
+def tearDownModule():
+    _ROTATION_PATCH.stop()
+
 # 小地图上敌人红点的 BGR 像素值，以及判定为红点的平方差阈值（与实现同值）
 RED_BGR = (47, 47, 232)
 RED_THRESHOLD = 4500

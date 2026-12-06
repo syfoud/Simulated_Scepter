@@ -39,6 +39,7 @@ from tool.utils.minimap_util import (
     get_minimap,
     re_get_position,
 )
+from tool.utils.mminimap import correct_rotation
 from core.any_fate.ocr_num import (
     match_cheat_count_in_region,
     match_locked_roll_count_in_region,
@@ -403,7 +404,7 @@ class AnyFateUniverse(FateUtils):
 
     def check_minimap_icon(self, icon_name, threshold=0.85):
         """检查小地图上是否存在指定图标标志。"""
-        local_screen = get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True, rotation=True, center_radius=90)
+        local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         icon = find_image_by_name(icon_name)
         best_val = -1
         for scale in [1.00, 1.05, 1.10, 1.15, 1.20, 1.25]:
