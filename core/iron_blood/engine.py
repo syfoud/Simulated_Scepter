@@ -382,7 +382,7 @@ class IronBloodUniverse(AnyFateUniverse):
             self.click_target(find_image_by_name("inmap"), 0.9, flag=False, click=True)
             key_mouse_manager.wait()
             return
-        _, cheat_count = self.read_action_counts()
+        roll_count, cheat_count = self.read_action_counts()
         if not self.check("fast_roll",1674,100, threshold=0.9):
             self.click_text(text="快速投掷", box=[1700, 80, 1823, 117])
         if self.plane_floor in [2,3]:
@@ -390,11 +390,9 @@ class IronBloodUniverse(AnyFateUniverse):
             text = merge_text(text) if len(text) else ""
             CUS_LOGGER.info(f"拿去吧…我背负的一切。(当前效果{text})")
             if "肉体" not in text:
-                cheating =not self.check("zero",1335,721, threshold=0.95)
-                if cheat_count == 0:
-                    # 作弊次数 0（含没解锁作弊功能）就没法作弊，别去点那个不存在的「作弊」按钮
-                    cheating = False
-                redo=not self.check("zero",1671,722, threshold=0.95)
+                # 两个按钮可不可用只看读到的次数：认不到就都不动作，不再用非零点位判断
+                cheating = cheat_count is not None and cheat_count != 0
+                redo = roll_count is not None and roll_count != 0
                 CUS_LOGGER.debug(f"决策可用动作{cheating},{redo}")
                 if cheating or redo:
                     best_path, best_weight, best_end_idx, self.replace_idx, delta, discounted_delta = evaluate_best_single_replacement(
@@ -410,7 +408,13 @@ class IronBloodUniverse(AnyFateUniverse):
                                     CUS_LOGGER.warning("没点到「作弊」按钮，等下一轮重新决策")
                                 return
                             elif redo:
-                                self.click_text(text="重投", box=[1599, 760, 1657, 795])
+                                # 未解锁布局的「重投」按钮不在右边这个框里；allow_fail 挡住整屏回退，
+                                # 免得点到「重投次数」那行文字上、界面不变地原地循环
+                                if not self.click_text(text="重投", box=[1599, 760, 1657, 795],
+                                                       allow_fail=True):
+                                    # 未解锁布局整行居中
+                                    CUS_LOGGER.debug("「重投」不在右侧框里，按居中布局补点 ")
+                                    key_mouse_manager.click_point(1389, 774)
                                 return
         self.click_text(text="确认效果", box=[1584, 961, 1687, 994])
         self.init_map()
