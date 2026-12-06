@@ -306,6 +306,31 @@ class My_TS:
                 ans.append(res)
         return sort_text(ans)
 
+    def find_texts_in_box(self, box, redundancy=10, forward=0, mode=0, re_screen=False):
+        """取出 mask 内的单行文字元素，按从左到右排序。
+
+        只对单行文本生效：同一行里的多个元素必须已经被 OCR 识别成多个独立 box，
+        本方法才能把它们分开；它不会按大空格或行间距再分组。若 OCR（或
+        tool.public_ocr.merge）把整行合成了一个 box，这里只能返回整行。
+        多行区域里的 box 会按 x 交错返回，不做分行，调用方需要自己按 y 处理。
+
+        Args:
+            box: 单行区域的 [左, 上, 右, 下]，单位为屏幕像素。
+            redundancy: 判断 box 是否被区域包含时允许的误差，语义同 find_with_box。
+            forward: 非 0 时先对 box 区域重新 OCR，再返回区域内的结果。
+            mode: forward 重新 OCR 时保留的图像模式，传给 filter_non_white。
+            re_screen: forward 时重新截取一帧，否则使用当前缓存的屏幕。
+
+        Returns:
+            区域内的 OCR 结果，元素为 {'raw_text': str, 'box': [左, 上, 右, 下], 'score': float}，
+            按 box[0]（左边界 x）升序排列；没有命中时返回空列表。
+        """
+        rows = self.find_with_box(
+            box=box, redundancy=redundancy, forward=forward, mode=mode, re_screen=re_screen
+        )
+        rows.sort(key=lambda row: row["box"][0])
+        return rows
+
     @classmethod
     def cleanup(cls):
         """
