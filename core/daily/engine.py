@@ -12,6 +12,7 @@ from tool.public_ocr import clean_text
 from tool.storage import load_module_settings
 from tool.stop import stop_requested
 from tool.utils.minimap_util import MINIMAP_RADIUS, get_minimap
+from tool.utils.mminimap import correct_rotation
 
 # 生存索引左侧菜单的固定顺序，从上到下。
 MENU_ITEMS = (
@@ -290,8 +291,8 @@ class DailyKernel(ScriptKernel):
 
     def _enemy_distance(self):
         """返回小地图红点距中心的最小像素距离；未检测到红点时返回 None。"""
-        local = get_minimap(self.screen, radius=MINIMAP_RADIUS,
-                            copy=True, rotation=True)
+        local = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS,
+                                             copy=True))
         # 红点的 BGR 颜色；容差用于吸收渲染差异。
         mask = np.sum((local - np.array((47, 47, 232))) ** 2, axis=-1) <= 5000
         ys, xs = np.where(mask)

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy import signal
 
-from tool.utils.image_tool import find_image_by_name, find_image_in_folder
+from tool.utils.image_tool import find_image_in_folder
 
 MINIMAP_RADIUS = 93
 # MINIMAP_CENTER = (45 + MINIMAP_RADIUS, 56 + MINIMAP_RADIUS)#(138,149)
@@ -530,16 +530,17 @@ def detect_minimap_center(image):
     center_x = max_loc[0] + MINIMAP_RADIUS
     center_y = max_loc[1] + MINIMAP_RADIUS
     return (center_x, center_y)
-def get_minimap(image, radius, copy=False, rotation=False, center_radius=80):
+def get_minimap(image, radius, copy=False):
     """
     裁剪图像中的小地图区域
+
+    只做几何裁剪；需要旋转校正时，调用方再调用
+    tool.utils.mminimap.correct_rotation。
 
     Args:
         image (np.ndarray): 输入图像
         radius (int): 裁剪半径
         copy (bool): 是否复制图像
-        rotation (bool): 是否进行旋转校正
-        center_radius (int): 中心掩膜半径
 
     Returns:
         np.ndarray: 处理后的小地图图像
@@ -549,33 +550,6 @@ def get_minimap(image, radius, copy=False, rotation=False, center_radius=80):
     MINIMAP_CENTER = detect_minimap_center(map_image_preprocess(crop(image, area, copy=copy)))
     area = area_offset((-radius, -radius, radius, radius), offset=MINIMAP_CENTER)
     image = crop(image, area, copy=copy)
-    if rotation:
-        from tool.utils.mminimap import update_rotation
-        # 获取输入图片的视角角度
-        input_rotation = update_rotation(minimap=image)
-        # 读取0度视角纹理图
-        zero_texture = find_image_by_name("only_rotated.png")
-
-        # 根据输入图片的视角旋转0度视角纹理图
-        rotated_texture = rotate_minimap(zero_texture, input_rotation)
-        # 从纹理中心裁剪以匹配目标图像尺寸
-        if rotated_texture.shape != image.shape:
-            tex_h, tex_w = rotated_texture.shape[:2]
-            target_h, target_w = image.shape[:2]
-            center_y, center_x = tex_h // 2, tex_w // 2
-            half_target_h, half_target_w = target_h // 2, target_w // 2
-
-            # 计算裁剪边界
-            y1 = max(0, center_y - half_target_h)
-            y2 = min(tex_h, center_y + half_target_h + (target_h % 2))
-            x1 = max(0, center_x - half_target_w)
-            x2 = min(tex_w, center_x + half_target_w + (target_w % 2))
-
-            rotated_texture = rotated_texture[y1:y2, x1:x2]
-        image = cv2.subtract(image, rotated_texture)
-
-        # 掩膜掩盖非中心区域避免遇敌红色圈干扰敌人追踪
-        image = mask_minimap_center(image, center_radius=center_radius)
     return image
 def convolve(arr, kernel=3):
     """
