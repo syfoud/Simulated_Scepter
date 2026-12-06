@@ -13,12 +13,14 @@
   并直接返回，不读效果文本、不做决策；单独「打开作弊窗」的助手已经没有了；
 - 重投界面先读当前效果文本（``ts.find_with_box(box=[1339,429,1576,464], forward=True, re_screen=False)``），
   文本里已经带「肉体」就完全不做决策动作，直接点「确认效果」；
-- 否则用 ``check("zero")`` 分别判断「作弊」与「重投」两个按钮是否可用；
+- 否则直接用 ``read_action_counts()`` 读到的次数判断「作弊」「重投」是否可用；
+  读不到（None）就都按不可用处理，不再做 ``check("zero")`` 点位判断；
 - 要做决策就调 ``evaluate_best_single_replacement``（第三位面 t=0.3、其它 t=0.2），再看替换节点；
 - 决定作弊时**先**把 ``self.cheat_target`` 写成 ``"肉体帝侯"``，**再**点一次「作弊」按钮
   ``box=[1261,761,1321,792]``，点完立即 ``return``（不点「确认效果」、不 ``init_map``、``mini_state`` 不变）；
   点按钮失败只 warning「没点到「作弊」按钮」，仍然 ``return``；
-- 决定重投时点一次「重投」``box=[1599,760,1657,795]`` 后 ``return``；
+- 决定重投时先点右侧框「重投」``box=[1599,760,1657,795]``（``allow_fail=True``，不再整屏回退）；
+  框里没有就按未解锁布局补点 ``(1389,774)``，然后 ``return``；
 - 什么决策都不做才点「确认效果」``box=[1584,961,1687,994]``，再 ``init_map()``、``mini_state = 1``。
 
 作弊选项窗的选行/确认由公共 ``AnyFateUniverse.cheat()`` 负责（点「作弊」按钮、开窗都在各模式
@@ -89,25 +91,16 @@ class CalculatedRollTest(unittest.TestCase):
             Mock(return_value=([{"idx": 0}], 0.0, 0, 0, 0.0, 0.0))))
 
     @staticmethod
-    def _check(fast_rolled, cheating, redo):
-        """按引擎的调用方式返回 check() 结果：命中 zero 模板表示「该按钮不可用」。"""
+    def _check(fast_rolled):
+        """按引擎的调用方式返回 check() 结果：只剩「快速投掷」的图片匹配。"""
         def check(path, x=0.0, y=0.0, **kwargs):
             if path == "fast_roll":
                 return fast_rolled
-            if path == "zero":
-                # check 的 x/y 是 1920x1080 像素坐标（原点客户区左上角）：
-                # 「作弊」按钮点 (1335, 721)，「重投」按钮点 (1671, 722)。
-                # 用精确点位而不是「随便什么点」断言生产代码真的在对应的按钮上取样。
-                if (x, y) == (1335, 721):
-                    return not cheating
-                if (x, y) == (1671, 722):
-                    return not redo
-                raise AssertionError(f"未预料的「zero」点位：{x}, {y}")
             raise AssertionError(f"未预料的 check 调用：{path}")
         return check
 
     def make_engine(self, plane_floor=2, effect="毁灭精神自毁", fast_rolled=True,
-                    cheating=False, redo=False, cheat_window_open=False):
+                    cheat_window_open=False):
         engine = object.__new__(IronBloodUniverse)
         engine.xx, engine.yy = 1920, 1080
         engine.opt = {"battle_weight": 1.2}
@@ -121,7 +114,7 @@ class CalculatedRollTest(unittest.TestCase):
         engine.cheat_target = None
         engine.ts = Mock()
         engine.ts.find_with_box = Mock(return_value=[line(effect, EFFECT_BOX)])
-        engine.check = Mock(side_effect=self._check(fast_rolled, cheating, redo))
+        engine.check = Mock(side_effect=self._check(fast_rolled))
         engine.cheat_window_open = cheat_window_open
         engine.click_text = Mock(side_effect=self._click_text(engine))
         engine.click_target = Mock()
@@ -187,7 +180,7 @@ class CalculatedRollTest(unittest.TestCase):
         这时背景的「确认效果」照样认得到，真跑下去会再点一次「作弊」，
         那一下落到已经打开的列表上，可能选中别的骰面。
         """
-        engine = self.make_engine(plane_floor=2, cheating=True, cheat_window_open=True)
+        engine = self.make_engine(plane_floor=2, cheat_window_open=True)
         self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
         engine.calculated_roll()
         self.assertIn("作弊选项窗还开着", self.debug_log())
@@ -201,7 +194,9 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_normal_screen_confirms_the_effect(self):
         """既不作弊也不重投：点一次「确认效果」、初始化地图、状态切回 1。"""
-        engine = self.make_engine(cheating=False, redo=False)
+        self.roll_count.return_value = 0
+        self.cheat_count.return_value = 0
+        engine = self.make_engine()
         engine.calculated_roll()
         self.roll_count.assert_called_once_with("screen", save_unmatched=False)
         self.cheat_count.assert_called_once_with("screen", save_unmatched=False)
@@ -211,12 +206,11 @@ class CalculatedRollTest(unittest.TestCase):
         self.evaluate.assert_not_called()
 
     def test_locked_cheat_does_not_click_the_missing_cheat_button(self):
-        """没解锁作弊（次数读成 0）：那个「作弊」按钮根本不存在，不能去点，
-        也不要因为「zero」模板认不到就当作弊，直接按没有作弊走下去。"""
+        """没解锁作弊（次数读成 0）：那个「作弊」按钮根本不存在，不能去点，直接按没有作弊走下去。"""
         self.roll_count.return_value = None
         self.cheat_count.return_value = None
         self.locked_roll_count.return_value = 3
-        engine = self.make_engine(cheating=True, redo=False)
+        engine = self.make_engine()
 
         engine.calculated_roll()
 
@@ -233,7 +227,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_effect_with_flesh_skips_the_decision(self):
         """当前效果文本里已带「肉体」：不做决策（不评估、不点作弊/重投），直接确认效果。"""
-        engine = self.make_engine(effect="毁灭肉体帝侯", cheating=True, redo=True)
+        engine = self.make_engine(effect="毁灭肉体帝侯")
         engine.calculated_roll()
         engine.ts.find_with_box.assert_called_once_with(
             box=EFFECT_BOX, forward=True, re_screen=False)
@@ -244,7 +238,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_plane_floor_one_does_not_read_the_effect(self):
         """第一位面不读当前效果文本（第二位面、第三位面才读），直接确认。"""
-        engine = self.make_engine(plane_floor=1, cheating=True)
+        engine = self.make_engine(plane_floor=1)
         engine.calculated_roll()
         engine.ts.find_with_box.assert_not_called()
         self.assertClickedText(engine, text="确认效果", box=CONFIRM_EFFECT_BOX)
@@ -286,7 +280,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_cheat_branch_writes_target_then_clicks_cheat_once_and_returns(self):
         """作弊分支：先写 cheat_target 再点一次「作弊」，点完立刻返回，不再点「确认效果」。"""
-        engine = self.make_engine(plane_floor=2, cheating=True)
+        engine = self.make_engine(plane_floor=2)
         self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
         seen_targets = []
         def click_text(text, **kwargs):
@@ -306,7 +300,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_cheat_button_failure_warns_and_still_returns(self):
         """点「作弊」失败只警告，仍然返回等下一轮，绝不能顺手点「确认效果」把作弊界面顶掉。"""
-        engine = self.make_engine(plane_floor=2, cheating=True)
+        engine = self.make_engine(plane_floor=2)
         self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
         engine.click_text = Mock(return_value=False)
         engine.calculated_roll()
@@ -318,7 +312,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_plane_floor_three_cheats_with_its_own_temperature(self):
         """第三位面恒走作弊分支（不要求 best_path[1] 命中替换节点），t=0.3。"""
-        engine = self.make_engine(plane_floor=3, cheating=True)
+        engine = self.make_engine(plane_floor=3)
         self.stub_best_path([{"idx": 0}, {"idx": 9}], replace_idx=1)
         engine.calculated_roll()
         self.evaluate.assert_called_once_with(engine.nodes, engine.edges, 0, 1.2, t=0.3)
@@ -328,19 +322,73 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_redo_branch_clicks_redo_and_returns(self):
         """作弊不可用、重投可用：点一次「重投」后返回，不点「确认效果」。"""
-        engine = self.make_engine(plane_floor=2, cheating=False, redo=True)
+        self.cheat_count.return_value = 0
+        engine = self.make_engine(plane_floor=2)
         self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
         engine.calculated_roll()
-        self.assertClickedText(engine, text="重投", box=REDO_BOX)
+        self.assertClickedText(engine, text="重投", box=REDO_BOX, allow_fail=True)
         self.assertIsNone(engine.cheat_target)
         engine.init_map.assert_not_called()
         self.assertEqual(engine.mini_state, 0)
+
+    def test_redo_falls_back_to_the_centered_position(self):
+        """未解锁布局「重投」不在右侧框里：按居中布局的位置补点一次，不去点「重投次数」那行。"""
+        self.roll_count.return_value = 3
+        self.cheat_count.return_value = 0
+        engine = self.make_engine(plane_floor=2)
+        self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
+        engine.click_text = Mock(return_value=False)
+
+        engine.calculated_roll()
+
+        self.manager.click_point.assert_called_once_with(1389, 774)
+        engine.init_map.assert_not_called()
+        self.assertEqual(engine.mini_state, 0)
+
+    def test_locked_layout_with_zero_rerolls_confirms(self):
+        """未解锁布局读到 0 次重投：不再去点「重投」，直接确认效果推进。"""
+        self.roll_count.return_value = 0
+        self.cheat_count.return_value = 0
+        engine = self.make_engine(plane_floor=2)
+        self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
+
+        engine.calculated_roll()
+
+        self.assertClickedText(engine, text="确认效果", box=CONFIRM_EFFECT_BOX)
+        self.evaluate.assert_not_called()
+        engine.init_map.assert_called_once()
+        self.assertEqual(engine.mini_state, 1)
+
+    def test_two_digit_roll_count_is_still_rerollable(self):
+        """10 次重投：旧盲判会认到个位的 0 判成不能重投，按读数应照常重投。"""
+        self.roll_count.return_value = 10
+        self.cheat_count.return_value = 0
+        engine = self.make_engine(plane_floor=2)
+        self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
+
+        engine.calculated_roll()
+
+        self.assertClickedText(engine, text="重投", box=REDO_BOX, allow_fail=True)
+
+    def test_unreadable_counts_do_nothing(self):
+        """次数认不到（None）：两个按钮都按不可用处理，直接确认效果，不再去点位猜。"""
+        self.roll_count.return_value = None
+        self.cheat_count.return_value = None
+        engine = self.make_engine(plane_floor=2)
+        self.stub_best_path([{"idx": 0}, {"idx": 1}], replace_idx=1)
+
+        engine.calculated_roll()
+
+        self.assertClickedText(engine, text="确认效果", box=CONFIRM_EFFECT_BOX)
+        self.evaluate.assert_not_called()
+        engine.init_map.assert_called_once()
+        self.assertEqual(engine.mini_state, 1)
 
     # ---- 决策条件不满足时回落到确认效果 ----
 
     def test_single_node_best_path_falls_through_to_confirm(self):
         """最佳路径只有一个节点（没有可替换的下一步）：不点作弊/重投，正常确认。"""
-        engine = self.make_engine(plane_floor=2, cheating=True)
+        engine = self.make_engine(plane_floor=2)
         self.stub_best_path([{"idx": 0}], replace_idx=1)
         engine.calculated_roll()
         self.assertClickedText(engine, text="确认效果", box=CONFIRM_EFFECT_BOX)
@@ -349,7 +397,7 @@ class CalculatedRollTest(unittest.TestCase):
 
     def test_best_path_not_using_the_replacement_falls_through_to_confirm(self):
         """替换节点不在最佳路径第二步（第二位面）时不做动作，回落到确认效果。"""
-        engine = self.make_engine(plane_floor=2, cheating=True)
+        engine = self.make_engine(plane_floor=2)
         self.stub_best_path([{"idx": 0}, {"idx": 9}], replace_idx=1)
         engine.calculated_roll()
         self.assertClickedText(engine, text="确认效果", box=CONFIRM_EFFECT_BOX)
