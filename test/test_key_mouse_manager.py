@@ -6,12 +6,17 @@
 本测试用事故当时的像素坐标走真实队列，确认越界操作被拦下。
 """
 
+import io
+import logging
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
+from route import PATHS
 from tool.key_mouse_manager import KeyMouseManager
+from tool.log import CusLogFormatter, ToolCallerFilter
 
 # 与实机参数一致：客户区 1920x1080 贴在窗口右下角，窗口右下角在屏幕 (1940, 1110)
 WINDOW_RIGHT = 1940
@@ -180,6 +185,51 @@ class KeyMouseBoundaryTests(unittest.TestCase):
         """没有来源框的纯坐标点击不带 box 字段，日志与改版前一致。"""
         self.click_at(215, 896)
         self.assertNotIn("'box'", str(self.logger.debug.call_args))
+
+
+class KeyMouseCallerTests(unittest.TestCase):
+    def setUp(self):
+        self.stream = io.StringIO()
+        self.logger = logging.getLogger(f"key-mouse-caller-test-{id(self)}")
+        self.logger.handlers.clear()
+        self.logger.filters.clear()
+        self.logger.propagate = False
+        self.logger.setLevel(logging.DEBUG)
+        self.logger.addFilter(ToolCallerFilter())
+        handler = logging.StreamHandler(self.stream)
+        handler.setFormatter(CusLogFormatter(
+            "%(levelname)s [%(relpath)s:%(lineno)d] %(message)s%(caller_suffix)s"))
+        self.logger.addHandler(handler)
+
+        self.manager = KeyMouseManager()
+        self.manager.set_screen_params(WINDOW_RIGHT, WINDOW_BOTTOM, CLIENT_WIDTH, CLIENT_HEIGHT)
+        self.enterContext(patch("tool.key_mouse_manager.CUS_LOGGER", self.logger))
+        self.enterContext(patch("tool.key_mouse_manager.win32api.SetCursorPos"))
+        self.enterContext(patch("tool.key_mouse_manager.pyautogui.click"))
+        self.addCleanup(self.manager.stop)
+        self.manager.start()
+
+    def call_from_core(self, method, *args):
+        namespace = {"manager": self.manager, "args": args}
+        exec(compile(
+            f"def kernel_site():\n    manager.{method}(*args)\n",
+            str(Path(PATHS["core"]) / "any_fate" / "fake_engine.py"), "exec"), namespace)
+        namespace["kernel_site"]()
+        self.manager.wait()
+
+    def test_execution_log_has_enqueue_caller(self):
+        """队列执行日志在 worker 线程打印，仍能带出入队时的 core 位置。"""
+        self.call_from_core("click_point", 215, 896)
+        output = self.stream.getvalue()
+        self.assertIn("执行操作", output)
+        self.assertIn("调用者[core/any_fate/fake_engine.py:2]", output)
+
+    def test_out_of_range_warning_has_enqueue_caller(self):
+        """队列 warning 同样使用入队位置，而不是 worker 线程的栈。"""
+        self.call_from_core("click_point", INCIDENT_X, INCIDENT_Y)
+        output = self.stream.getvalue()
+        self.assertIn("已越界", output)
+        self.assertIn("调用者[core/any_fate/fake_engine.py:2]", output)
 
 
 if __name__ == "__main__":
