@@ -15,7 +15,7 @@ from core.finger_snap.countdown_model import (
     ALL_EFFECTS, DecisionContext, MCConfig,
 )
 from core.finger_snap.countdown_native import load_library
-from test.test_countdown_backend import high_target_map
+from countdown_maps import high_target_map
 
 
 class PythonController(backend.MonteCarloController):

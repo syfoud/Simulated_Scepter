@@ -17,7 +17,7 @@ for _path in (_PROJECT_ROOT, os.path.dirname(os.path.abspath(__file__))):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from test.countdown_backend import CountdownMap, DEFAULT_MAP_FILES
+from core.finger_snap.countdown_evaluator import CountdownMap, DEFAULT_MAP_FILES
 
 
 _images_loaded = False

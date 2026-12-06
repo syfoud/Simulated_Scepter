@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from tool.public_ocr import clean_text as public_clean_text
 from tool.utils.image_tool import load_all_images_from_directory
 
 load_all_images_from_directory()
@@ -13,6 +14,7 @@ import core.common.ocr as common_ocr  # noqa: E402
 import core.common.runtime as common_runtime  # noqa: E402
 import core.divergent.config as divergent_config  # noqa: E402
 import core.divergent.ocr as divergent_ocr  # noqa: E402
+import core.divergent.text_key as divergent_text_key  # noqa: E402
 import core.divergent.utils as divergent_utils  # noqa: E402
 from core.any_fate.text_key import text_keys  # noqa: E402
 
@@ -46,11 +48,19 @@ class DivergentReuseTest(unittest.TestCase):
                 self.assertNotIn(name, divergent_utils.UniverseUtils.__dict__)
                 self.assertTrue(hasattr(divergent_utils.UniverseUtils, name))
 
-    def test_blessing_data_reuses_the_shared_static_table(self):
-        self.assertIs(divergent_utils.text_keys, text_keys)
+    def test_blessing_data_uses_the_divergent_placeholder_table(self):
+        self.assertIs(divergent_utils.text_keys, divergent_text_key.text_keys)
+        self.assertIsNot(divergent_utils.text_keys, text_keys)
 
 
 class DivergentConfigTest(unittest.TestCase):
+    def test_clean_text_reuses_public_ocr_rules(self):
+        config = divergent_config.config
+        raw = " 流萤 A1! "
+        self.assertEqual("流萤A1", config.clean_text(raw, 0))
+        self.assertEqual(public_clean_text(raw, 0), config.clean_text(raw, 0))
+        self.assertEqual("流萤", config.clean_text(raw, 1))
+
     def test_machine_level_calibration_fields_are_gone(self):
         config = divergent_config.config
         for name in ("angle", "long_press_sprint"):

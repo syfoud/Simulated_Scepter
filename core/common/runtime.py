@@ -15,7 +15,6 @@ import win32com.client
 from core.common.engine import StateKernel
 from core.common.ocr import get_global_my_ts
 from route import PATHS
-from tool.calibration import get_multi
 from tool.constants import FACTOR
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, set_debug_mode
@@ -23,7 +22,7 @@ from tool.mask import crop_region, quad_box, region_center_point
 from tool.public_ocr import merge_text
 from tool.screenshot import Screen, resolve_capture_backend
 from tool.screenshot import create_capture as create_window_capture
-from tool.settings import load_settings
+from tool.settings import get_calibration_multi, load_settings
 from tool.stop import stop_requested
 from tool.utils.Error import NormalEndError
 from tool.utils.game_window import (
@@ -97,7 +96,7 @@ class ScriptKernel(StateKernel):
             self._stop = True
             return
         self.sct = self.create_screen()
-        self.multi = get_multi()
+        self.multi = get_calibration_multi()
         self.dpi_scale = self._dpi_scale()
         key_mouse_manager.set_config(self)
         key_mouse_manager.set_screen_params(self.x1, self.y1, self.xx, self.yy)

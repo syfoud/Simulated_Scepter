@@ -85,8 +85,8 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-from tool.calibration import create_kernel as create_calibration_kernel
-from tool.calibration import main as align_angle_main
+from tool.gui.calibration import create_kernel as create_calibration_kernel
+from tool.gui.calibration import main as align_angle_main
 
 # 程序热键在 keyboard 库里的键名与 pyautogui 不同：修饰键必须写成 "left shift"
 # 这类带左右的形式，否则 keyboard 解析不到扫描码，热键注册会静默失败。

@@ -1,4 +1,4 @@
-"""全局 JSON 配置的读取与合并保存，不依赖界面或运行内核。
+"""全局 JSON 配置的读取与合并保存，不依赖运行内核。
 
 用户配置保存在程序目录下的 user 文件夹，首次运行时由自带的
 resource/gui_settings_default.json 创建；之后的读写都只针对这份用户配置。
@@ -11,6 +11,7 @@ from pathlib import Path
 
 from route import PATHS
 from tool import storage
+from tool.log import CUS_LOGGER
 from tool.storage import FILE_LOCK, merge_defaults
 
 
@@ -86,6 +87,47 @@ def update_settings(updates):
         data.update(updates)
         write_json(os.path.join(PATHS["user"], "gui_settings.json"), data)
     return data
+
+
+def get_calibration_multi():
+    """读取已保存的校准倍率。
+
+    未校准或数值超出合理范围时返回 1.0（相当于不做修正）。
+
+    Returns:
+        float: 校准倍率。
+    """
+    try:
+        value = float(load_settings()["calibration_angle"])
+    except (KeyError, TypeError, ValueError):
+        CUS_LOGGER.warning("校准角度配置不是有效数字，按未校准处理")
+        return 1.0
+    # 校准倍率的合理范围：超出说明测量被打断或配置被手改过
+    if 0.0 < value <= 5.0:
+        return value
+    CUS_LOGGER.warning(f"校准角度配置异常（{value}），按未校准处理")
+    return 1.0
+
+
+def save_calibration_multi(value):
+    """保存校准倍率，只接受 ``0 < value <= 5`` 的合法数值。
+
+    Args:
+        value: 校准流程测得的倍率。
+
+    Returns:
+        bool: 已保存返回 True；非法值只记录警告，不写配置并返回 False。
+    """
+    try:
+        multi = float(value)
+    except (TypeError, ValueError):
+        CUS_LOGGER.warning(f"校准角度值不是有效数字（{value!r}），未保存")
+        return False
+    if not 0.0 < multi <= 5.0:
+        CUS_LOGGER.warning(f"校准角度值异常（{multi}），未保存")
+        return False
+    update_settings({"calibration_angle": multi})
+    return True
 
 
 def save_config_values(config, values):

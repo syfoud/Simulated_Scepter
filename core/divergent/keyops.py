@@ -1,17 +1,17 @@
 import threading
 import time
 
-import pyautogui
-
-from tool.key_mouse_manager import resolve_key
+from tool.key_mouse_manager import key_mouse_manager
 
 
 def keyDown(x):
-    pyautogui.keyDown(resolve_key(x))
+    """按下逻辑键名对应的按键；实际注入由键鼠管理器线程执行。"""
+    key_mouse_manager.keyDown(x)
 
 
 def keyUp(x):
-    pyautogui.keyUp(resolve_key(x))
+    """释放逻辑键名对应的按键。"""
+    key_mouse_manager.keyUp(x)
 
 
 class KeyController:

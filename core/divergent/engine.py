@@ -666,7 +666,7 @@ class DivergentUniverse(UniverseUtils):
             if click:
                 CUS_LOGGER.info("点击了一下")
                 self.press("move_w")
-                pyautogui.click()
+                key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
                 self.check_pop()
 
             self.forward_until(['事件','奖励','遭遇','交易'], timeout=2.5, moving=0, chaos=1)
@@ -875,7 +875,7 @@ class DivergentUniverse(UniverseUtils):
                 self.portal_opening_days(static=1)
 
         elif area_now == '休整':
-            pyautogui.click()
+            key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
             self.check_pop()
             time.sleep(0.3)
             keyops.keyDown("move_w")
@@ -886,7 +886,7 @@ class DivergentUniverse(UniverseUtils):
             self.portal_opening_days(static=1)
 
         elif area_now == '商店':
-            pyautogui.click()
+            key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
             self.check_pop()
             time.sleep(0.3)
             keyops.keyDown("move_w")
@@ -916,9 +916,9 @@ class DivergentUniverse(UniverseUtils):
                         self.skill()
                         time.sleep(1.5)
 
-                pyautogui.click()
+                key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
                 time.sleep(0.2)
-                pyautogui.click()
+                key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
                 self.area_state += 1
             else:
                 time.sleep(1)
@@ -952,7 +952,7 @@ class DivergentUniverse(UniverseUtils):
                         self.skill()
                     time.sleep(1.5)
                 else:
-                    pyautogui.click()
+                    key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
                 self.area_state += 1
             else:
                 if not ((self.quan or self.bai_e) and self.allow_e):
@@ -964,12 +964,12 @@ class DivergentUniverse(UniverseUtils):
             time.sleep(1.6)
             self.press("move_a", 0.5)
             keyops.keyUp("move_w")
-            pyautogui.click()
+            key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
             self.check_pop()
             time.sleep(0.7)
             res = self.forward_until(text_list=['战利品', '药箱'], timeout=3.0, moving=0)
             if not res:
-                pyautogui.click()
+                key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
                 self.check_pop()
                 time.sleep(0.7)
                 self.forward_until(text_list=['战利品', '药箱'], timeout=1.0, moving=0)
@@ -977,7 +977,7 @@ class DivergentUniverse(UniverseUtils):
             self.portal_opening_days(static=1)
 
         elif area_now == '位面':
-            pyautogui.click()
+            key_mouse_manager.click_point(960, 540)  # 这里本应是在当前鼠标位置点一下；大世界点哪都一样，统一点屏幕中心
             time.sleep(2)
             self.close_and_exit()
         else:
