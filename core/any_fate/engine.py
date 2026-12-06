@@ -1102,8 +1102,7 @@ class AnyFateUniverse(FateUtils):
         key_mouse_manager.wait()
 
     def select_strange(self):
-        img = self.get_small_interaction_img(MASK["strange_name"], fresh=True)
-        res = self.ts.split_strange(img)
+        res = self.ts.split_strange(MASK["strange_name"])
         if len(res[0])==0:
             CUS_LOGGER.warning("那黄金的血液,救世的希望,原来......")
             return
@@ -1337,16 +1336,13 @@ class AnyFateUniverse(FateUtils):
 
     def choose_bless(self):
         for _ in range(4):
-            img_down = self.get_small_interaction_img(MASK["bless_path"], fresh=True)
-            if self.ts.split_and_find(self.tk.fates, img_down)[1] or self._stop:
+            if self.ts.split_and_find(self.tk.fates, MASK["bless_path"])[1] or self._stop:
                 break
             CUS_LOGGER.debug("未识别到命途")
             if not self.click_text(text="选择祝福",box=[60, 0, 222, 113],click=False,ocr_line=False,warning=False):
                 return 1
-        img_up = self.get_small_interaction_img(MASK["bless_name"], fresh=True)
-        res_up = self.ts.split_and_find(self.tk.prior_bless, img_up, bless_skip=self.tk.skip)
-        img_down = self.get_small_interaction_img(MASK["bless_path"])
-        res_down = self.ts.split_and_find(self.tk.secondary, img_down, mode="bless")
+        res_up = self.ts.split_and_find(self.tk.prior_bless, MASK["bless_name"], bless_skip=self.tk.skip)
+        res_down = self.ts.split_and_find(self.tk.secondary, MASK["bless_path"])
         if res_up[1] == 2:
             CUS_LOGGER.debug("识别到具体祝福")
             key_mouse_manager.click_point(*self.calc_point(MASK["bless_name"], res_up[0]))
@@ -1478,8 +1474,7 @@ class AnyFateUniverse(FateUtils):
             self.new_node=False
 
     def strange_shop(self):
-        img = self.get_small_interaction_img(MASK["strange_name"], fresh=True)
-        res=self.ts.split_strange(img)
+        res=self.ts.split_strange(MASK["strange_name"])
         strange_index_list=[]
         black_index_list=[]
         for i,strange in enumerate(res[1]):
@@ -2099,8 +2094,7 @@ class AnyFateUniverse(FateUtils):
         clicked = 0
         for ft in self.tk.secondary[::-1]:
             if ft != self.fate:
-                img_down = self.get_small_interaction_img(MASK["bless_path"], fresh=True)
-                res_down = self.ts.split_and_find(list(st), img_down, mode="bless")
+                res_down = self.ts.split_and_find(list(st), MASK["bless_path"])
                 if res_down[1] == 2:
                     key_mouse_manager.click_point(*self.calc_point(MASK["bless_path"], res_down[0]))
                     clicked = 1
