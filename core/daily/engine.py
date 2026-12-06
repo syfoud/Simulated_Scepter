@@ -32,9 +32,11 @@ from core.daily.relic_targets import (
     SUPPORT_ROLE_ROWS,
     SUPPORT_SLOT_CHOICES,
 )
-from tool.GLOBAL import get_global_stop_flag, key_mouse_manager
+from tool.action_script import load_actions
+from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
-from tool.public_ocr import clean_text, load_actions
+from tool.public_ocr import clean_text
+from tool.stop import stop_requested
 from tool.storage import load_module_settings, resource_path
 from tool.utils.minimap_util import MINIMAP_RADIUS, get_minimap
 
@@ -128,7 +130,7 @@ class DailyKernel(ScriptKernel):
         self.progress_retries = 0
         # 消耗品合成的阶段。进入页面与筛选弹窗里的勾选由脚本事件负责，这里从「点筛选」开始：
         # 0 点筛选 → 1 等筛选弹窗关闭 → 2 点开下一格 → 3 读右侧物品名（3 不命中回 2）
-        # → 4 点「合成」→ 5 等确认弹窗、点确认、两次 ESC 后切回每日实训。
+        # → 4 点「合成」→ 5 等确认弹窗、点确认、ESC 后切回每日实训。
         # 6 是放弃出口（没找到奇巧零食时跳到），同样两级退出后切脚本。
         # snack_index 是当前要点开的格子序号，从 0 开始按行列顺序递增。
         self.snack_phase = 0
@@ -183,24 +185,35 @@ class DailyKernel(ScriptKernel):
             if delay < 0 or delay > upper:
                 raise ValueError(f"配置项 {key} 只能在 0 ~ {upper} 秒之间，当前为 {self.config[key]!r}")
 
-    def _wait_or_timeout(self, message):
-        """某项数值读不到时继续等，等满 READ_TIMEOUT 就报错。
+    def _abort(self, reason):
+        """走不下去时中止任务：记一句中文原因并正常结束，不把异常抛到线程层。
+
+        与项目其它内核保持一致（iron_blood 用 stop() 结束一次运行）；原因里带识别区域或具体
+        数值，用户看日志就能自己核对配置。
 
         Args:
-            message: 超时报错的完整文案，要说清哪个值、识别区域在哪。
+            reason: 给用户看的中文原因。
+        """
+        CUS_LOGGER.warning("任务中止：%s", reason)
+        self.update_state("任务中止")
+        self.stop()
+
+    def _wait_or_timeout(self, message):
+        """某项数值读不到时继续等，等满 READ_TIMEOUT 就中止任务。
+
+        Args:
+            message: 超时后给用户看的中文原因，要说清哪个值、识别区域在哪。
 
         Returns:
-            True 表示本轮先返回、继续等。
-
-        Raises:
-            RuntimeError: 连续 READ_TIMEOUT 秒都读不到。
+            True 表示本轮先返回、继续等；False 表示已经中止任务，调用方同样应在本轮返回。
         """
         if self.wait_time is None:
             self.wait_time = time.monotonic()
             return True
         if time.monotonic() - self.wait_time < READ_TIMEOUT:
             return True
-        raise RuntimeError(message)
+        self._abort(message)
+        return False
 
     def _config_number(self, key, cast=int):
         """按数值读取一个配置键；手改成非数字时给出中文错误并指出键名。
@@ -249,7 +262,7 @@ class DailyKernel(ScriptKernel):
         Returns:
             True 表示不应再下发任何输入。
         """
-        return self._stop or get_global_stop_flag()
+        return self._stop or stop_requested()
 
     def _press(self, key):
         """按一个键并等这一下真正执行完。
@@ -457,8 +470,7 @@ class DailyKernel(ScriptKernel):
         Returns:
             True 表示这一轮点到了分类，右侧接下来就是副本列表。
 
-        Raises:
-            RuntimeError: 菜单滚到底仍看不到配置的分类。
+        菜单滚到底仍看不到配置的分类时中止任务，由 `_scroll_once` 记原因并停止。
         """
         target = MODULE_CATEGORY[self._module()]
         box = [240, 270, 700, 890]
@@ -504,8 +516,7 @@ class DailyKernel(ScriptKernel):
             box: 副本列表的识别区域 [左, 上, 右, 下]，滚动判断复用同一块区域。
             pairs: 本帧列表区域识别到的 (文字, 落框) 列表。
 
-        Raises:
-            RuntimeError: 列表滚到底仍未找到配置的副本。
+        列表滚到底仍未找到配置的副本时中止任务，由 `_scroll_once` 记原因并停止。
         """
         name = self._short_name()
         texts = [text for text, _ in pairs]
@@ -577,15 +588,15 @@ class DailyKernel(ScriptKernel):
     def prepare_page(self):
         """准备页：确认是配置的副本，调好挑战次数，再按配置推进到支援页或挑战。
 
-        Raises:
-            RuntimeError: 挑战次数连续多轮停在同一个值，点按没有生效；
-                或开拓力、挑战次数连续读不到，无法判断该刷几次。
+        走不下去时（副本名退回重选仍不对、挑战次数点不动、开拓力或挑战次数连续读不到）
+        记一条中文原因并中止任务，见 `_abort` 与 `_wait_or_timeout`。
         """
         module = self._module()
         # 内外圈准备页的开拓力、次数、减号位置各自不同；加号两边在同一个位置。
-        # 外圈开拓力框是实测标出来的（左上 1635,54 / 右下 1739,76），刚好盖住数字、不带进图标。
+        # 开拓力框都用标点工具实测过，正好盖住数字、不带进左边的图标：
+        # 内圈 左上 1483,55 / 右下 1585,73；外圈 左上 1635,54 / 右下 1739,76。
         stamina_box, count_box, minus_box = {
-            "inner": ([1505, 51, 1597, 78], [1600, 857, 1711, 883], [1447, 882, 1497, 911]),
+            "inner": ([1483, 55, 1585, 73], [1600, 857, 1711, 883], [1447, 882, 1497, 911]),
             "outer": ([1635, 54, 1739, 76], [1491, 850, 1601, 879], [1223, 876, 1276, 906]),
         }[module]
         loaded = self._dungeon_name_visible()
@@ -613,9 +624,10 @@ class DailyKernel(ScriptKernel):
                 return
             self.refresh_count += 1
             if self.refresh_count > 2:
-                raise RuntimeError(
+                self._abort(
                     f"准备页副本名读不到或与配置（{self.config[module]}）不符，退回重选后仍不对，"
                     "请检查配置的副本名与识别区域")
+                return
             CUS_LOGGER.debug("准备页副本与配置不符，退回生存索引重选（第 %s 次）", self.refresh_count)
             # 每次退回都重新计时：下一次准备页照样先给 10 秒渲染时间。
             self.wait_time = None
@@ -632,10 +644,10 @@ class DailyKernel(ScriptKernel):
                 # 不能像以前那样当成 0 次把整轮刷本跳过。
                 if self.wait_time is None:
                     CUS_LOGGER.debug("准备页还没读到开拓力（%s），开始等界面刷新", stamina_box)
-                if self._wait_or_timeout(
-                        f"准备页连续 {READ_TIMEOUT} 秒读不到开拓力（识别区域 {stamina_box}），"
-                        "无法判断本次刷几次，请检查开拓力显示位置"):
-                    return
+                self._wait_or_timeout(
+                    f"准备页连续 {READ_TIMEOUT} 秒读不到开拓力（识别区域 {stamina_box}），"
+                    "无法判断本次刷几次，请检查开拓力显示位置")
+                return
             self.wait_time = None
             if planned <= 0:
                 CUS_LOGGER.info("开拓力不足以再刷一次 %s，直接进入收尾", MODULE_CATEGORY[module])
@@ -649,17 +661,18 @@ class DailyKernel(ScriptKernel):
             # 读不到挑战次数同样不等于 0：等渲染，超时就停下来说清楚，不静默停在准备页。
             if self.wait_time is None:
                 CUS_LOGGER.debug("准备页还没读到挑战次数（%s），开始等界面刷新", count_box)
-            if self._wait_or_timeout(
-                    f"准备页连续 {READ_TIMEOUT} 秒读不到挑战次数（识别区域 {count_box}），"
-                    "请检查挑战次数显示位置"):
-                return
+            self._wait_or_timeout(
+                f"准备页连续 {READ_TIMEOUT} 秒读不到挑战次数（识别区域 {count_box}），"
+                "请检查挑战次数显示位置")
+            return
         # 读到了就不再保留等待时间：下一项数值读不到时重新计时。
         self.wait_time = None
         if current != want:
             # 一次把差值点完，下一轮只核对一次结果；连续四轮仍不对再报错。
             self.count_clicks += 1
             if self.count_clicks > 3:
-                raise RuntimeError(f"挑战次数连续 {self.count_clicks} 轮仍停在 {current}，无法调整到 {want}")
+                self._abort(f"挑战次数连续 {self.count_clicks} 轮仍停在 {current}，无法调整到 {want}")
+                return
             for _ in range(abs(want - current)):
                 self.click_box([1816, 873, 1876, 911] if want > current else minus_box)
             # 点击是入队执行的：不等它点完，下一轮可能读到还没变过来的旧次数，
@@ -810,8 +823,7 @@ class DailyKernel(ScriptKernel):
     def approach_enemy(self):
         """向小地图红点靠近并攻击：一次轮询只走一步或砍一刀。
 
-        Raises:
-            RuntimeError: 接敌超过 180 秒仍没进战斗（卡墙、队伍没进场等）。
+        接敌超过 180 秒仍没进战斗（卡墙、队伍没进场等）时记原因并中止任务。
         """
         if self._in_battle():
             # 已经进入战斗：自动战斗由脚本里的按键事件负责，这里停手即可。
@@ -820,7 +832,8 @@ class DailyKernel(ScriptKernel):
         if self.approach_time is None:
             self.approach_time = time.monotonic()
         elif time.monotonic() - self.approach_time > 180:
-            raise RuntimeError("接敌超时：180 秒内没有进入战斗，请检查队伍与路线")
+            self._abort("接敌超时：180 秒内没有进入战斗，请检查队伍与路线")
+            return
         distance = self._enemy_distance()
         if distance is not None and distance > 18:  # 距小地图中心 18 像素内即视为进入攻击范围
             key_mouse_manager.press("move_w", 0.3)
@@ -936,13 +949,29 @@ class DailyKernel(ScriptKernel):
                            progress)
         self.finish_task(f"活跃度读到 {progress}")
 
+    def open_snack_craft(self):
+        """每日实训页：点「万能合成机」那张卡下方的「前往」，进入消耗品合成页。
+
+        卡片文字与它下面的「前往」按钮位置固定相差（18, 333）：实测卡片中心 1085,492
+        对应按钮 1103,825。只按卡片文字定位再叠加这个偏移——卡片会随列表滚动换位置，
+        把「前往」的绝对坐标写死，一旦卡片挪动就会点到别的卡片的按钮。
+        """
+        matched = self._match_box("万能合成", [970, 478, 1203, 512])
+        if matched is None:
+            return
+        self.click_box(matched)
+        self.click_position([(matched[0] + matched[2]) / 2 + 18,
+                             (matched[1] + matched[3]) / 2 + 333])
+        # 两次点击都是入队执行的：等它们真的点完，下一帧才截到进入合成页之后的画面。
+        key_mouse_manager.wait()
+
     def craft_snack(self):
         """消耗品合成：点开筛选，逐格找到奇巧零食，合成后退回每日实训。
 
         由两条脚本事件调用：`消耗品合成页`（点筛选、扫描、点合成）与 `确认合成弹窗`
         （弹窗会盖住页面标题，那时只有它命中）。进入页面与筛选弹窗里的勾选全由脚本点击，
         这里只做脚本表达不了的部分：按序号遍历格子、读右侧物品名再决定下一步，
-        以及点完确认后连按两次 ESC 切回收尾脚本。
+        以及点完确认后按一次 ESC 切回收尾脚本。
         """
         if self.snack_phase == 0:
             # 脚本点完筛选弹窗的「确认」这里才继续：弹窗还开着就等，别去点它背后的格子。
@@ -998,13 +1027,13 @@ class DailyKernel(ScriptKernel):
             # 弹窗出现后页面标题会被遮住，这条流程靠 `确认合成弹窗` 事件继续进来。
             if not self._text_visible("确认合成", [890, 360, 1032, 420]):
                 return
-            CUS_LOGGER.debug("消耗品合成：点确认，随后连按两次 ESC 退回每日实训")
+            CUS_LOGGER.debug("消耗品合成：点确认，随后按一次 ESC 退回每日实训")
             key_mouse_manager.click_point(1188, 703)
             key_mouse_manager.wait()
-            # 点确认之后不再依赖任何锚点：结果提示、合成页、万能合成页逐级退出，一次做完。
+            # 点确认之后不再依赖任何锚点：等结果提示过去，再按一次 ESC 退回每日实训。
+            # 合成页是直接从每日实训点「前往」进来的，页栈只有一层，一次 ESC 足够。
             key_mouse_manager.sleep(1)
             key_mouse_manager.wait()
-            self._press("esc")
             self._press("esc")
             self.snack_done = True
             self._switch_stage("每日实训", "daily_train.json")
@@ -1013,7 +1042,7 @@ class DailyKernel(ScriptKernel):
         # 记一条日志再按放弃处理，不静默走退出流程。
         if self.snack_phase != 6:
             CUS_LOGGER.warning("消耗品合成遇到未定义的阶段 %s，按放弃退出", self.snack_phase)
-        self._press("esc")
+        # 与正常结束同样只按一次：合成页是直接从每日实训点「前往」进来的，页栈只有一层。
         self._press("esc")
         self.snack_done = True
         self._switch_stage("每日实训", "daily_train.json")
@@ -1222,8 +1251,7 @@ class DailyKernel(ScriptKernel):
             texts: 本帧该区域识别到的文字，按识别顺序拼接后作为页面标识。
             message: 已经滚到底仍不满足条件时抛出的说明。
 
-        Raises:
-            RuntimeError: 该区域连续多帧没有变化，滚动不再生效。
+        该区域连续多帧没有变化（滚动不再生效）时记原因并中止任务。
         """
         key = tuple(box)
         if not self._settled(box, texts):
@@ -1233,7 +1261,8 @@ class DailyKernel(ScriptKernel):
         still = self.list_misses.get(key, 0) + 1
         self.list_misses[key] = still
         if still >= 3:
-            raise RuntimeError(message)
+            self._abort(message)
+            return
         key_mouse_manager.scroll_point(*point, ticks)
         # 滚轮是入队执行的：等这一下真正滚完，下一轮截到的画面才是滚过之后的画面；
         # 否则会拿着滚动前的那一帧去算落点，点到的就是滚上来的别的行。
