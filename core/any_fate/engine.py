@@ -1351,7 +1351,10 @@ class AnyFateUniverse(FateUtils):
             CUS_LOGGER.debug("识别到匹配命途")
             key_mouse_manager.click_point(*self.calc_point(MASK["bless_path"], res_down[0]))
             key_mouse_manager.wait()
-        elif self.click_text(text="选择祝福",box=[60, 0, 222, 113],click=False,ocr_line=False,warning=False,allow_fail=True):
+        # 不要用 allow_fail：标题框同时包含「寰宇蝗灾」和「选择祝福」两行，
+        # 单行 OCR 会返回空；allow_fail 会在整屏 find_text 回退前直接返回 False，
+        # 于是连续祝福界面时会跳过“随便选一个”，只反复点未激活的确认按钮。
+        elif self.click_text(text="选择祝福",box=[60, 0, 222, 113],click=False,ocr_line=False,warning=False):
             if res_up[1] == 0:
                 # 没有识别到任何可选祝福行时不能盲点：此时祝福界面可能已经关闭，点到大世界会误攻击
                 CUS_LOGGER.warning("未识别到可选祝福行，跳过本次点击等待重试")
