@@ -1,6 +1,6 @@
 [
     {
-        "name": "进入生存索引",
+        "name": "星际和平指南",
         "trigger": {
             "text": "每日实训",
             "box": [
@@ -20,7 +20,7 @@
         ]
     },
     {
-        "name": "进入目标内圈副本",
+        "name": "内圈副本列表",
         "trigger": {
             "text": "位面饰品快速提取",
             "box": [
@@ -31,31 +31,24 @@
             ]
         },
         "actions": [
-            "enter_relic_dungeon"
+            "enter_dungeon"
         ]
     },
     {
-        "name": "进入目标外圈副本",
+        "name": "外圈副本列表",
         "trigger": {
             "photo": "relic",
             "pos": {
                 "x": 324,
                 "y": 828
             },
-            "threshold": 0.99,
-            "box": [
-                260,
-                675,
-                282,
-                878
-            ]
+            "threshold": 0.99
         },
         "actions": [
-            "enter_relic_dungeon"
+            "enter_dungeon"
         ]
-    },
-    {
-        "name": "选择副本分类",
+    },{
+        "name": "关卡列表进入",
         "trigger": {
             "text": "生存索引",
             "box": [
@@ -63,38 +56,190 @@
                 63,
                 203,
                 99
-            ]
+            ],
+            "interval": 2,
+            "condition": "待进入"
         },
         "actions": [
-            "select_relic_category"
+            "enter_dungeon"
         ]
     },
     {
-        "name": "开始内圈挑战",
+        "name": "生存索引分类",
         "trigger": {
-            "text": "开始挑战",
+            "text": "生存索引",
             "box": [
-                1656,
-                968,
-                1759,
-                1000
-            ]
+                101,
+                63,
+                203,
+                99
+            ],
+            "interval": 2
         },
         "actions": [
-            "apply_support",
+            "select_category"
+        ]
+    },
+    {
+        "name": "支援列表",
+        "trigger": {
+            "text": "支援角色",
+            "box": [
+                150,
+                40,
+                700,
+                160
+            ],
+            "condition": "待支援",
+            "interval": 2
+        },
+        "actions": [
+            "select_support_slot",
             {
-                "box": [
-                    1656,
-                    968,
-                    1759,
-                    1000
-                ],
-                "text": "开始挑战"
+                "position": [
+                    215,
+                    220
+                ]
+            },
+            {
+                "set_state": null
             }
         ]
     },
     {
-        "name": "开始外圈挑战",
+        "name": "支援列表内圈",
+        "trigger": {
+            "text": "支援列表",
+            "box": [
+                200,
+                55,
+                420,
+                115
+            ],
+            "condition": "待支援",
+            "interval": 2
+        },
+        "actions": [
+            {
+                "position": [
+                    215,
+                    235
+                ]
+            },
+            {
+                "set_state": null
+            }
+        ]
+    },
+    {
+        "name": "关支援面板",
+        "trigger": {
+            "text": "支援列表",
+            "box": [
+                200,
+                55,
+                420,
+                115
+            ],
+            "interval": 2
+        },
+        "actions": [
+            {
+                "press": "esc"
+            }
+        ]
+    },
+    {
+        "name": "确认支援",
+        "trigger": {
+            "text": "确认",
+            "box": [
+                1580,
+                950,
+                1800,
+                1040
+            ]
+        },
+        "actions": [
+            {
+                "text": "确认",
+                "box": [
+                    1580,
+                    950,
+                    1800,
+                    1040
+                ]
+            }
+        ]
+    },
+    {
+        "name": "内圈详情页开支援",
+        "trigger": {
+            "text": "位面饰品提取",
+            "box": [
+                60,
+                35,
+                300,
+                80
+            ],
+            "condition": "待支援",
+            "interval": 2
+        },
+        "actions": [
+            {
+                "text": "支援",
+                "box": [
+                    560,
+                    860,
+                    820,
+                    980
+                ]
+            }
+        ]
+    },
+    {
+        "name": "内圈详情页开挑战",
+        "trigger": {
+            "text": "位面饰品提取",
+            "box": [
+                60,
+                35,
+                300,
+                80
+            ],
+            "interval": 2,
+            "condition": "次数就绪"
+        },
+        "actions": [
+            {
+                "text": "开始挑战",
+                "box": [
+                    1380,
+                    950,
+                    1900,
+                    1040
+                ]
+            }
+        ]
+    },
+    {
+        "name": "内圈详情页调次数",
+        "trigger": {
+            "text": "位面饰品提取",
+            "box": [
+                60,
+                35,
+                300,
+                80
+            ],
+            "interval": 1
+        },
+        "actions": [
+            "set_runs"
+        ]
+    },
+    {
+        "name": "外圈挑战页",
         "trigger": {
             "text": "挑战",
             "box": [
@@ -102,76 +247,180 @@
                 967,
                 1673,
                 1002
-            ]
+            ],
+            "interval": 2,
+            "condition": "次数就绪"
         },
         "actions": [
             {
+                "text": "挑战",
                 "box": [
                     1616,
                     967,
                     1673,
                     1002
-                ],
-                "text": "挑战"
+                ]
             }
         ]
     },
     {
-        "name": "备战支援界面",
+        "name": "外圈详情页调次数",
         "trigger": {
-            "text": "开始挑战",
+            "text": "挑战",
             "box": [
-                1623,
+                1616,
                 967,
-                1727,
-                999
-            ]
+                1673,
+                1002
+            ],
+            "interval": 1
         },
         "actions": [
-            "apply_support",
-            {
-                "box": [
-                    1623,
-                    967,
-                    1727,
-                    999
-                ],
-                "text": "开始挑战"
-            }
+            "set_runs"
         ]
     },
     {
-        "name": "释放秘技并接敌",
+        "name": "准备页开支援",
         "trigger": {
-            "once": true,
-            "text": "差分宇宙",
+            "text": "快速编队",
             "box": [
-                57,
-                14,
-                148,
-                42
-            ]
-        },
-        "actions": [
-            "release_secret_skills",
-            "approach_enemy"
-        ]
-    },
-    {
-        "name": "开启自动战斗",
-        "trigger": {
-            "photo": "auto_battle",
-            "pos": {
-                "x": 23,
-                "y": 969
-            },
-            "threshold": 0.925
+                1200,
+                950,
+                1450,
+                1010
+            ],
+            "condition": "待支援",
+            "interval": 2
         },
         "actions": [
             {
-                "press": "V",
-                "time": 0
+                "text": "支援",
+                "box": [
+                    950,
+                    940,
+                    1140,
+                    1015
+                ]
             }
+        ]
+    },
+    {
+        "name": "准备页开挑战",
+        "trigger": {
+            "text": "快速编队",
+            "box": [
+                1200,
+                950,
+                1450,
+                1010
+            ],
+            "interval": 2
+        },
+        "actions": [
+            {
+                "text": "开始挑战",
+                "box": [
+                    1480,
+                    950,
+                    1840,
+                    1010
+                ]
+            }
+        ]
+    },
+    {
+        "name": "编队空缺提示",
+        "trigger": {
+            "text": "当前编队中仍有角色位空缺",
+            "box": [
+                600,
+                495,
+                1300,
+                560
+            ]
+        },
+        "actions": [
+            {
+                "text": "确认",
+                "box": [
+                    980,
+                    630,
+                    1360,
+                    710
+                ]
+            }
+        ]
+    },
+    {
+        "name": "详情页开挑战",
+        "trigger": {
+            "text": "难度",
+            "box": [
+                1100,
+                140,
+                1420,
+                215
+            ],
+            "condition": "次数就绪",
+            "interval": 2
+        },
+        "actions": [
+            {
+                "text": "挑战",
+                "box": [
+                    1450,
+                    940,
+                    1920,
+                    1040
+                ]
+            }
+        ]
+    },
+    {
+        "name": "详情页调次数",
+        "trigger": {
+            "text": "难度",
+            "box": [
+                1100,
+                140,
+                1420,
+                215
+            ],
+            "interval": 1
+        },
+        "actions": [
+            "set_runs"
+        ]
+    },
+    {
+        "name": "关卡内秘技",
+        "trigger": {
+            "text": "等级",
+            "box": [
+                560,
+                5,
+                1400,
+                105
+            ],
+            "once": true
+        },
+        "actions": [
+            "release_technique"
+        ]
+    },
+    {
+        "name": "关卡内接敌",
+        "trigger": {
+            "text": "等级",
+            "box": [
+                560,
+                5,
+                1400,
+                105
+            ]
+        },
+        "actions": [
+            "approach_enemy"
         ]
     },
     {
@@ -187,26 +436,14 @@
         },
         "actions": [
             {
+                "text": "退出关卡",
                 "box": [
                     662,
                     954,
                     767,
                     990
-                ],
-                "text": "退出关卡"
+                ]
             },
-            {
-                "set_state": "finish_relic"
-            }
-        ]
-    },
-    {
-        "name": "完成刷遗器",
-        "trigger": {
-            "condition": "finish_relic",
-            "state_only": true
-        },
-        "actions": [
             "esc_end"
         ]
     },
@@ -218,12 +455,12 @@
                 "x": 32,
                 "y": 67
             },
-            "threshold": 0.96
+            "threshold": 0.96,
+            "interval": 3
         },
         "actions": [
             {
-                "press": "f4",
-                "time": 0
+                "press": "interastral_peace_guide"
             }
         ]
     }

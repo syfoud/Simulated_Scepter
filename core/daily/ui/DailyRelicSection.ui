@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DailyRelicSection</class>
+ <widget class="QWidget" name="DailyRelicSection">
+  <layout class="QVBoxLayout" name="main_layout">
+   <property name="spacing"><number>10</number></property>
+   <item><widget class="QLabel" name="header_label">
+     <property name="font"><font><pointsize>12</pointsize><weight>75</weight><bold>true</bold></font></property>
+     <property name="text"><string>日常遗器本</string></property>
+   </widget></item>
+   <item><widget class="QLabel" name="hint_label">
+     <property name="text"><string>选择要刷的模式与战斗参数；遗器本两种模式共用一份副本设置，切换模式即切换副本清单。</string></property>
+     <property name="wordWrap"><bool>true</bool></property>
+   </widget></item>
+   <item><layout class="QHBoxLayout" name="mode_row">
+     <item><widget class="QLabel" name="mode_label"><property name="text"><string>当前运行模式：</string></property></widget></item>
+     <item><widget class="QComboBox" name="mode_combo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
+   </layout></item>
+   <item><widget class="QGroupBox" name="target_group">
+     <property name="title"><string>副本选择</string></property>
+     <layout class="QVBoxLayout" name="target_layout">
+       <item><widget class="QComboBox" name="target_combo">
+         <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+         <property name="sizeAdjustPolicy"><enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum></property>
+         <property name="minimumContentsLength"><number>14</number></property>
+         <property name="maxVisibleItems"><number>16</number></property>
+       </widget></item>
+       <item><widget class="QLabel" name="detail_label"><property name="wordWrap"><bool>true</bool></property></widget></item>
+     </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="support_group">
+     <property name="title"><string>支援</string></property>
+     <layout class="QVBoxLayout" name="support_layout">
+       <item><widget class="QCheckBox" name="support_check"><property name="text"><string>开启支援</string></property></widget></item>
+       <item><layout class="QHBoxLayout" name="slot_row">
+         <item><widget class="QLabel" name="slot_label"><property name="text"><string>替换位置：</string></property></widget></item>
+         <item><widget class="QRadioButton" name="slot_1"><property name="text"><string>1号位</string></property></widget></item>
+         <item><widget class="QRadioButton" name="slot_2"><property name="text"><string>2号位</string></property></widget></item>
+         <item><widget class="QRadioButton" name="slot_3"><property name="text"><string>3号位</string></property></widget></item>
+         <item><widget class="QRadioButton" name="slot_4"><property name="text"><string>4号位</string></property></widget></item>
+         <item><spacer name="slot_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       </layout></item>
+     </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="skill_group">
+     <property name="title"><string>秘技顺序</string></property>
+     <layout class="QVBoxLayout" name="skill_layout">
+       <item><widget class="QLabel" name="skill_hint">
+         <property name="text"><string>按队伍槽位输入 1~4 的顺序，例如 1342 表示先按 1 号位施放秘技，再按 3、4、2 号位。数字不可重复，留空表示不释放秘技。切人与释放之间的间隔由内核固定，不在这里配置。</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+       </widget></item>
+       <item><widget class="QLineEdit" name="skill_input"><property name="placeholderText"><string>例如：1342；留空表示不释放</string></property></widget></item>
+     </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="runs_group">
+     <property name="title"><string>挑战次数</string></property>
+     <layout class="QVBoxLayout" name="runs_layout">
+       <item><layout class="QHBoxLayout" name="runs_row">
+         <item><widget class="QSpinBox" name="runs_spin">
+           <property name="minimum"><number>1</number></property>
+           <property name="maximum"><number>6</number></property>
+           <property name="suffix"><string> 次</string></property>
+         </widget></item>
+         <item><widget class="QLabel" name="runs_hint">
+           <property name="text"><string>选择器上限随副本类型变化，内核再按开拓力收窄。</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+         </widget></item>
+         <item><spacer name="runs_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       </layout></item>
+     </layout>
+   </widget></item>
+   <item><spacer name="bottom_spacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
