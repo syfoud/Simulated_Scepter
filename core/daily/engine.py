@@ -120,8 +120,9 @@ class DailyKernel(ScriptKernel):
         避免次数没调好就开打、或者连点把次数顶到上限吃补充道具。
         """
         stamina = self._digits(r"(\d+)\s*/\s*\d{3}") or self.run_cost  # 读不到开拓力就按一次的量
-        # 选择器上限看副本类型，并且不能超过一管开拓力 240 能打的次数
-        limit = min(RUN_LIMITS[self.setting["module"]], 240 // self.run_cost)
+        # 选择器上限：培养目标按「240 / 单次消耗」动态算，其余副本类型固定；实际次数再按开拓力收窄
+        limit = (240 // self.run_cost if self.setting["module"] == "training"
+                 else RUN_LIMITS[self.setting["module"]])
         target = max(1, min(int(self.setting["runs"]), limit, stamina // self.run_cost))
         current = self._digits(r"挑战次数\D*(\d)")  # 只认这一行，别读成「本周可领取奖励次数」
         if current is not None and current >= target:
