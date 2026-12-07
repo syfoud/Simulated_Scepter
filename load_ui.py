@@ -10,6 +10,11 @@ from PyQt5.QtWidgets import QMenu, QSystemTrayIcon
 from route import PATHS
 from tool.gui.appearance import apply_appearance
 from tool.gui.wheel_guard import install_wheel_guard
+from tool.gui.window_state import (
+    load_window_position,
+    save_console_window,
+    save_window_position,
+)
 from tool.scripts.createicon import create_qt_icon
 from tool.settings import ensure_settings, update_settings
 from tool.storage import FILE_LOCK
@@ -68,6 +73,11 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
         self.resize_margin = 10
         self.resize_mode = None
         self.original_geometry = None
+        self.persist_console_state = False
+        self._position_timer = QtCore.QTimer(self)
+        self._position_timer.setSingleShot(True)
+        self._position_timer.setInterval(500)
+        self._position_timer.timeout.connect(self.save_main_position)
 
         # 启用鼠标跟踪，这样即使没有按下鼠标按钮也能接收鼠标移动事件
         self.setMouseTracking(True)
@@ -76,6 +86,26 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
         self.set_resources_visible(self.opt.get("resources_visible", True))
         self.Button_Resources.clicked.connect(self.toggle_resources)
         self.resource_panel.start_monitor()
+        position = load_window_position("main")
+        if position is not None and self.position_on_screen(position):
+            self.move(*position)
+
+    @staticmethod
+    def position_on_screen(position):
+        """判断保存的位置是否落在当前任意屏幕的可用区域内。"""
+        point = QtCore.QPoint(position[0], position[1])
+        return any(screen.availableGeometry().contains(point)
+                   for screen in QtWidgets.QApplication.screens())
+
+    def save_main_position(self):
+        """保存主界面的屏幕位置。"""
+        save_window_position("main", self.x(), self.y())
+
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        timer = getattr(self, "_position_timer", None)
+        if timer is not None and self.isVisible():
+            timer.start()
 
     def enable_mouse_tracking_for_children(self):
         """为所有子控件启用鼠标跟踪"""
@@ -209,6 +239,9 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
             self.restore_from_tray()
 
     def closeEvent(self, event):
+        self._position_timer.stop()
+        self.save_main_position()
+        save_console_window(self.persist_console_state)
         self.tray_icon.hide()
         event.accept()
         os._exit(0)

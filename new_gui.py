@@ -64,6 +64,7 @@ from tool.window_recorder.video_remux import (
     convert_with_tail_trimmed,
     needs_conversion,
 )
+from tool.gui.window_state import restore_console_window
 
 load_all_images_from_directory()
 import faulthandler
@@ -158,12 +159,17 @@ def parse_startup_args(argv=None):
         engine=None,
         file=None,
         start_delay=STARTUP_TASK_DELAY_SECONDS,
+        elevated_console=False,
         error=None,
     )
     seen = set()
     values = sys.argv[1:] if argv is None else argv
     try:
         for value in values:
+            if value == "--elevated-console":
+                # 自提权时由 run_as_admin 追加，用来启用控制台位置记忆。
+                args.elevated_console = True
+                continue
             if value == "--start-task":
                 option = value
                 args.start_task = True
@@ -198,6 +204,11 @@ def parse_startup_args(argv=None):
         args.error = str(error)
         args.start_task = False
     return args
+
+
+def should_persist_console(args):
+    """打包版或自提权实例才记忆控制台窗口，避免搬走开发终端。"""
+    return bool(getattr(sys, "frozen", False) or args.elevated_console)
 
 
 def resolve_startup_task(args):
@@ -1890,16 +1901,19 @@ def main(show):
     def run_as_admin():
         script = os.path.abspath(__file__)
         base_executable = getattr(sys, "_base_executable", "")
+        forwarded = [*sys.argv[1:]]
+        if "--elevated-console" not in forwarded:
+            forwarded.append("--elevated-console")
         if (not getattr(sys, "frozen", False) and base_executable
                 and os.path.normcase(base_executable) != os.path.normcase(sys.executable)):
             # uv 生成的 venv python.exe 是无签名、无版本信息的转发器，直接提权它会触发
             # Windows 的发布者校验，UAC 框要等十秒左右才出现；改用微软签名的 cmd.exe
             # 代启动同一个解释器和脚本，命令行参数原样透传。
             host = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmd.exe")
-            arguments = f'/d /s /c "{subprocess.list2cmdline([sys.executable, script, *sys.argv[1:]])}"'
+            arguments = f'/d /s /c "{subprocess.list2cmdline([sys.executable, script, *forwarded])}"'
         else:
             host = sys.executable
-            arguments = subprocess.list2cmdline([script, *sys.argv[1:]])
+            arguments = subprocess.list2cmdline([script, *forwarded])
         try:
             result = ctypes.windll.shell32.ShellExecuteW(None, "runas", host, arguments, None, show)
             if result <= 32:
@@ -1927,6 +1941,8 @@ def main(show):
         if instance_lock is None:
             show_instance_warning()
             return
+        persist_console = should_persist_console(startup_args)
+        restore_console_window(persist_console)
         app = QApplication.instance() or QApplication(sys.argv)
         startup_task = None
         startup_error = startup_args.error
@@ -1942,6 +1958,7 @@ def main(show):
             startup_task=startup_task,
             start_delay=startup_args.start_delay,
         )
+        window.persist_console_state = persist_console
         window.show()
         if startup_error:
             QTimer.singleShot(
