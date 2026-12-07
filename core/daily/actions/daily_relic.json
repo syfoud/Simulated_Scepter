@@ -190,7 +190,8 @@
                 300,
                 80
             ],
-            "interval": 2
+            "interval": 2,
+            "condition": "次数就绪"
         },
         "actions": [
             {
@@ -205,6 +206,22 @@
         ]
     },
     {
+        "name": "内圈详情页调次数",
+        "trigger": {
+            "text": "位面饰品提取",
+            "box": [
+                60,
+                35,
+                300,
+                80
+            ],
+            "interval": 1
+        },
+        "actions": [
+            "set_runs"
+        ]
+    },
+    {
         "name": "外圈挑战页",
         "trigger": {
             "text": "挑战",
@@ -214,7 +231,8 @@
                 1673,
                 1002
             ],
-            "interval": 2
+            "interval": 2,
+            "condition": "次数就绪"
         },
         "actions": [
             {
@@ -226,6 +244,22 @@
                     1002
                 ]
             }
+        ]
+    },
+    {
+        "name": "外圈详情页调次数",
+        "trigger": {
+            "text": "挑战",
+            "box": [
+                1616,
+                967,
+                1673,
+                1002
+            ],
+            "interval": 1
+        },
+        "actions": [
+            "set_runs"
         ]
     },
     {

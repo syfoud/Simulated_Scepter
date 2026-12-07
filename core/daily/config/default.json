@@ -5,7 +5,6 @@
         "support": false,
         "support_slot": 1,
         "skill_order": "",
-        "runs": 1,
-        "auto": false
+        "runs": 1
     }
 }

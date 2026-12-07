@@ -1,8 +1,12 @@
 """日常内核：日常遗器本 JSON 脚本调用的界面动作。"""
 
+import re
+
+import cv2 as cv
 import numpy as np
 
 from core.common.runtime import ScriptKernel
+from core.daily.relic_targets import INNER_TARGETS, OUTER_TARGETS
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import clean_text
@@ -61,25 +65,44 @@ class DailyKernel(ScriptKernel):
         key_mouse_manager.wait()
 
     def enter_dungeon(self):
-        """副本列表：看到配置的副本就点它同行的「进入」，否则向下滚一屏。"""
+        """副本列表：看到配置的副本就点它同行的「进入」，否则朝它所在的方向滚一屏。"""
         target = self.relic["target"]
         enter = self._find_enter(target)
         if enter is not None:
             self.list_miss = 0
             key_mouse_manager.click_point(*enter)
             key_mouse_manager.wait()
-            # 点了「进入」就会进准备页：开启支援时先把「待支援」挂上，脚本据此先开支援
-            if self.relic["support"]:
-                self.update_state("待支援")
+            # 点了「进入」就会进准备页：开启支援时先把「待支援」挂上，脚本据此先开支援；
+            # 未开启支援就清掉上一轮的界面状态，避免残留的「次数就绪」跳过调次数
+            self.update_state("待支援" if self.relic["support"] else None)
             return
         # 16 屏足够翻完整个副本列表，还没找到就是配置里的名字不对，不再空转
         if self.list_miss >= 16:
             raise RuntimeError(f"副本列表里没有找到「{target}」，请核对日常内核的副本配置")
         self.list_miss += 1
-        # 鼠标悬停在副本列表上向下滚一屏；主循环下一帧的整屏识别在滚动动画之后，
-        # 不需要另外插等待
-        key_mouse_manager.scroll_point(1358, 698, -5)
+        # 按配置的副本顺序判断目标在可见行的上面还是下面，往对应方向滚一屏；
+        # 主循环下一帧的整屏识别在滚动动画之后，不需要另外插等待
+        key_mouse_manager.scroll_point(1358, 698, self._list_direction(target) * 5)
         key_mouse_manager.wait()
+
+    def set_runs(self):
+        """副本详情页把「挑战次数」调到本次要刷的次数：一帧最多点一次加号。
+
+        次数和开拓力都取本帧的识别结果，所以不能在同一个动作里连点——下一帧才认得到
+        新次数。调到目标后把状态置成「次数就绪」，脚本看到这个状态才去点开始挑战，
+        避免次数没调好就开打、或者连点把次数顶到上限吃补充道具。
+        """
+        stamina = self._digits(r"(\d+)\s*/\s*\d{3}") or 40  # 读不到开拓力就按一次的量
+        target = max(1, min(int(self.relic["runs"]), 6, stamina // 40))
+        current = self._digits(r"次数\D*(\d)")
+        if current is not None and current >= target:
+            self.update_state("次数就绪")
+            return
+        self.update_state(None)
+        plus = self._find_runs_plus()
+        if plus is not None:
+            key_mouse_manager.click_point(*plus)
+            key_mouse_manager.wait()
 
     def release_technique(self):
         """关卡内按配置的槽位顺序释放秘技；顺序为空时不释放。"""
@@ -115,7 +138,6 @@ class DailyKernel(ScriptKernel):
         self.click_box(slots[self.relic["support_slot"] - 1])
         key_mouse_manager.wait()
 
-
     def on_stop(self):
         """任务停止时松开前进键（没按着也无害），避免角色一直往前走。"""
         key_mouse_manager.keyUp("move_w")
@@ -123,23 +145,68 @@ class DailyKernel(ScriptKernel):
     def approach_enemy(self):
         """关卡内每帧一步：还远就按住前进，进入攻击范围就停步并点画面中心出手。
 
-        由脚本的关卡内事件逐帧调用：前方没有怪物（已进战/已结算）时那条事件不再命中，
-        所以这里不需要自己判断是否在战斗中。
+        由脚本的关卡内事件逐帧调用；前方没有怪物（已进战/已结算）时那条事件不再命中，
+        所以这里不用自己判断战斗状态。
         """
         distance = self._enemy_distance()
         if distance is None:
             return
-        # 小地图红点进入该像素距离内即视为可以攻击，单位为像素
-        if distance > 18:
-            if not self.moving:
+        moving = distance > 18   # 小地图红点进入该像素距离内即视为可以攻击，单位为像素
+        if moving != self.moving:
+            self.moving = moving
+            if moving:
                 key_mouse_manager.keyDown("move_w")
-                self.moving = True
-            return
-        if self.moving:
-            key_mouse_manager.keyUp("move_w")
-            self.moving = False
-        key_mouse_manager.click_point(self.xx // 2, self.yy // 2)  # 点画面中心出手
+            else:
+                key_mouse_manager.keyUp("move_w")
+        if not moving:
+            key_mouse_manager.click_point(self.xx // 2, self.yy // 2)  # 点画面中心出手
         key_mouse_manager.wait()
+
+    def _list_direction(self, target):
+        """目标副本在可见行的上方返回 1（向上滚），下方返回 -1；认不出时先往下。
+
+        副本列表的顺序来自 core/daily/relic_targets.py 的配置清单，列表滚过头时也要
+        能往回调，不能一直往下滚到看不见目标。
+        """
+        order = [name for name, _ in
+                 (INNER_TARGETS if self.relic["module"] == "inner" else OUTER_TARGETS)]
+        # 配置里的副本名可能带「-位置」，列表里只显示短名，两边都按短名比
+        short = target.split("-", 1)[0]
+        target_index = next((index for index, name in enumerate(order)
+                             if name.split("-", 1)[0] == short), None)
+        seen = [index for item in self.ts.find_with_box(box=[660, 260, 1700, 990], redundancy=20)
+                for index, name in enumerate(order)
+                if name.split("-", 1)[0] in clean_text(item["raw_text"])]
+        if target_index is None or not seen:
+            return -1
+        nearest = min(seen, key=lambda index: abs(index - target_index))
+        return 1 if nearest > target_index else -1
+
+    def _digits(self, pattern):
+        """在本帧识别到的文字里找第一个匹配 pattern 的数字；没有返回 None。"""
+        for item in self.ts.res:
+            match = re.search(pattern, item["raw_text"])
+            if match:
+                return int(match.group(1))
+        return None
+
+    def _find_runs_plus(self):
+        """找「挑战次数」那一行最右的浅色按钮（加号）；找不到返回 None。
+
+        内圈、外圈详情页排布不同、开拓力用超时整行还会上移，所以用识别到的文字行
+        当锚点，只看这一行左右两侧的窄带。
+        """
+        rows = [item["box"] for item in self.ts.res if "次数" in item["raw_text"]]
+        if not rows:
+            return None
+        left, center_y = max(0, rows[0][0] - 320), (rows[0][1] + rows[0][3]) // 2
+        top = max(0, center_y - 45)
+        mask = (cv.cvtColor(self.screen[top:center_y + 45, left:], cv.COLOR_BGR2GRAY) > 200)
+        found = [(left + x + w // 2, top + y + h // 2)
+                 for x, y, w, h, area in
+                 cv.connectedComponentsWithStats(mask.astype(np.uint8), 8)[2][1:]
+                 if w >= 18 and h >= 18 and area >= 260]
+        return max(found) if found else None
 
     def _enemy_distance(self):
         """返回小地图红点距中心的最小像素距离；未检测到红点时返回 None。"""

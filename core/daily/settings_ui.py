@@ -39,16 +39,13 @@ class DailyRelicSection(QWidget):
 
         self.support_check.setChecked(bool(data.get("support", False)))
         self.skill_input.setText(str(data.get("skill_order", "")))
-        self.runs_auto.setChecked(bool(data.get("auto", False)))
         self._select(self.slots, data.get("support_slot", 1))
         self._select(self.runs, data.get("runs", 1))
         self._show_mode(data.get("module", "inner"), data.get("target"))
         self._apply_support(self.support_check.isChecked())
-        self._apply_auto(self.runs_auto.isChecked())
 
         self.target_combo.currentIndexChanged.connect(self._sync_detail)
         self.support_check.toggled.connect(self._apply_support)
-        self.runs_auto.toggled.connect(self._apply_auto)
         # 先恢复上次的模式再接管切换事件，避免初始化时把已选副本重置掉
         self.mode_group.buttonToggled.connect(self._switch_mode)
 
@@ -105,10 +102,6 @@ class DailyRelicSection(QWidget):
         for radio in self.slots:
             radio.setEnabled(bool(enabled))
 
-    def _apply_auto(self, enabled):
-        for radio in self.runs:
-            radio.setEnabled(not enabled)
-
     # ---------- 读取 ----------
 
     def _skill_order(self):
@@ -135,7 +128,6 @@ class DailyRelicSection(QWidget):
             "support_slot": self._checked_index(self.slots) + 1,
             "skill_order": self._skill_order(),
             "runs": self._checked_index(self.runs) + 1,
-            "auto": self.runs_auto.isChecked(),
         }
 
 

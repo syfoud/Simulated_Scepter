@@ -33,7 +33,7 @@ SETTLE = [("退出关卡", [665, 960, 765, 988])]
 RELIC = {
     "module": "inner", "target": "虫虫来袭", "support": False, "support_slot": 1,
     "skill_order": "",
-    "runs": 1, "auto": False,
+    "runs": 1,
 }
 
 
@@ -43,9 +43,14 @@ class FakeTS:
     def __init__(self, texts):
         self.res = [{"raw_text": text, "box": list(box), "score": 1.0}
                     for text, box in texts]
+        # 单行识别的返回值，覆盖「挑战次数」「开拓力」这类界面读数
+        self.row = ""
 
     def forward(self, img):
         pass
+
+    def ocr_one_row(self, img, box=None):
+        return self.row if box is None or True else ""
 
     def find_with_box(self, box=None, redundancy=10, forward=0, mode=0, re_screen=False):
         if box is None:
@@ -77,6 +82,7 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel._screen_lock = threading.Lock()
         kernel.sct = None
         kernel.ts = FakeTS(texts)
+        kernel.ts.row = "挑战次数1"
         kernel.screen = np.zeros((1080, 1920, 3), dtype=np.uint8)
         kernel.xx, kernel.yy = 1920, 1080
         kernel.threshold = 0.97
@@ -116,12 +122,16 @@ class DailyRelicScriptTests(unittest.TestCase):
             ("外圈副本列表", dict(texts=OUTER_LIST, photos={"relic"}, module="outer",
                               target="密伶之径-生研院", state=None),
              [("click_point", 1675, 510)]),
-            ("外圈挑战页", dict(texts=OUTER_CHALLENGE), [("click_box", [1616, 967, 1673, 1002])]),
+            ("外圈挑战页", dict(texts=OUTER_CHALLENGE, state="次数就绪"),
+             [("click_box", [1616, 967, 1673, 1002])]),
+            ("外圈详情页调次数", dict(texts=OUTER_CHALLENGE), []),
             ("准备页开支援", dict(texts=READY + [("支援", [1030, 968, 1070, 996])], module="outer",
                           state="待支援"), [("click_box", [1030, 968, 1070, 996])]),
             ("内圈详情页开支援", dict(texts=INNER_PAGE + [("支援", [700, 905, 740, 933])], state="待支援"),
              [("click_box", [700, 905, 740, 933])]),
-            ("内圈详情页开挑战", dict(texts=INNER_PAGE), [("click_box", [1620, 985, 1760, 1015])]),
+            ("内圈详情页调次数", dict(texts=INNER_PAGE), []),
+            ("内圈详情页开挑战", dict(texts=INNER_PAGE, state="次数就绪"),
+             [("click_box", [1620, 985, 1760, 1015])]),
             ("准备页开挑战", dict(texts=READY), [("click_box", [1600, 968, 1720, 998])]),
             ("支援列表", dict(texts=SUPPORT_DIALOG, module="outer", support=True, support_slot=1,
                           state="待支援"),
@@ -188,6 +198,74 @@ class DailyRelicScriptTests(unittest.TestCase):
                         self.assertNotIn("sleep", step, event["name"])
                         self.assertNotIn("real_sleep", step, event["name"])
 
+    def test_set_runs_clicks_once_per_frame(self):
+        """一帧最多点一次加号：次数没到位就不置「次数就绪」，到位后不再点。"""
+        kernel = self.kernel(runs=3)
+        kernel._digits = Mock(side_effect=[200, 1])   # 开拓力 200、当前次数 1
+        kernel._find_runs_plus = Mock(return_value=(1840, 890))
+        kernel.set_runs()
+        self.assertEqual(self.log, [("click_point", 1840, 890)])
+        self.assertIsNone(kernel.state)
+        # 次数到位：不再点，置「次数就绪」让脚本去点开始挑战
+        kernel._digits = Mock(side_effect=[200, 3])
+        self.log.clear()
+        kernel.set_runs()
+        self.assertEqual(self.log, [])
+        self.assertEqual(kernel.state, "次数就绪")
+        # 加号找不到时一次都不点（位置随开拓力用超上移，不能拿旧坐标硬点）
+        kernel = self.kernel(runs=4)
+        kernel._digits = Mock(side_effect=[200, 1])
+        kernel._find_runs_plus = Mock(return_value=None)
+        self.log.clear()
+        kernel.set_runs()
+        self.assertEqual(self.log, [])
+
+    def test_reads_runs_and_stamina_from_screen_text(self):
+        """次数与开拓力都从本帧识别结果里读，不依赖内圈/外圈的具体位置。"""
+        kernel = self.kernel(texts=[("挑战次数2", [900, 500, 1010, 530]),
+                                    ("44/300", [1507, 53, 1599, 80])])
+        self.assertEqual(kernel._digits(r"次数\D*(\d)"), 2)
+        self.assertEqual(kernel._digits(r"(\d+)\s*/\s*\d{3}"), 44)
+        kernel.ts = FakeTS([])
+        self.assertIsNone(kernel._digits(r"次数\D*(\d)"))
+
+
+    def test_find_runs_plus_locates_button_by_image(self):
+        """加号靠图像定位：以「挑战次数」文字行为锚点，取右侧最亮的按钮块。"""
+        import numpy as np
+        kernel = self.kernel()
+        screen = np.zeros((1080, 1920, 3), dtype=np.uint8)
+        # 模拟一行「挑战次数1」和第 1760~1800、y 850~890 的加号按钮
+        screen[845:895, 1700:1800, :] = 120
+        screen[850:890, 1760:1800, :] = 250
+        kernel.screen = screen
+        kernel.ts = FakeTS([("挑战次数1", [1600, 854, 1712, 886])])
+        plus = kernel._find_runs_plus()
+        self.assertIsNotNone(plus)
+        self.assertTrue(1770 <= plus[0] <= 1790, plus)
+        self.assertTrue(860 <= plus[1] <= 880, plus)
+        # 没有「挑战次数」这一行时返回 None
+        kernel.ts = FakeTS([])
+        self.assertIsNone(kernel._find_runs_plus())
+
+    def test_runs_capped_by_stamina(self):
+        """次数由开拓力封顶（每次 40，最多 6）：开拓力不够就少打几次。"""
+        kernel = self.kernel(runs=5)
+        kernel._digits = Mock(side_effect=[120, 1])   # 开拓力 120 → 只能打 3 次
+        kernel._find_runs_plus = Mock(return_value=(1, 2))
+        kernel.set_runs()
+        self.assertEqual(self.log, [("click_point", 1, 2)])
+        kernel = self.kernel(runs=5)
+        kernel._digits = Mock(side_effect=[120, 3])   # 已到 3 次：就绪
+        kernel.set_runs()
+        self.assertEqual(kernel.state, "次数就绪")
+        kernel = self.kernel(runs=6)
+        kernel._digits = Mock(side_effect=[400, 1])   # 开拓力再多也只到 6 次
+        kernel._find_runs_plus = Mock(return_value=(1, 2))
+        self.log.clear()
+        kernel.set_runs()
+        self.assertEqual(self.log, [("click_point", 1, 2)])
+
     def test_approach_enemy_holds_key_then_attacks(self):
         """接敌是一帧一步：远则按住前进（不重复按），到位松手并点画面中心。"""
         kernel = self.kernel(texts=DUNGEON)
@@ -238,6 +316,23 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.list_miss = 16
         with self.assertRaises(RuntimeError):
             kernel.enter_dungeon()
+
+    def test_list_direction_follows_configured_order(self):
+        """列表滚动按配置清单的顺序判断方向：目标在上面就往回滚，不无脑往下。"""
+        # 目标是第一个「虫虫来袭」，可见行是第三个「西风丛中」→ 目标在上面，往上滚
+        kernel = self.kernel(texts=[("西风丛中", [1000, 400, 1100, 430])], target="虫虫来袭")
+        self.assertEqual(kernel._list_direction("虫虫来袭"), 1)
+        # 目标是第三个，可见行是第一个 → 往下滚
+        kernel = self.kernel(texts=[("虫虫来袭", [1000, 400, 1100, 430])], target="西风丛中")
+        self.assertEqual(kernel._list_direction("西风丛中"), -1)
+        # 配置名带「-位置」时按短名匹配
+        kernel = self.kernel(texts=[("隐救之径", [1000, 700, 1100, 730])], module="outer",
+                             target="隐救之径-[全世矩阵]无名泰坦大墓")
+        self.assertEqual(kernel._list_direction("密伶之径-生研院"), 1)
+        # 一屏都认不到、或配置名对不上清单时先往下
+        kernel = self.kernel(texts=[], target="虫虫来袭")
+        self.assertEqual(kernel._list_direction("虫虫来袭"), -1)
+        self.assertEqual(kernel._list_direction("不存在的副本"), -1)
 
     def test_found_dungeon_resets_scroll_count(self):
         kernel = self.kernel(texts=INNER_LIST)
