@@ -1,4 +1,4 @@
-"""日常内核配置界面：日常遗器本的模式、副本、次数、支援与秘技。"""
+"""日常内核配置界面：日常遗器本的模式、副本、次数与支援。"""
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont
@@ -6,7 +6,6 @@ from PyQt5.QtWidgets import (
     QButtonGroup,
     QCheckBox,
     QComboBox,
-    QDoubleSpinBox,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -14,7 +13,6 @@ from PyQt5.QtWidgets import (
     QRadioButton,
     QScrollArea,
     QSizePolicy,
-    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -25,6 +23,8 @@ from tool.storage import load_module_settings, save_json_values
 
 RUNS_CHOICES = (1, 2, 3, 4, 5, 6)
 SLOT_CHOICES = (1, 2, 3, 4)
+# 运行模式 → 可选副本清单；两种模式互斥，界面只展示当前模式的一份设置。
+TARGETS = {"inner": INNER_TARGETS, "outer": OUTER_TARGETS}
 
 
 class RunsSection(QGroupBox):
@@ -110,16 +110,15 @@ class SupportSection(QGroupBox):
 
 
 class SkillOrderSection(QGroupBox):
-    """秘技顺序区：输入 1~4 号位的释放顺序，并设置释放节奏。"""
+    """秘技顺序区：输入 1~4 号位的释放顺序。"""
 
-    def __init__(self, order, delay, switch_delay, parent=None):
+    def __init__(self, order, parent=None):
         super().__init__("秘技顺序", parent)
 
         hint = QLabel(
             "按队伍槽位输入 1~4 的顺序，例如 1342 表示先按 1 号位施放秘技，"
             "再按 3、4、2 号位。数字不可重复，留空表示不释放秘技。"
-            "「释放延迟」是按下 E 后到切换下一名角色的等待时间；"
-            "「切换间隔」是切到新角色到按下 E 的等待时间。"
+            "切人与释放之间的间隔由内核固定，不在这里配置。"
         )
         hint.setWordWrap(True)
 
@@ -127,32 +126,12 @@ class SkillOrderSection(QGroupBox):
         self.input.setText(str(order or ""))
         self.input.setPlaceholderText("例如：1342；留空表示不释放")
 
-        self.delay_input = QDoubleSpinBox()
-        self.delay_input.setRange(0.1, 2.0)
-        self.delay_input.setSingleStep(0.1)
-        self.delay_input.setValue(float(delay))
-
-        self.switch_input = QDoubleSpinBox()
-        self.switch_input.setRange(0.0, 2.0)
-        self.switch_input.setSingleStep(0.1)
-        self.switch_input.setValue(float(switch_delay))
-
-        form = QHBoxLayout()
-        form.addWidget(QLabel("释放延迟："))
-        form.addWidget(self.delay_input)
-        form.addWidget(QLabel("切换间隔："))
-        form.addWidget(self.switch_input)
-        form.addStretch(1)
-
         layout = QVBoxLayout(self)
         layout.addWidget(hint)
         layout.addWidget(self.input)
-        layout.addLayout(form)
 
     def collect(self):
-        """返回 (秘技顺序, 释放延迟, 切换间隔)。
-
-        秘技顺序为字符串；非法输入由保存层拦截。延迟单位为秒。
+        """返回秘技顺序。
 
         Raises:
             ValueError: 秘技顺序包含 1~4 以外的字符或有重复数字。
@@ -163,13 +142,13 @@ class SkillOrderSection(QGroupBox):
                 raise ValueError("秘技顺序只能包含 1/2/3/4")
             if len(set(raw)) != len(raw):
                 raise ValueError("秘技顺序不能有重复数字")
-        return raw, self.delay_input.value(), self.switch_input.value()
+        return raw
 
 
 class RelicSelectSection(QGroupBox):
-    """副本选择区：下拉选择，下方显示所选副本的位置/掉落。"""
+    """副本选择区：下拉选择当前模式的副本，下方显示位置/掉落。"""
 
-    def __init__(self, targets, selected, parent=None):
+    def __init__(self, module, selected, parent=None):
         super().__init__("副本选择", parent)
         self.details = {}
 
@@ -178,26 +157,29 @@ class RelicSelectSection(QGroupBox):
         self.combo.setMinimumContentsLength(14)
         self.combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.combo.setMaxVisibleItems(16)
-        for name, detail in targets:
-            self.combo.addItem(name, name)
-            self.details[name] = detail
-            index = self.combo.count() - 1
-            self.combo.setItemData(index, detail, Qt.ToolTipRole)
+        self.combo.currentIndexChanged.connect(self._sync_detail)
 
         self.detail_label = QLabel()
         self.detail_label.setWordWrap(True)
-
-        self.combo.currentIndexChanged.connect(self._sync_detail)
 
         layout = QVBoxLayout(self)
         layout.addWidget(self.combo)
         layout.addWidget(self.detail_label)
 
-        self._select_or_default(selected)
+        self.set_targets(module, selected)
 
-    def _select_or_default(self, name):
-        index = self.combo.findData(name) if name else -1
+    def set_targets(self, module, selected=None):
+        """换成指定模式的副本清单；已选副本不在清单里时退回第一个。"""
+        self.combo.blockSignals(True)
+        self.combo.clear()
+        self.details.clear()
+        for name, detail in TARGETS[module]:
+            self.combo.addItem(name, name)
+            self.details[name] = detail
+            self.combo.setItemData(self.combo.count() - 1, detail, Qt.ToolTipRole)
+        index = self.combo.findData(selected) if selected else -1
         self.combo.setCurrentIndex(index if index >= 0 else 0)
+        self.combo.blockSignals(False)
         self._sync_detail()
 
     def _sync_detail(self, *_):
@@ -214,10 +196,11 @@ class RelicSelectSection(QGroupBox):
 
 
 class DailyRelicSection(QWidget):
-    """日常遗器本主配置区：运行模式 + 内圈/外圈页签。"""
+    """日常遗器本主配置区：运行模式 + 该模式的副本、支援与次数。"""
 
     def __init__(self, data, parent=None):
         super().__init__(parent)
+        module = data.get("module", "inner")
 
         header = QLabel("日常遗器本")
         font = QFont()
@@ -225,7 +208,7 @@ class DailyRelicSection(QWidget):
         font.setPointSize(font.pointSize() + 2)
         header.setFont(font)
 
-        hint = QLabel("选择刷取副本与战斗参数；内圈、外圈设置分别在下方页签维护。")
+        hint = QLabel("选择刷取副本与战斗参数；内圈、外圈共用一份设置，切换模式即切换副本清单。")
         hint.setWordWrap(True)
 
         self.mode_group = QButtonGroup(self)
@@ -238,30 +221,11 @@ class DailyRelicSection(QWidget):
             mode_row.addWidget(button)
         mode_row.addStretch(1)
 
-        self.inner_list = RelicSelectSection(INNER_TARGETS, data.get("inner"))
-        self.inner_support = SupportSection(
-            data.get("inner_support", False), data.get("inner_support_slot", 1))
-        self.inner_runs = RunsSection(
-            data.get("inner_auto", False), data.get("inner_runs", RUNS_CHOICES[0]))
-        self.inner_skill = SkillOrderSection(
-            data.get("inner_skill_order", ""),
-            data.get("inner_skill_delay", 1.5),
-            data.get("inner_skill_switch_delay", 0.3),
-        )
-
-        self.outer_list = RelicSelectSection(OUTER_TARGETS, data.get("outer"))
-        self.outer_support = SupportSection(
-            data.get("outer_support", False), data.get("outer_support_slot", 1))
-        self.outer_runs = RunsSection(
-            data.get("outer_auto", False), data.get("outer_runs", RUNS_CHOICES[0]))
-
-        self.tabs = QTabWidget(self)
-        self.tabs.addTab(self._build_panel([
-            self.inner_list, self.inner_support, self.inner_runs, self.inner_skill,
-        ]), "内圈设置")
-        self.tabs.addTab(self._build_panel([
-            self.outer_list, self.outer_support, self.outer_runs,
-        ]), "外圈设置")
+        self.target = RelicSelectSection(module, data.get("target"))
+        self.support = SupportSection(
+            data.get("support", False), data.get("support_slot", 1))
+        self.skill = SkillOrderSection(data.get("skill_order", ""))
+        self.runs = RunsSection(data.get("auto", False), data.get("runs", RUNS_CHOICES[0]))
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
@@ -269,52 +233,40 @@ class DailyRelicSection(QWidget):
         layout.addWidget(header)
         layout.addWidget(hint)
         layout.addLayout(mode_row)
-        layout.addWidget(self.tabs, 1)
-
-        self._select_mode(data.get("module", "inner"))
-
-    @staticmethod
-    def _build_panel(widgets):
-        """按单列排版，避免并排布局撑出横向滚动条。"""
-        panel = QWidget()
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(10)
-        for widget in widgets:
-            layout.addWidget(widget)
+        layout.addWidget(self.target)
+        layout.addWidget(self.support)
+        layout.addWidget(self.skill)
+        layout.addWidget(self.runs)
         layout.addStretch(1)
-        return panel
+
+        self._select_mode(module)
+        # 先恢复上次的模式再接管切换事件，避免初始化时把已选副本重置掉
+        self.mode_group.buttonToggled.connect(self._switch_mode)
 
     def _select_mode(self, module):
-        """按模块名恢复顶部模式单选。"""
         for button in self.mode_group.buttons():
             if button.property("module") == module:
                 button.setChecked(True)
                 return
         self.mode_group.buttons()[0].setChecked(True)
 
+    def _switch_mode(self, button, checked):
+        if checked:
+            self.target.set_targets(button.property("module"))
+
     def collect(self):
         """收集当前选择，返回可写入 daily_relic 配置段的字典。"""
-        inner_support, inner_slot = self.inner_support.collect()
-        outer_support, outer_slot = self.outer_support.collect()
-        inner_auto, inner_runs = self.inner_runs.collect()
-        outer_auto, outer_runs = self.outer_runs.collect()
-        skill_order, skill_delay, skill_switch = self.inner_skill.collect()
+        support, slot = self.support.collect()
+        auto, runs = self.runs.collect()
+        order = self.skill.collect()
         return {
             "module": self.mode_group.checkedButton().property("module"),
-            "inner": self.inner_list.collect(),
-            "outer": self.outer_list.collect(),
-            "inner_auto": inner_auto,
-            "inner_runs": inner_runs,
-            "outer_auto": outer_auto,
-            "outer_runs": outer_runs,
-            "inner_skill_order": skill_order,
-            "inner_skill_delay": skill_delay,
-            "inner_skill_switch_delay": skill_switch,
-            "inner_support": inner_support,
-            "outer_support": outer_support,
-            "inner_support_slot": inner_slot,
-            "outer_support_slot": outer_slot,
+            "target": self.target.collect(),
+            "support": support,
+            "support_slot": slot,
+            "skill_order": order,
+            "runs": runs,
+            "auto": auto,
         }
 
 
