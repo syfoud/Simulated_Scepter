@@ -3,15 +3,17 @@
 OCR 数字识别模块
 功能：裁剪图像区域，进行多目标模板匹配，NMS 去重并按从左到右排序
 """
-import cv2
-import numpy as np
 import os
 import re
+
+import cv2
+import numpy as np
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
 from importing import load_img
+
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder
 

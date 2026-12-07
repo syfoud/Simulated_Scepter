@@ -5,16 +5,39 @@ from _bootstrap import ensure_project_root
 
 PROJECT_ROOT = ensure_project_root()
 
-from tool.utils.image_tool import find_image_by_name
 from importing import load_img
+
+from tool.utils.image_tool import find_image_by_name
+
 load_img()
 import cv2
 import numpy as np
 from scipy import signal
-from tool.utils.minimap_util import rgb2yuv, RotationRemapData, peak_confidence, convolve, \
-    DIRECTION_RADIUS, DIRECTION_ARROW_COLOR, area_pad, color_similarity_2d, get_bbox, area_limit, image_size, \
-    DIRECTION_ROTATION_SCALE, crop, DIRECTION_SEARCH_SCALE, subtract_blur, POSITION_SEARCH_SCALE, cubic_find_maximum, \
-    ArrowRotateMap, ArrowRotateMapAll, area_offset, MINIMAP_RADIUS, map_image_preprocess
+
+from tool.utils.minimap_util import (
+    DIRECTION_ARROW_COLOR,
+    DIRECTION_RADIUS,
+    DIRECTION_ROTATION_SCALE,
+    DIRECTION_SEARCH_SCALE,
+    MINIMAP_RADIUS,
+    POSITION_SEARCH_SCALE,
+    ArrowRotateMap,
+    ArrowRotateMapAll,
+    RotationRemapData,
+    area_limit,
+    area_offset,
+    area_pad,
+    color_similarity_2d,
+    convolve,
+    crop,
+    cubic_find_maximum,
+    get_bbox,
+    image_size,
+    map_image_preprocess,
+    peak_confidence,
+    rgb2yuv,
+    subtract_blur,
+)
 
 # matplotlib.use('Qt5Agg')
 

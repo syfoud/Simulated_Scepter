@@ -5,9 +5,9 @@ ensure_project_root()
 
 import cv2
 import numpy as np
+from importing import load_img
 from PIL import Image, ImageDraw, ImageFont
 
-from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder
 

@@ -19,7 +19,11 @@ from PyQt5.QtWidgets import (
 )
 
 from core.currency.envirs import ENVIR_NAMES
-from core.currency.settings import PRIORITY_KEYS, load_currency_settings, save_currency_settings
+from core.currency.settings import (
+    PRIORITY_KEYS,
+    load_currency_settings,
+    save_currency_settings,
+)
 from tool.storage import config_path
 
 LEVEL_TITLES = {

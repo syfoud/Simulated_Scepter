@@ -15,17 +15,18 @@ import win32api
 import win32con
 
 import core.divergent.keyops as keyops
-from route import PATHS
-from tool.storage import resource_path
 from core.divergent.config import config
 from core.divergent.keyops import KeyController
 from core.divergent.utils import UniverseUtils
+from route import PATHS
+from tool.action_script import load_actions
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, print_exc, set_debug_mode
 from tool.mask import MASK
-from tool.action_script import load_actions
 from tool.public_ocr import clean_text, merge_text
+from tool.storage import resource_path
 from tool.utils.image_tool import find_image_by_name
+
 
 class DivergentUniverse(UniverseUtils):
 

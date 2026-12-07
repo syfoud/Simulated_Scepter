@@ -12,8 +12,11 @@ from threading import get_ident
 from weakref import finalize, ref
 
 from core.finger_snap.countdown_model import (
-    CountdownState, DecisionContext, MCRecommendation, MCSampleStats,
     PATH_SCORE_BONUS_FIELD,
+    CountdownState,
+    DecisionContext,
+    MCRecommendation,
+    MCSampleStats,
 )
 
 

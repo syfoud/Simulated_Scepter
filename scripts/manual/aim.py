@@ -8,6 +8,7 @@ from PIL import Image
 
 from tool.timer import timer
 
+
 class Lines:
     MID_Y = 360
 

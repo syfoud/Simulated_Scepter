@@ -14,6 +14,8 @@ import pyautogui
 import win32api
 import win32con
 
+from core.any_fate.ocr_num import match_skill_numbers_in_region
+from core.any_fate.predict import get_text_position, predict
 from core.any_fate.text_key import FATES, text_keys
 from core.common.runtime import RouteKernel, sprint
 from route import PATHS
@@ -34,8 +36,6 @@ from tool.utils.minimap_util import (
     re_get_position,
 )
 from tool.utils.mminimap import PositionPredict, correct_rotation
-from core.any_fate.ocr_num import match_skill_numbers_in_region
-from core.any_fate.predict import get_text_position, predict
 from tool.utils.tool import get_dis
 
 

@@ -1,5 +1,5 @@
-import os
 import json
+import os
 from datetime import datetime
 
 import cv2
@@ -9,8 +9,6 @@ from PIL import Image, ImageDraw, ImageFont
 from route import PATHS
 from tool.log import CUS_LOGGER
 from tool.utils.image_tool import find_image_in_folder
-
-
 
 GREEN_HALO_HUE_MIN = 35
 GREEN_HALO_HUE_MAX = 80

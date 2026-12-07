@@ -1,13 +1,12 @@
 from copy import deepcopy
 
-import numpy as np
 import cv2 as cv
-
+import numpy as np
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
-from tool.utils.minimap_util import get_minimap, MINIMAP_RADIUS
+from tool.utils.minimap_util import MINIMAP_RADIUS, get_minimap
 from tool.utils.mminimap import correct_rotation
 
 

@@ -1,9 +1,9 @@
 import unittest
+from collections import Counter
 from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock, call, patch
 
 import numpy as np
-from collections import Counter
-from unittest.mock import MagicMock, Mock, call, patch
 
 from core.currency.engine import SimulatedCurrency
 

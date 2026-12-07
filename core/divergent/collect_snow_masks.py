@@ -3,10 +3,9 @@
 import re
 import sys
 import time
+from pathlib import Path
 
 import cv2
-
-from pathlib import Path
 
 # 直接运行本脚本或作为 core.divergent 子模块导入时，都要能导入仓库根与同目录入口模块。
 REPO_ROOT = str(Path(__file__).resolve().parents[2])

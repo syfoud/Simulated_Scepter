@@ -3,7 +3,6 @@
 import unittest
 
 import numpy as np
-
 from divine_treasure_entry import TEAM_EMPTY_SLOT_BOX, match_in_box
 
 

@@ -1,13 +1,19 @@
-import sys
 import os
-from PyQt5.QtWidgets import (
-    QApplication, QWidget, QLabel, QLineEdit, QPushButton,
-    QVBoxLayout, QHBoxLayout, QMessageBox
-)
-from PyQt5.QtCore import Qt
-import cv2
+import sys
 
+import cv2
 from _bootstrap import ensure_project_root
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 PROJECT_ROOT = ensure_project_root()
 

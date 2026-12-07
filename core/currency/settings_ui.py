@@ -1,7 +1,6 @@
 """货币战争策略配置界面。"""
 
 from core.currency.affix_select_ui import AffixSelectDialog
-from core.currency.strategy_select_ui import StrategySelectDialog
 from core.currency.deployment_ui import DeploymentDialog
 from core.currency.priority_ui import CurrencyPriorityDialog
 from core.currency.settings import (
@@ -9,6 +8,7 @@ from core.currency.settings import (
     load_currency_settings,
     save_currency_settings,
 )
+from core.currency.strategy_select_ui import StrategySelectDialog
 from tool.gui.settings_dialog import SettingsDialog as BaseDialog
 from tool.storage import config_path, resource_path
 

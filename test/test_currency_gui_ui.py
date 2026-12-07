@@ -1,8 +1,8 @@
 import os
 import unittest
 import xml.etree.ElementTree as ET
-from unittest.mock import Mock
 from pathlib import Path
+from unittest.mock import Mock
 
 UI_PATH = Path(__file__).resolve().parents[1] / "resource" / "ui" / "UI.ui"
 

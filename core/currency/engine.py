@@ -51,9 +51,9 @@ from core.currency.strategies import (
 from core.currency.strategy_stats import StrategySampler
 from core.currency.textmatch import best_match, similar
 from route import PATHS
+from tool.action_script import load_actions
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, set_debug_mode
-from tool.action_script import load_actions
 from tool.public_ocr import merge_text
 from tool.settings import load_settings
 from tool.storage import resource_path

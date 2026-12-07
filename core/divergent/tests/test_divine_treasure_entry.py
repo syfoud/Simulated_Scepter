@@ -3,9 +3,8 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import numpy as np
-
 import divine_treasure_entry as entry
+import numpy as np
 
 
 class EntryTests(unittest.TestCase):

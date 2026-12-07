@@ -3,8 +3,8 @@ import os
 import tempfile
 import unittest
 
-from core.currency.affixes import AFFIX_NAMES, ordered_selection
 from core.currency.affix_stats import AffixSampler
+from core.currency.affixes import AFFIX_NAMES, ordered_selection
 from core.currency.settings import normalize_currency_settings
 
 

@@ -5,11 +5,10 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import numpy as np
-
 import collect_snow_masks as gallery
 import divine_treasure_entry as entry
 import divine_treasure_masks as masks
+import numpy as np
 
 
 def screen(state):

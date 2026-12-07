@@ -4,15 +4,21 @@ from datetime import datetime
 
 import cv2 as cv
 import numpy as np
-
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
 from importing import load_img
+
 from route import PATHS
 from tool.utils.image_tool import find_image_by_name
-from tool.utils.minimap_util import rotate_minimap, mask_minimap_center, crop, area_offset, get_minimap
+from tool.utils.minimap_util import (
+    area_offset,
+    crop,
+    get_minimap,
+    mask_minimap_center,
+    rotate_minimap,
+)
 from tool.utils.mminimap import correct_rotation
 
 MINIMAP_RADIUS = 93

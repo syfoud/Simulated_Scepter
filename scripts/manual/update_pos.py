@@ -6,12 +6,20 @@ from _bootstrap import ensure_project_root
 ensure_project_root()
 
 from tool.timer import timer
-from tool.utils.image_tool import find_image_in_folder
-from tool.utils.minimap_util import get_minimap, image_size, crop, area_offset, cubic_find_maximum, subtract_blur
-from tool.utils.image_tool import load_all_images_from_directory
+from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory
+from tool.utils.minimap_util import (
+    area_offset,
+    crop,
+    cubic_find_maximum,
+    get_minimap,
+    image_size,
+    subtract_blur,
+)
+
 load_all_images_from_directory()
-import numpy as np
 import cv2
+import numpy as np
+
 POSITION_RADIUS = 90
 POSITION_SEARCH_SCALE = 0.425
 POSITION_MOVE_PATCH = (0.5, 0.5)

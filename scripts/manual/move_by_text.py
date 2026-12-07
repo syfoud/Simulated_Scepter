@@ -2,17 +2,18 @@ import ctypes
 import sys
 import time
 
-import numpy as np
 import cv2 as cv
+import numpy as np
 import win32gui
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
+from core.common.runtime import set_forground
 from tool.key_mouse_manager import key_mouse_manager
 from tool.screenshot import Screen
-from core.common.runtime import set_forground
 from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory
+
 load_all_images_from_directory()
 event_mask = (find_image_in_folder("gray_image/",'MASK_MAP_INTERACT_BLACK') > 70)[:497]
 

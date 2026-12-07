@@ -15,23 +15,58 @@ _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 sys.path.insert(0, _PROJECT_ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from countdown_map_loader import default_map_paths, load_countdown_map
 from PyQt5.QtCore import QPointF, QRectF, Qt, QThread, QTimer, pyqtSignal
-from PyQt5.QtGui import QColor, QDragEnterEvent, QDropEvent, QFont, QPainter, QPen, QPixmap
+from PyQt5.QtGui import (
+    QColor,
+    QDragEnterEvent,
+    QDropEvent,
+    QFont,
+    QPainter,
+    QPen,
+    QPixmap,
+)
 from PyQt5.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFormLayout, QFrame, QGridLayout,
-    QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow,
-    QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QScrollArea,
-    QSpinBox, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QApplication,
+    QComboBox,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPlainTextEdit,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSpinBox,
+    QSplitter,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
 )
 
 from core.finger_snap.countdown_dp import ExactCountdownDP
 from core.finger_snap.countdown_evaluator import (
-    ALL_EFFECTS, CAMPAIGN_DEFAULT_TARGETS, CampaignProgress,
-    CountdownSession, EFFECT_NAMES, MCConfig, MonteCarloController,
-    PHASE_EFFECT, PHASE_PATH, PHASE_TARGET, PHASE_TERMINAL, format_action,
+    ALL_EFFECTS,
+    CAMPAIGN_DEFAULT_TARGETS,
+    EFFECT_NAMES,
+    PHASE_EFFECT,
+    PHASE_PATH,
+    PHASE_TARGET,
+    PHASE_TERMINAL,
+    CampaignProgress,
+    CountdownSession,
+    MCConfig,
+    MonteCarloController,
+    format_action,
 )
-from countdown_map_loader import default_map_paths, load_countdown_map
-
 
 PHASE_LABELS = {
     PHASE_EFFECT: "效果选择",

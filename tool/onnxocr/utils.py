@@ -6,7 +6,6 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-
 # 获取项目根目录，如果上层目录为 _internal 则跳转到更上层
 current_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 if os.path.basename(current_dir) == '_internal':

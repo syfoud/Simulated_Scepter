@@ -8,7 +8,10 @@ from unittest.mock import patch
 
 from core.finger_snap import countdown_evaluator as backend
 from core.finger_snap.countdown_model import (
-    ALL_EFFECTS, CountdownMap, DecisionContext, MCConfig,
+    ALL_EFFECTS,
+    CountdownMap,
+    DecisionContext,
+    MCConfig,
 )
 from core.finger_snap.countdown_native import NativeSession, load_library
 from test.test_countdown_backend import high_target_map, linear_map, rational_path_map

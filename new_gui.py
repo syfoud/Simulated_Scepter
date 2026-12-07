@@ -11,8 +11,8 @@ import time
 import keyboard
 from PyQt5.QtGui import QFont
 
-from route import PATHS
 from logger_printer import QMainWindowLog
+from route import PATHS
 from tool.action_script import run_script as run_action_script
 from tool.cleanup import (
     CATEGORIES,
@@ -40,6 +40,7 @@ from tool.gui.appearance import AnimatedButton
 from tool.gui.schedule_dialog import ScheduleDialog, ScheduleTimer
 from tool.gui.script_editor import ScriptEditor
 from tool.gui.ui_scale import UI_SCALE_MAX, UI_SCALE_MIN
+from tool.gui.window_state import restore_console_window
 from tool.log import CUS_LOGGER, log_emitter
 from tool.registry import KernelRegistry
 from tool.script_files import (
@@ -51,7 +52,8 @@ from tool.script_files import (
 )
 from tool.script_tools import capture_sample, debug_events
 from tool.settings import load_default_settings, load_settings, update_settings
-from tool.stop import StopToken, install as install_stop_token, stop_requested
+from tool.stop import StopToken, stop_requested
+from tool.stop import install as install_stop_token
 from tool.thread import ThreadWithException
 from tool.utils.game_install import (
     find_star_rail_executable,
@@ -65,7 +67,6 @@ from tool.window_recorder.video_remux import (
     convert_with_tail_trimmed,
     needs_conversion,
 )
-from tool.gui.window_state import restore_console_window
 
 load_all_images_from_directory()
 import faulthandler

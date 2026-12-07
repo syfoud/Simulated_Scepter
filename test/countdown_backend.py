@@ -7,9 +7,9 @@ _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
 
-from core.finger_snap.countdown_model import *  # noqa: F401,F403
-from core.finger_snap.countdown_model import __all__ as _model_all
 from core.finger_snap.countdown_evaluator import *  # noqa: F401,F403
 from core.finger_snap.countdown_evaluator import __all__ as _evaluator_all
+from core.finger_snap.countdown_model import *  # noqa: F401,F403
+from core.finger_snap.countdown_model import __all__ as _model_all
 
 __all__ = list(dict.fromkeys([*_model_all, *_evaluator_all]))  # noqa: F401
