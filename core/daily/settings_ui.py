@@ -12,6 +12,7 @@ from core.daily.targets import (
     ECHO_TARGETS,
     INNER_TARGETS,
     OUTER_TARGETS,
+    RUN_LIMITS,
     STAGNANT_TARGETS,
 )
 from tool.gui.settings_dialog import SettingsDialog as BaseDialog
@@ -51,22 +52,17 @@ class DailyRelicSection(QWidget):
         uic.loadUi(str(UI_FILE), self)
         self.details = {}
         self.slots = (self.slot_1, self.slot_2, self.slot_3, self.slot_4)
-        self.runs = (self.runs_1, self.runs_2, self.runs_3,
-                     self.runs_4, self.runs_5, self.runs_6)
         for mode, label in MODES:
             self.mode_combo.addItem(label, mode)
         self.slot_group = QButtonGroup(self)
         for radio in self.slots:
             self.slot_group.addButton(radio)
-        self.runs_group = QButtonGroup(self)
-        for radio in self.runs:
-            self.runs_group.addButton(radio)
 
         self.support_check.setChecked(bool(data.get("support", False)))
         self.skill_input.setText(str(data.get("skill_order", "")))
         self._select(self.slots, data.get("support_slot", 1))
-        self._select(self.runs, data.get("runs", 1))
         self._show_mode(data.get("module", "inner"), data.get("target"), data.get("scene"))
+        self.runs_spin.setValue(int(data.get("runs", 1)))
         self._apply_support(self.support_check.isChecked())
 
         self.target_combo.currentIndexChanged.connect(self._sync_detail)
@@ -91,11 +87,12 @@ class DailyRelicSection(QWidget):
         return 0
 
     def _show_mode(self, module, target=None, scene=None):
-        """恢复上次的运行模式，并刷新关卡清单。"""
+        """恢复上次的运行模式，并刷新关卡清单与挑战次数上限。"""
         index = self.mode_combo.findData(module)
         self.mode_combo.setCurrentIndex(index if index >= 0 else 0)
         value = (target, scene) if scene else target
         self._fill_targets(module if module in TARGETS else None, value)
+        self._apply_runs()
 
     def _fill_targets(self, module, selected=None):
         """换成指定模式的副本清单；不是遗器本模式时只留一句说明。"""
@@ -134,6 +131,11 @@ class DailyRelicSection(QWidget):
     def _switch_mode(self, *_):
         module = self.mode_combo.currentData()
         self._fill_targets(module if module in TARGETS else None)
+        self._apply_runs()
+
+    def _apply_runs(self):
+        """按当前模式的副本类型放开挑战次数上限，超出时由输入框自动收回。"""
+        self.runs_spin.setMaximum(RUN_LIMITS[self.mode_combo.currentData()])
 
     def _apply_support(self, enabled):
         for radio in self.slots:
@@ -167,7 +169,7 @@ class DailyRelicSection(QWidget):
             "support": self.support_check.isChecked(),
             "support_slot": self._checked_index(self.slots) + 1,
             "skill_order": self._skill_order(),
-            "runs": self._checked_index(self.runs) + 1,
+            "runs": self.runs_spin.value(),
         }
 
 

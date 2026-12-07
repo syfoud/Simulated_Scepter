@@ -56,12 +56,15 @@
      <property name="title"><string>挑战次数</string></property>
      <layout class="QVBoxLayout" name="runs_layout">
        <item><layout class="QHBoxLayout" name="runs_row">
-         <item><widget class="QRadioButton" name="runs_1"><property name="text"><string>1</string></property></widget></item>
-         <item><widget class="QRadioButton" name="runs_2"><property name="text"><string>2</string></property></widget></item>
-         <item><widget class="QRadioButton" name="runs_3"><property name="text"><string>3</string></property></widget></item>
-         <item><widget class="QRadioButton" name="runs_4"><property name="text"><string>4</string></property></widget></item>
-         <item><widget class="QRadioButton" name="runs_5"><property name="text"><string>5</string></property></widget></item>
-         <item><widget class="QRadioButton" name="runs_6"><property name="text"><string>6</string></property></widget></item>
+         <item><widget class="QSpinBox" name="runs_spin">
+           <property name="minimum"><number>1</number></property>
+           <property name="maximum"><number>6</number></property>
+           <property name="suffix"><string> 次</string></property>
+         </widget></item>
+         <item><widget class="QLabel" name="runs_hint">
+           <property name="text"><string>选择器上限随副本类型变化，内核再按开拓力收窄。</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+         </widget></item>
          <item><spacer name="runs_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
        </layout></item>
      </layout>

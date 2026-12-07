@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from core.daily.engine import DailyKernel
+from core.daily.engine import MODES, DailyKernel
 from tool.action_script import load_actions
 from tool.key_mouse_manager import key_mouse_manager
 from tool.public_ocr import box_contain, sort_text
@@ -95,6 +95,7 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.list_miss = 0
         kernel.moving = False
         kernel.setting = dict(RELIC, **setting)
+        kernel.run_cost = MODES[kernel.setting["module"]][2]
         visible = set(photos)
         kernel.check = Mock(side_effect=lambda name, *a, **kw: name in visible)
         kernel.click_box = lambda box: self.log.append(("click_box", list(box)))
@@ -266,14 +267,44 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.set_runs()
         self.assertEqual(self.log, [("click_point", 1, 2)])
 
+    def test_run_limit_follows_mode_cap(self):
+        """选择器上限按模式：内外圈 6、花萼 24、凝滞虚影 8、历战余响 3。"""
+        for module, limit in (("inner", 6), ("outer", 6), ("calyx_gold", 24),
+                              ("stagnant", 8), ("echo", 3)):
+            kernel = self.kernel(module=module, runs=60)
+            kernel._digits = Mock(side_effect=[400, limit])
+            kernel.set_runs()
+            self.assertEqual(kernel.state, "次数就绪", module)
+            kernel = self.kernel(module=module, runs=60)
+            kernel._find_runs_plus = Mock(return_value=(1, 2))
+            kernel._digits = Mock(side_effect=[400, limit - 1])
+            self.log.clear()
+            kernel.set_runs()
+            self.assertEqual(self.log, [("click_point", 1, 2)], module)
+
     def test_non_relic_mode_clicks_first_enter(self):
-        """花萼这类模式没有副本清单，直接点列表里第一个「进入」。"""
-        kernel = self.kernel(module="calyx_gold", target="回忆之蕾", runs=1,
-                             texts=[("回忆之蕾", [900, 300, 1010, 330]),
+        """培养目标没有副本清单，直接点列表里第一个「进入」。"""
+        kernel = self.kernel(module="training", target=None, runs=1, state="待进入",
+                             texts=[("生存索引", [101, 63, 203, 99]),
+                                    ("回忆之蕾", [900, 300, 1010, 330]),
                                     ("10", [1300, 305, 1340, 330]),
                                     ("进入", [1530, 300, 1585, 330])])
         self.dispatch(kernel)
         self.assertEqual(self.log, [("click_point", 1557, 315)])
+
+    def test_row_cost_is_read_from_the_entered_row(self):
+        """培养目标各行消耗不同：进入时按那一行的开拓力换算次数。"""
+        kernel = self.kernel(module="training", target=None, runs=6, state="待进入",
+                             texts=[("生存索引", [101, 63, 203, 99]),
+                                    ("进入", [1490, 300, 1530, 330]),
+                                    ("10", [1280, 305, 1310, 330])])
+        self.dispatch(kernel)
+        self.assertEqual(kernel.run_cost, 10)
+        kernel._digits = Mock(side_effect=[100, 1])   # 100 开拓力按 10 一次能打 10 次，封顶 6
+        kernel._find_runs_plus = Mock(return_value=(1, 2))
+        self.log.clear()
+        kernel.set_runs()
+        self.assertEqual(self.log, [("click_point", 1, 2)])
 
     def test_run_cost_differs_per_mode(self):
         """每个模式单价不同：花萼 10、凝滞虚影 30、遗器本 40。"""
@@ -336,7 +367,7 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel = self.kernel(texts=[("位面饰品快速提取", [900, 317, 1189, 354])])
         name, log = self.dispatch(kernel)
         self.assertEqual(name, "内圈副本列表")
-        self.assertEqual(log, [("scroll_point", 1358, 698, -5)])
+        self.assertEqual(log, [("scroll_point", 1455, 628, -5)])
         kernel.list_miss = 16
         with self.assertRaises(RuntimeError):
             kernel.enter_dungeon()

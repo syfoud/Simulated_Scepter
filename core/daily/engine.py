@@ -6,7 +6,7 @@ import cv2 as cv
 import numpy as np
 
 from core.common.runtime import ScriptKernel
-from core.daily.targets import INNER_TARGETS, OUTER_TARGETS
+from core.daily.targets import INNER_TARGETS, OUTER_TARGETS, RUN_LIMITS
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.public_ocr import clean_text
@@ -23,7 +23,7 @@ MODES = {
     "calyx_red": ("拟造花萼赤", "命途", 10),
     "stagnant": ("凝滞虚影", "材料属性", 30),
     "outer": ("侵蚀隧洞", "", 40),
-    "echo": ("历战余响", "本周可领取奖励次数", 30),
+    "echo": ("历战余响", "历战余响合计", 30),
 }
 
 
@@ -40,6 +40,8 @@ class DailyKernel(ScriptKernel):
         self.setting = load_module_settings(__file__)["daily_relic"]
         # 副本列表连续滚动仍没看到配置的副本的次数，用于打断无效滚动
         self.list_miss = 0
+        # 每次挑战的开拓力消耗：培养目标各行不同，点「进入」时按那一行重新读
+        self.run_cost = MODES[self.setting["module"]][2]
         # 关卡内是否正按着前进键；停止任务时要松开
         self.moving = False
 
@@ -94,6 +96,7 @@ class DailyKernel(ScriptKernel):
         enter = self._find_enter(target, self.setting.get("scene")) if target else self._find_first_enter()
         if enter is not None:
             self.list_miss = 0
+            self.run_cost = self._row_cost(enter)
             key_mouse_manager.click_point(*enter)
             key_mouse_manager.wait()
             # 点了「进入」就会进准备页：开启支援时先把「待支援」挂上，脚本据此先开支援；
@@ -106,7 +109,7 @@ class DailyKernel(ScriptKernel):
         self.list_miss += 1
         # 按配置的副本顺序判断目标在可见行的上面还是下面，往对应方向滚一屏；
         # 主循环下一帧的整屏识别在滚动动画之后，不需要另外插等待
-        key_mouse_manager.scroll_point(1358, 698, self._list_direction(target) * 5)
+        key_mouse_manager.scroll_point(1455, 628, self._list_direction(target) * 5)
         key_mouse_manager.wait()
 
     def set_runs(self):
@@ -116,10 +119,11 @@ class DailyKernel(ScriptKernel):
         新次数。调到目标后把状态置成「次数就绪」，脚本看到这个状态才去点开始挑战，
         避免次数没调好就开打、或者连点把次数顶到上限吃补充道具。
         """
-        cost = MODES[self.setting["module"]][2]
-        stamina = self._digits(r"(\d+)\s*/\s*\d{3}") or cost  # 读不到开拓力就按一次的量
-        target = max(1, min(int(self.setting["runs"]), 6, stamina // cost))
-        current = self._digits(r"次数\D*(\d)")
+        stamina = self._digits(r"(\d+)\s*/\s*\d{3}") or self.run_cost  # 读不到开拓力就按一次的量
+        # 选择器上限看副本类型，并且不能超过一管开拓力 240 能打的次数
+        limit = min(RUN_LIMITS[self.setting["module"]], 240 // self.run_cost)
+        target = max(1, min(int(self.setting["runs"]), limit, stamina // self.run_cost))
+        current = self._digits(r"挑战次数\D*(\d)")  # 只认这一行，别读成「本周可领取奖励次数」
         if current is not None and current >= target:
             self.update_state("次数就绪")
             return
@@ -282,6 +286,13 @@ class DailyKernel(ScriptKernel):
             if best is not None:
                 return best[1]
         return None
+
+    def _row_cost(self, enter):
+        """「进入」同行最近的那个数字就是这一关每次消耗的开拓力；没显示就沿用上次的值。"""
+        near = [item for item in self.ts.res
+                if item["raw_text"].strip().isdigit() and item["box"][2] < enter[0]
+                and abs((item["box"][1] + item["box"][3]) / 2 - enter[1]) <= 30]
+        return self.run_cost if not near else int(max(near, key=lambda item: item["box"][2])["raw_text"])
 
 
 def create_engine(*, script=False):
