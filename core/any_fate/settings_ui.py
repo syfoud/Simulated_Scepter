@@ -8,6 +8,7 @@ from tool.storage import resource_path, save_json_configs
 
 
 class SettingsDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("寰宇命途配置", parent)
         data = load_runtime_settings()

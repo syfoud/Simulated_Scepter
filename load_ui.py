@@ -399,6 +399,7 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
                 geometry.setBottom(geometry.top() + new_height)
 
         self.setGeometry(geometry)
+
     def json_to_opt(self,file) -> None:
         with FILE_LOCK:
             with open(file=file, encoding="UTF-8") as file:

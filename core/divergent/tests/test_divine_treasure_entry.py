@@ -9,6 +9,7 @@ import divine_treasure_entry as entry
 
 
 class EntryTests(unittest.TestCase):
+
     def run_sequence(self, states, protocol=5, error=None):
         frame = np.zeros((2, 2, 3), dtype=np.uint8)
         rect = (0, 0, 1920, 1080)

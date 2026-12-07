@@ -48,6 +48,7 @@ def has_cycle(graph):
 
 
 class CountdownImportTests(unittest.TestCase):
+
     def test_dependency_direction_is_single_way(self):
         graph = {module: internal_imports(module) for module in MODULES}
         self.assertEqual(set(), graph["countdown_model"])

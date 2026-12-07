@@ -111,6 +111,7 @@ def adjacent_effect_map():
 
 
 class CountdownRuleTests(unittest.TestCase):
+
     def test_backend_has_no_qt_cv_or_dp_dependency(self):
         source = inspect.getsource(backend)
         self.assertNotIn("PyQt", source)
@@ -183,6 +184,7 @@ class CountdownRuleTests(unittest.TestCase):
 
 
 class CountdownMonteCarloTests(unittest.TestCase):
+
     def test_selected_effect_with_enough_cheats_has_real_guaranteed_route(self):
         model = adjacent_effect_map()
         for first in (backend.EFFECT_ADJACENT, backend.EFFECT_SELECT):
@@ -368,6 +370,7 @@ class CountdownMonteCarloTests(unittest.TestCase):
 
     def test_successor_calibration_uses_the_win_policy_for_win_reports(self):
         class RecordingController(backend.MonteCarloController):
+
             def __init__(self, model, config):
                 super().__init__(model, config)
                 self.evaluated = []
@@ -701,6 +704,7 @@ class CountdownMonteCarloTests(unittest.TestCase):
 
     def test_cancelled_control_sampling_never_replays_already_counted_seeds(self):
         class RecordingController(backend.MonteCarloController):
+
             def __init__(self, model, config):
                 super().__init__(model, config)
                 self.draws = []
@@ -742,6 +746,7 @@ class CountdownMonteCarloTests(unittest.TestCase):
 
 
 class CountdownHistoryAndCampaignTests(unittest.TestCase):
+
     def test_another_possibility_restores_frame_local_path_context(self):
         nodes = [
             {"idx": 0, "cx": 0, "cy": 0},

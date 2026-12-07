@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ScriptFileTests(unittest.TestCase):
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
@@ -99,6 +100,7 @@ class ScriptFileTests(unittest.TestCase):
 
 
 class ScriptEditorTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

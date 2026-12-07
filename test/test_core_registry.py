@@ -11,6 +11,7 @@ from tool.registry import KernelRegistry
 
 
 class KernelRegistryTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

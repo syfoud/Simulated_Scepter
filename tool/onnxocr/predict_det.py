@@ -6,6 +6,7 @@ from .predict_base import PredictBase
 
 
 class TextDetector(PredictBase):
+
     def __init__(self, args, device):
         super().__init__(device)
         self.args = args
@@ -49,9 +50,6 @@ class TextDetector(PredictBase):
         self.det_onnx_session = self.get_onnx_session(args.det_model_dir)
         self.det_input_name = self.get_input_name(self.det_onnx_session)
         self.det_output_name = self.get_output_name(self.det_onnx_session)
-
-
-
 
     def order_points_clockwise(self, pts):
         rect = np.zeros((4, 2), dtype="float32")

@@ -28,6 +28,7 @@ from tool.settings import load_settings, update_settings
 
 
 class RuntimeGuiLayoutTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -786,7 +787,6 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
                 if self.window.task_thread is not None:
                     self.window.task_thread.join(2)
                 self.window._check_task_thread()
-
 
     def test_stop_request_is_scoped_to_the_current_task(self):
         self.window.scheduler.timer.stop()

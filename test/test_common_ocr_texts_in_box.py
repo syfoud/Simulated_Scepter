@@ -18,6 +18,7 @@ def row(x, text, y=10):
 
 
 class FindTextsInBoxTest(unittest.TestCase):
+
     def ts(self, rows):
         instance = My_TS.__new__(My_TS)
         instance.res = rows

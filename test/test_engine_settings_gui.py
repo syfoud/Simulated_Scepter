@@ -26,6 +26,7 @@ from tool.storage import config_path, update_module_settings
 
 
 class EngineSettingsGuiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

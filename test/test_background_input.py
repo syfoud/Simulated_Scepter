@@ -11,6 +11,7 @@ from tool.key_mouse_manager import KeyMouseManager
 
 
 class KeyLayoutTests(unittest.TestCase):
+
     def test_game_keys_used_by_kernels_are_supported(self):
         for key in ("f", "1", "f4", "v", "space", "enter", "esc", "shiftleft", "ctrlright"):
             self.assertTrue(BackgroundKeyboard.supports(key), key)
@@ -33,6 +34,7 @@ class KeyLayoutTests(unittest.TestCase):
 
 
 class BackgroundKeyboardTests(unittest.TestCase):
+
     def setUp(self):
         self.post = self.enterContext(patch("tool.background_input.win32gui.PostMessage"))
         self.foreground = self.enterContext(
@@ -155,6 +157,7 @@ class BackgroundMessageDeliveryTests(unittest.TestCase):
 
 
 class KeyMouseManagerRoutingTests(unittest.TestCase):
+
     def setUp(self):
         self.manager = KeyMouseManager()
         self.manager.set_screen_params(1920, 1080, 1920, 1080)

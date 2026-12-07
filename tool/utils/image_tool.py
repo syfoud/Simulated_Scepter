@@ -132,8 +132,6 @@ def load_all_images_from_directory(directory_path: str = None) -> dict[str, bool
     return results
 
 
-
-
 def find_image_in_folder(folder_path: str, image_identifier: str, search_subfolders: bool = False) -> np.ndarray | None:
     """
     在指定文件夹的内存缓存中查找图像
@@ -226,8 +224,6 @@ def find_image_in_folder(folder_path: str, image_identifier: str, search_subfold
     warning_msg += f"中未找到图像: {image_identifier}"
     CUS_LOGGER.warning(warning_msg)
     return None
-
-
 
 
 def find_image_by_name(image_identifier: str) -> np.ndarray | None:
@@ -403,9 +399,6 @@ def _load_image_from_disk(image_identifier: str) -> np.ndarray | None:
             CUS_LOGGER.error(f"加载图像记忆切片时出错 {file_path}: {str(e)}")
 
     return None
-
-
-
 
 
 def clear_image_cache():

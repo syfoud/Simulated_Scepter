@@ -245,6 +245,7 @@ class DBPostProcess:
 
 
 class DistillationDBPostProcess:
+
     def __init__(self,
                  model_name=["student"],
                  key=None,

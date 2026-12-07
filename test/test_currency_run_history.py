@@ -9,6 +9,7 @@ from core.currency.run_history import (
 
 
 class FakeClock:
+
     def __init__(self, current: float = 0):
         self.current = current
 
@@ -17,6 +18,7 @@ class FakeClock:
 
 
 class CurrencyRunHistoryTests(unittest.TestCase):
+
     def create_history(self, directory: str, clock: FakeClock) -> CurrencyRunHistory:
         return CurrencyRunHistory(Path(directory) / "currency_count.txt", clock)
 
@@ -99,6 +101,7 @@ class CurrencyRunHistoryTests(unittest.TestCase):
 
 
 class NewlyUnlockedInvestmentTests(unittest.TestCase):
+
     def test_returns_selected_text_when_icon_is_present(self):
         self.assertEqual(
             get_newly_unlocked_investment(

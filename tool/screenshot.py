@@ -59,6 +59,7 @@ def _bitmap_info(width, height):
 
 lock = Lock()
 class Screen:
+
     def __init__(self,w=1920,h=1080):
         self.gdi = ctypes.WinDLL("gdi32")
         self.srcdc  = ctypes.WinDLL("user32").GetWindowDC(0)

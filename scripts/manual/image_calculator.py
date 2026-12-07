@@ -13,6 +13,7 @@ PROJECT_ROOT = ensure_project_root()
 
 
 class ImageCalculator(QWidget):
+
     def __init__(self):
         super().__init__()
         self.initUI()

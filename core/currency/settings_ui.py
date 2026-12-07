@@ -14,6 +14,7 @@ from tool.storage import config_path, resource_path
 
 
 class SettingsDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("货币战争配置", parent)
         self.path = config_path(__file__)
@@ -114,6 +115,7 @@ class SettingsDialog(BaseDialog):
             "max_runs": ui.Currency_max_runs_spin.value(),
             "gather_mode": ui.Currency_gather_mode_checkbox.isChecked(),
         }, path=self.path)
+
     def open_strategy_targets(self):
         """目标策略：勾选后优先选它们，并据此推算退出位面。"""
         dialog = StrategySelectDialog(

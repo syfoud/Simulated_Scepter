@@ -18,11 +18,13 @@ from tool.mask import union_boxes  # noqa: E402
 
 
 class UnionBoxesTest(unittest.TestCase):
+
     def test_boxes_are_merged_into_one_outer_frame(self):
         self.assertEqual(union_boxes([[10, 20, 30, 40], [5, 25, 50, 35]]), [5, 20, 50, 40])
 
 
 class PublishMatchTest(unittest.TestCase):
+
     def setUp(self):
         self.received = []
 
@@ -117,6 +119,7 @@ class MatchActionsPublishTest(unittest.TestCase):
 
 
 class DebugOverlayTest(unittest.TestCase):
+
     def setUp(self):
         QApplication.instance() or QApplication([])
         self.enterContext(patch("tool.debug_overlay.find_game_window", return_value=None))

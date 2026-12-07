@@ -77,6 +77,7 @@ class FingerSnap(AnyFateUniverse):
 
         with open(event_finger_snap, encoding="utf-8", errors="ignore") as f:
             self.event_prior = json.load(f)["event"]
+
     def restart_recording(self):
         super().restart_recording()
         self.countdown = 15
@@ -112,6 +113,7 @@ class FingerSnap(AnyFateUniverse):
 
     def select_fate(self):
         key_mouse_manager.click_point(850, 798)
+
     def end_of_university(self):
         # 本局的开始时间与用时必须在父类之前取：父类会把 run_start_time 重置为下一局的开始时间
         elapsed = int(time.time() - self.run_start_time)
@@ -389,6 +391,7 @@ class FingerSnap(AnyFateUniverse):
             self.path.append(self.next_node)
             self.expectation_weight = advice.expected_countdown
         return True
+
     def calculated_roll(self):
         if self.nodes is None or self.plane_floor == -1 or not self.countdown_agent.ready:
             self.click_target(find_image_by_name("inmap"), 0.9, flag=False, click=True)

@@ -62,6 +62,7 @@ def make_universe(directions=(None, None), big_world=False, positions=(MATCHED_L
 
 
 class GetLocMinimapFailureTest(unittest.TestCase):
+
     def test_failure_outside_universe_warns_and_returns_false(self):
         """两次识别都失败且不在模拟宇宙中：不改缓存、返回 False、只记一条 warning。"""
         universe = make_universe(directions=[None, None], big_world=False)
@@ -146,6 +147,7 @@ class GetLocMinimapFailureTest(unittest.TestCase):
 
 
 class GetLocRelocateTest(unittest.TestCase):
+
     def test_pending_relocation_keeps_position(self):
         """连续失败达到阈值后交给预测器整图重定位；候选尚未确认时保持旧坐标与失败计数。"""
         universe = make_universe(directions=[90.0], fail_count=3, relocate_results=[(None, False)])

@@ -23,6 +23,7 @@ from tool.process_metrics import ResourceSample
 
 
 class ResourcePanelTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

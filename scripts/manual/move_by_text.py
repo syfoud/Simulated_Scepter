@@ -15,6 +15,8 @@ from core.common.runtime import set_forground
 from tool.utils.image_tool import find_image_in_folder, load_all_images_from_directory
 load_all_images_from_directory()
 event_mask = (find_image_in_folder("gray_image/",'MASK_MAP_INTERACT_BLACK') > 70)[:497]
+
+
 def get_window_rect(hwnd):
     try:
         f = ctypes.windll.dwmapi.DwmGetWindowAttribute
@@ -29,6 +31,8 @@ def get_window_rect(hwnd):
           ctypes.sizeof(rect)
           )
         return rect.left, rect.top, rect.right, rect.bottom
+
+
 def get_screen():
 
     # 获取游戏窗口信息
@@ -38,6 +42,8 @@ def get_screen():
     screen_capture = Screen()
     screen = screen_capture.grab(x0, y0)
     return screen
+
+
 def get_text_position(image):
     scr = image[:497]
     mask = np.zeros((497, scr.shape[1]), dtype=np.uint8)
@@ -77,6 +83,8 @@ def get_text_position(image):
     if len(res) == 2 and res[1][0] - res[0][0] < 150:
         res = [((res[0][0] + res[1][0]) // 2, res[0][1])]
     return res
+
+
 def draw_text_positions(image, positions):
     """
     在图像上绘制文本位置的框选结果
@@ -105,6 +113,8 @@ def draw_text_positions(image, positions):
         cv.line(result_image, (x, y-15), (x, y+15), (0, 255, 0), 2)
 
     return result_image
+
+
 def main(show):
     def is_admin():
         try:

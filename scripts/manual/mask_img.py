@@ -4,6 +4,8 @@ import cv2 as cv
 import numpy as np
 xx=1920
 yy=1080
+
+
 def get_local(x, y, size,screen, large=True):
     sx, sy = size[0] + 60 * large, size[1] + 60 * large
     bx, by = xx - int(x * xx), yy - int(y * yy)
@@ -13,6 +15,8 @@ def get_local(x, y, size,screen, large=True):
            max(0, bx - sy // 2): min(xx, bx + sy // 2),#x
            :,
            ]
+
+
 def get_end_point(sc):
     local_screen = get_local(0.4979, 0.6296, (715, 1399),sc)
     black = np.array([0, 0, 0])

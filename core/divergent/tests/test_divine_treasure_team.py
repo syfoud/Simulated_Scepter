@@ -13,6 +13,7 @@ def noisy_template(seed=0, height=14, width=27):
 
 
 class TestMatchInBox(unittest.TestCase):
+
     def setUp(self):
         self.image = np.zeros((1080, 1920, 3), np.uint8)
         self.template = noisy_template()

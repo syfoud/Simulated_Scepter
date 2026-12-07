@@ -10,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder
+
+
 def match_multiple_targets(processed_image, mode=1, threshold=0.5):
     """对一组模板在单张灰度图上做多目标匹配，并使用 cv2.dnn.NMSBoxes 进行非极大值抑制。
 
@@ -359,6 +361,7 @@ def compute_start_point_from_crop(image, mode=2, th=0.9):
         return float(cx), float(cy)
     else:
         return None
+
 
 def display_matches(image, matches, path=None, highlight_idx=None, save_path=None, wait_ms=0, font_size_override=None, alt_path=None):
     """简化可视化：绘制检测框、中心点（带索引）、路径和可选的高亮标记。

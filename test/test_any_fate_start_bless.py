@@ -19,6 +19,7 @@ CONFIRM_POINT = (948, 965)
 
 
 class SelectStartBlessTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = self.enterContext(patch("core.any_fate.engine.key_mouse_manager", Mock()))
 

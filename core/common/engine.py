@@ -16,6 +16,7 @@ from tool.utils.image_tool import find_image_by_name
 
 
 class StateKernel:
+
     def __init__(self):
         self.state = None
         self.last_state = None

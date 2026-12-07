@@ -9,6 +9,7 @@ from core.currency.settings import normalize_currency_settings
 
 
 class AffixSamplerTest(unittest.TestCase):
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.csv = os.path.join(self.temp.name, "affix_samples.csv")
@@ -49,6 +50,7 @@ class AffixSamplerTest(unittest.TestCase):
 
 
 class CurrencyAffixSettingsTest(unittest.TestCase):
+
     def test_new_fields_default(self):
         values = normalize_currency_settings({})
         self.assertEqual(values["gamemode"], "overclock")

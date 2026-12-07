@@ -40,6 +40,8 @@ class PositionPredictState:
     precise_loca: Any = None
 
     global_loca: Any = None
+
+
 def create_circular_mask(h, w, center=None, radius=None):
     # https://stackoverflow.com/questions/44865023/how-can-i-create-a-circular-mask-for-a-numpy-array
     if center is None:  # 使用图像的中心
@@ -52,6 +54,8 @@ def create_circular_mask(h, w, center=None, radius=None):
 
     mask = dist_from_center <= radius
     return mask
+
+
 def get_circle_mask(image):
     """
     Create a circle mask with the shape of given image,
@@ -65,6 +69,8 @@ def get_circle_mask(image):
         mask = (mask * 255).astype(np.uint8)
         dict_circle_mask[(w, h)] = mask
         return mask
+
+
 def map_image_preprocess(image):
     """
     在ResourceGenerate和_predict_position()中使用的共享预处理方法
@@ -79,6 +85,7 @@ def map_image_preprocess(image):
     image = cv2.GaussianBlur(image, (5, 5), 0)
     image = cv2.Canny(image, 15, 50)
     return image
+
 
 def image_center_crop(image, size):
     """
@@ -96,6 +103,8 @@ def image_center_crop(image, size):
     right, bottom = diff[0] - left, diff[1] - top
     image = image[top:-bottom, left:-right]
     return image
+
+
 def load_image(file, area=None):
     """
     Load an image like pillow and drop alpha channel.
@@ -125,6 +134,8 @@ class ImageNotSupported(Exception):
     Raised if we can't perform image calculation on this image
     """
     pass
+
+
 def cubic_find_maximum(image, precision=0.05):
     """
     使用CUBIC调整算法拟合曲面，找到最大值和位置。
@@ -141,6 +152,8 @@ def cubic_find_maximum(image, precision=0.05):
     _, sim, _, loca = cv2.minMaxLoc(image)
     loca = np.array(loca, dtype=float) * precision
     return sim, loca
+
+
 def subtract_blur(image, radius=3, negative=False):
     """
     If you care performance more than quality:
@@ -168,6 +181,8 @@ def subtract_blur(image, radius=3, negative=False):
     else:
         cv2.subtract(image, blur, dst=blur)
     return blur
+
+
 def image_size(image):
     """
     Args:
@@ -178,6 +193,8 @@ def image_size(image):
     """
     shape = image.shape
     return shape[1], shape[0]
+
+
 def limit_in(x, lower, upper):
     """
     Limit x within range (lower, upper)
@@ -191,6 +208,8 @@ def limit_in(x, lower, upper):
         int, float:
     """
     return max(min(x, upper), lower)
+
+
 def area_limit(area1, area2):
     """
     Limit an area in another area.
@@ -209,6 +228,8 @@ def area_limit(area1, area2):
         limit_in(area1[2], x_lower, x_upper),
         limit_in(area1[3], y_lower, y_upper),
     )
+
+
 def image_channel(image):
     """
     Args:
@@ -218,6 +239,8 @@ def image_channel(image):
         int: 0 for grayscale, 3 for RGB.
     """
     return image.shape[2] if len(image.shape) == 3 else 0
+
+
 def get_bbox(image, threshold=0):
     """
     获取图像中内容的边界框
@@ -277,6 +300,8 @@ def get_bbox(image, threshold=0):
     else:
         # This shouldn't happen
         raise ImageNotSupported(f'Empty bbox {(min_x, min_y, max_x, max_y)}')
+
+
 def area_pad(area, pad=10):
     """
     Inner offset an area.
@@ -290,6 +315,8 @@ def area_pad(area, pad=10):
     """
     upper_left_x, upper_left_y, bottom_right_x, bottom_right_y = area
     return upper_left_x + pad, upper_left_y + pad, bottom_right_x - pad, bottom_right_y - pad
+
+
 def color_similarity_2d(image, color):
     """
     Args:
@@ -317,6 +344,8 @@ def color_similarity_2d(image, color):
     cv2.add(positive, negative, dst=positive)
     cv2.subtract(255, positive, dst=positive)
     return positive
+
+
 def RotationRemapData():
     d = MINIMAP_RADIUS * 2
     half_d = d / 2.0
@@ -341,6 +370,8 @@ def RotationRemapData():
         mx[i, :] = half_d + radius * cos_vals
         my[i, :] = half_d + radius * sin_vals
     return mx, my
+
+
 def copy_image(src):
     """
     Equivalent to image.copy() but a little bit faster
@@ -352,6 +383,8 @@ def copy_image(src):
     dst = np.empty_like(src)
     cv2.copyTo(src, None, dst)
     return dst
+
+
 def crop(image, area, copy=True):
     """
     Crop image like pillow, when using opencv / numpy.
@@ -431,6 +464,8 @@ def crop(image, area, copy=True):
         return copy_image(image)
     else:
         return image
+
+
 def area_offset(area, offset):
     """
     Move an area.
@@ -515,6 +550,8 @@ def mask_minimap_outside(minimap, center_radius=40, outer_radius=None):
     masked_minimap = cv2.bitwise_and(minimap, minimap, mask=mask)
 
     return masked_minimap
+
+
 def detect_minimap_center(image):
     """
     通过白色圆形边缘模板匹配检测小地图中心
@@ -530,6 +567,8 @@ def detect_minimap_center(image):
     center_x = max_loc[0] + MINIMAP_RADIUS
     center_y = max_loc[1] + MINIMAP_RADIUS
     return (center_x, center_y)
+
+
 def get_minimap(image, radius, copy=False):
     """
     裁剪图像中的小地图区域
@@ -551,6 +590,8 @@ def get_minimap(image, radius, copy=False):
     area = area_offset((-radius, -radius, radius, radius), offset=MINIMAP_CENTER)
     image = crop(image, area, copy=copy)
     return image
+
+
 def convolve(arr, kernel=3):
     """
     Args:
@@ -561,6 +602,8 @@ def convolve(arr, kernel=3):
         np.ndarray:
     """
     return sum(np.roll(arr, i) * (kernel - abs(i)) // kernel for i in range(-kernel + 1, kernel))
+
+
 def peak_confidence(arr, **kwargs):
     """
     评估最高峰值的显著性
@@ -591,6 +634,8 @@ def peak_confidence(arr, **kwargs):
         highest, second = 1, 0
     confidence = (highest - second) / highest
     return confidence
+
+
 def rgb2yuv(image):
     """
     Convert RGB to YUV color space.
@@ -603,6 +648,8 @@ def rgb2yuv(image):
     """
     image = cv2.cvtColor(image, cv2.COLOR_RGB2YUV)
     return image
+
+
 def group_points(points, threshold=3):
     """
     对点集进行分组，依据点之间的曼哈顿距离是否小于阈值 threshold。
@@ -634,6 +681,8 @@ def group_points(points, threshold=3):
         points = p1[distance > threshold]
 
     return np.array(groups)
+
+
 def inrange(image, lower=0, upper=255):
     """
     获取范围内像素的坐标。
@@ -659,6 +708,8 @@ def inrange(image, lower=0, upper=255):
         # Empty result
         # IndexError: too many indices for array: array is 0-dimensional, but 3 were indexed
         return np.array([])
+
+
 def remove_border(image, radius):
     """
     将边缘像素涂黑。
@@ -674,12 +725,16 @@ def remove_border(image, radius):
     image[:radius + 1, :] = 0
 
     image[height - radius:, :] = 0
+
+
 def deal_minimap(image,is_minimap=False):
     if not is_minimap:
         image = get_minimap(image, radius=POSITION_RADIUS,copy= True)
     image = map_image_preprocess(image)
     image &= get_circle_mask(image)
     return image
+
+
 def re_get_position(position,need_int=True,re=False):
     """
     把计算用放缩坐标转换为游戏图像坐标
@@ -704,6 +759,8 @@ def re_get_position(position,need_int=True,re=False):
         if need_int:
             map_position = np.round(map_position).astype(int)
     return map_position
+
+
 def draw_circle(image, circle, points):
     """
     在图像上添加一个圆。
@@ -725,6 +782,8 @@ def draw_circle(image, circle, points):
         index = image[y + y1:y + y2, x + x1:x + x2]
         # print(index.shape)
         cv2.add(index, circle, dst=index)
+
+
 def create_circle(min_radius, max_radius):
     """
     创建一个 min_radius <= R <= max_radius 的圆。

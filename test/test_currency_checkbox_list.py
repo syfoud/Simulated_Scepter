@@ -11,6 +11,7 @@ from core.currency.checkbox_list_ui import SearchableCheckList  # noqa: E402
 
 
 class SearchableCheckListTest(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

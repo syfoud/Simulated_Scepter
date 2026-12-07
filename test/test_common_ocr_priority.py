@@ -14,6 +14,7 @@ def box(x, y):
 
 
 class FindTextPriorityTest(unittest.TestCase):
+
     def engine(self, results):
         ts = My_TS.__new__(My_TS)
         ts._ts = Mock()

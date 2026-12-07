@@ -5,6 +5,7 @@ import numpy as np
 MINIMAP_CENTER = (138, 149)
 MINIMAP_RADIUS = 93
 
+
 def detect_minimap_center_by_circle_template(image):
     """
     通过白色圆形边缘模板匹配检测小地图中心

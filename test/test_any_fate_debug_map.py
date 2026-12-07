@@ -17,6 +17,7 @@ from core.common.runtime import ScriptKernel  # noqa: E402
 
 
 class DebugMapWindowTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch.object(fate_utils, "key_mouse_manager", self.manager))

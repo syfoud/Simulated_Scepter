@@ -15,6 +15,7 @@ from tool.utils.game_window import GameWindow
 
 
 class CommonRuntimeTests(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch.object(runtime, "key_mouse_manager", self.manager))

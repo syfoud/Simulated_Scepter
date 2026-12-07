@@ -22,6 +22,7 @@ from tool.settings import load_settings, write_json  # noqa: E402
 
 
 class WindowStateStoreTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -60,6 +61,7 @@ class WindowStateStoreTests(unittest.TestCase):
 
 
 class ConsoleWindowStateTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -104,6 +106,7 @@ class ConsoleWindowStateTests(unittest.TestCase):
 
 
 class CloseEventConsoleStateTests(unittest.TestCase):
+
     def test_close_event_passes_console_persistence_flag(self):
         for persist in (True, False):
             with self.subTest(persist=persist):

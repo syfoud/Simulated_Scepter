@@ -222,6 +222,8 @@ def show_minimap(image, rotation, direction=0):
     image = cv2.line(image, position, vector(rotation), color=(255, 0, 0), thickness=1)  # 蓝线
     cv2.imshow('MinimapTracking', image)
     cv2.waitKey(0)
+
+
 def _predict_precise_position(state):
     """
     Args:
@@ -258,6 +260,7 @@ def _predict_precise_position(state):
     return state
 
 class PositionPredict:
+
     def __init__(self, position: tuple[float, float]= (0, 0)):
         self.position = position
         # 整图重定位的候选坐标与连续不一致次数，见 relocate
@@ -267,6 +270,7 @@ class PositionPredict:
         self.rotation=None
         self.direction=None
         self.scale=1.00
+
     def _predict_position(self,image, scale=1.0):
         """
         Args:
@@ -327,6 +331,7 @@ class PositionPredict:
         state.global_loca = global_loca
 
         return state
+
     def update_position(self,image,scale_list=[1.00, 1.05, 1.10, 1.15, 1.20, 1.25],update=True):
         """
         获取GIMAP上的位置，耗时约6.57ms。
@@ -448,6 +453,7 @@ class PositionPredict:
             cv2.waitKey(0)
             cv2.destroyAllWindows()
         return map_color
+
     def set_now_map(self,map_num):
         CUS_LOGGER.info(f"{FACTOR}设置当前地图为{map_num}号大地图")
         self.map_num=map_num
@@ -458,6 +464,7 @@ class PositionPredict:
         # 换图后上一张地图上的重定位候选不再适用
         self.relocate_candidate = None
         self.relocate_mismatch = 0
+
     def match_multiple_maps(self,image,show_result= False):
         """
         在多个地图中匹配最佳位置
@@ -499,6 +506,7 @@ class PositionPredict:
             CUS_LOGGER.warning(f"{FACTOR}未想起任何相似的命运抉择...（未找到匹配的大地图）")
 
         return best_match
+
     def update_minimap_data(self,image=None,rotation_minimap=None, direction_minimap=None):
         if rotation_minimap is None:
             rotation_minimap = get_minimap(image, radius=MINIMAP_RADIUS)

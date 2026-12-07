@@ -9,6 +9,7 @@ from tool.settings import load_settings, update_settings
 
 
 class OcrSettingsDialog(SettingsDialog):
+
     def __init__(self, parent=None):
         super().__init__("OCR 设备设置", parent)
         self.resize(680, 320)

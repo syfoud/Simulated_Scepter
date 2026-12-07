@@ -5,6 +5,7 @@ from core.currency.engine import SimulatedCurrency
 
 
 class CurrencyDifficultySelectionTest(unittest.TestCase):
+
     @staticmethod
     def make_currency(state="difficulty_select"):
         currency = object.__new__(SimulatedCurrency)

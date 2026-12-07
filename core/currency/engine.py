@@ -160,7 +160,6 @@ class SimulatedCurrency(RouteKernel):
             self.latched_events.discard(name)
         self._on_static_action_completed(name)
 
-
     def __init__ (self, debug):
         super ().__init__ ()
         # 普通位面选择、立即奖励和延迟奖励的状态
@@ -353,7 +352,6 @@ class SimulatedCurrency(RouteKernel):
         if not name or name in avoid:
             return False
         return name in self.strategy_targets
-
 
     def recognize_options (self, boxes, redundancy = 30):
         """对多个选项区域进行 OCR 识别，返回文字列表"""
@@ -666,7 +664,6 @@ class SimulatedCurrency(RouteKernel):
             CUS_LOGGER.warning("认不出右下角按钮（%r），本轮不点击任何位置", text)
             return 0
 
-
     def select_top_difficulty (self):
         """最高职级（A8-20）：有「返回最高职级」就点它切过去，没有说明已经是。"""
         # 「返回最高职级」按钮
@@ -783,7 +780,6 @@ class SimulatedCurrency(RouteKernel):
     def auto_battle(self):
         # 需要打开自动战斗
         key_mouse_manager.press("V")
-
 
     def select_envir (self):
         CUS_LOGGER.info ("=== 进入投资环境选择阶段===")
@@ -1611,7 +1607,6 @@ class SimulatedCurrency(RouteKernel):
         self.update_state("exit")
         return 1
 
-
     def update_state (self, state):
         """战斗中请求退出要等这场打完。
 
@@ -1624,7 +1619,6 @@ class SimulatedCurrency(RouteKernel):
             return
         super().update_state(state)
 
-
     def handle_battle_finished(self):
         self.battle_click_attempts = 0
         if self.exit_requested:
@@ -1632,7 +1626,6 @@ class SimulatedCurrency(RouteKernel):
         else:
             self.update_state("currency_main")
         return 1
-
 
     def _on_static_action_completed(self, action_name: str) -> None:
         if action_name != RUN_END_ACTION:
@@ -1652,7 +1645,6 @@ class SimulatedCurrency(RouteKernel):
             CUS_LOGGER.warning("未找到本局开始记录，跳过货币战争对局统计")
         else:
             CUS_LOGGER.info(f"货币战争对局记录完成：{record}")
-
 
     def on_stop(self):
         CUS_LOGGER.info("终止任务")
@@ -1832,7 +1824,6 @@ class SimulatedCurrency(RouteKernel):
         CUS_LOGGER.info("主角已选择（本局第 %d 次）", self.protagonist_picks)
         return 1
 
-
     def option_confirmed (self):
         """选项被点中后，右侧会出现「确认」按钮；用它判断这一下有没有点中。"""
         try:
@@ -1889,7 +1880,6 @@ class SimulatedCurrency(RouteKernel):
         ])
         key_mouse_manager.wait()
         return 1
-
 
     def auto_clear_target (self, chosen):
         """刷到并选中目标策略后取消它的勾选。
@@ -2051,7 +2041,6 @@ class SimulatedCurrency(RouteKernel):
         self.update_state("exit")
         return True
 
-
     def choose_hack_effect (self):
         """银狼的「骇入效果」面板：选右侧那张卡，再点确认选择。
 
@@ -2084,7 +2073,6 @@ class SimulatedCurrency(RouteKernel):
         key_mouse_manager.wait()
         CUS_LOGGER.info("骇入效果已选择")
         return 1
-
 
     def choose_clara_enhance (self):
         """克拉拉的「机心巧匠」面板：任选一个强化效果，再点「确认选择」。
@@ -2121,7 +2109,6 @@ class SimulatedCurrency(RouteKernel):
         CUS_LOGGER.info("强化效果已选择")
         return 1
 
-
     def choose_dragon_enhance (self):
         """龙丹的「双龙吟」面板：任选一个羁绊，再点「确认选择」。
 
@@ -2157,7 +2144,6 @@ class SimulatedCurrency(RouteKernel):
         CUS_LOGGER.info("羁绊效果已选择")
         return 1
 
-
     def close_black_market (self):
         """翡翠的「黑市主理人」面板：不买任何东西，按 ESC 关掉并确认真的关了。"""
         key_mouse_manager.press("esc")
@@ -2171,7 +2157,6 @@ class SimulatedCurrency(RouteKernel):
             return 0
         CUS_LOGGER.info("「黑市主理人」面板已关闭")
         return 1
-
 
     def choose_ranger_hero (self):
         """「巡海游侠」任命面板：任选一名角色，再点「确认选择」。
@@ -2207,7 +2192,6 @@ class SimulatedCurrency(RouteKernel):
         CUS_LOGGER.info("巡海游侠任命完成")
         return 1
 
-
     def choose_beast_chimera (self):
         """「奇兽花园」面板：任选一只奇美拉，再点「确认选择」。
 
@@ -2241,7 +2225,6 @@ class SimulatedCurrency(RouteKernel):
         key_mouse_manager.wait()
         CUS_LOGGER.info("奇美拉已选择")
         return 1
-
 
     def choose_master (self):
         """「从师」面板：任选一名角色作为师父，再点「确认选择」。

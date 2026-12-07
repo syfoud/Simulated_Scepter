@@ -17,6 +17,7 @@ from tool.storage import (
 
 
 class SettingsDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("弹指一挥配置", parent)
         shared = runtime_config.load_runtime_settings()

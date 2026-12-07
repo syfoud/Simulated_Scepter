@@ -22,6 +22,7 @@ def row(x, text, width=60):
 
 
 class AnyFateOcrTest(unittest.TestCase):
+
     def test_kernel_creates_any_fate_ocr(self):
         ts = AnyFateUniverse.create_ts(Mock())
 

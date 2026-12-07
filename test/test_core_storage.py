@@ -18,6 +18,7 @@ from tool.storage import (
 
 
 class CoreStorageTests(unittest.TestCase):
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)

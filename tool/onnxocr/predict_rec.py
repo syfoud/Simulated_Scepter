@@ -9,6 +9,7 @@ from .rec_postprocess import CTCLabelDecode
 
 
 class TextRecognizer(PredictBase):
+
     def __init__(self, args, device):
         super().__init__(device)
         self.rec_image_shape = [int(v) for v in args.rec_image_shape.split(",")]
@@ -20,7 +21,6 @@ class TextRecognizer(PredictBase):
         self.rec_onnx_session = self.get_onnx_session(args.rec_model_dir)
         self.rec_input_name = self.get_input_name(self.rec_onnx_session)
         self.rec_output_name = self.get_output_name(self.rec_onnx_session)
-
 
     def resize_norm_img(self, img, max_wh_ratio):
         imgC, imgH, imgW = self.rec_image_shape

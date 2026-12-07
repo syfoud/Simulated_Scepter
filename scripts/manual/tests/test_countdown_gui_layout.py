@@ -28,6 +28,7 @@ import core.finger_snap.countdown_evaluator as backend
 
 
 class CountdownGuiBoundaryTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

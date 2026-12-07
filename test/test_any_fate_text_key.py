@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FateDataTest(unittest.TestCase):
+
     def test_fates_keep_the_game_order(self):
         self.assertEqual(len(FATES), 9)
         self.assertEqual(
@@ -45,6 +46,7 @@ class FateDataTest(unittest.TestCase):
 
 
 class TextKeysTest(unittest.TestCase):
+
     def test_prior_bless_starts_with_the_shared_prefix_then_the_fate_list(self):
         for index, fate in enumerate(FATES):
             with self.subTest(fate=fate):
@@ -73,6 +75,7 @@ class TextKeysTest(unittest.TestCase):
 
 
 class StaticConfigSourceTest(unittest.TestCase):
+
     def test_text_key_does_not_read_module_config_any_more(self):
         """数据改为静态常量后不再依赖 module.ini / default.json 的 prior/secondary_fate。"""
         source = (ROOT / "core" / "any_fate" / "text_key.py").read_text(encoding="utf-8")

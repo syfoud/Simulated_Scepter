@@ -95,6 +95,7 @@ class _StubConfirmEngine(AnyFateUniverse):
 
 
 class ConfirmYesTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch("core.any_fate.engine.key_mouse_manager", self.manager))

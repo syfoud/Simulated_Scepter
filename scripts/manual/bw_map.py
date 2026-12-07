@@ -19,6 +19,8 @@ MINIMAP_RADIUS = 93
 #(138,149)精准中心点
 xx=1920
 yy=1080
+
+
 def get_local(x, y, size,screen, large=True):
     sx, sy = size[0] + 60 * large, size[1] + 60 * large
     bx, by = xx - int(x * xx), yy - int(y * yy)

@@ -141,6 +141,7 @@ def analysis_patches(clock=None, max_weight_path=None):
 
 
 class MapReadyTest(unittest.TestCase):
+
     def patch_analysis(self, clock=None):
         """打桩识图、建图与时钟，返回（识图桩，日志桩）。"""
         for patcher in analysis_patches(clock):

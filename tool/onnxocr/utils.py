@@ -14,6 +14,7 @@ if os.path.basename(current_dir) == '_internal':
 else:
     abspath = current_dir + '/'
 
+
 def get_rotate_crop_image(img, points):
     '''
     img_height, img_width = img.shape[0:2]
@@ -47,6 +48,7 @@ def get_rotate_crop_image(img, points):
     if dst_img_height * 1.0 / dst_img_width >= 1.5:
         dst_img = np.rot90(dst_img)
     return dst_img
+
 
 def get_minarea_rect_crop(img, points):
     bounding_box = cv2.minAreaRect(np.array(points).astype(np.int32))
@@ -82,6 +84,7 @@ def resize_img(img, input_size=600):
     img = cv2.resize(img, None, None, fx=im_scale, fy=im_scale)
     return img
 
+
 def str_count(s):
     """
     Count the number of Chinese characters,
@@ -104,6 +107,7 @@ def str_count(s):
         else:
             count_pu += 1
     return s_len - math.ceil(en_dg_count / 2)
+
 
 def text_visual(texts,
                 scores,
@@ -180,6 +184,7 @@ def text_visual(texts,
         blank_img = np.concatenate(txt_img_list, axis=1)
     return np.array(blank_img)
 
+
 def draw_ocr(image,
              boxes,
              txts=None,
@@ -220,6 +225,7 @@ def draw_ocr(image,
         return img
     return image
 
+
 def base64_to_cv2(b64str):
     import base64
     data = base64.b64decode(b64str.encode('utf8'))
@@ -227,8 +233,10 @@ def base64_to_cv2(b64str):
     data = cv2.imdecode(data, cv2.IMREAD_COLOR)
     return data
 
+
 def str2bool(v):
     return v.lower() in ("true", "t", "1")
+
 
 def infer_args():
     parser = argparse.ArgumentParser()

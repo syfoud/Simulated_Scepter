@@ -8,6 +8,7 @@ from tool.action_script import run_script
 
 
 class StateKernelTests(unittest.TestCase):
+
     def setUp(self):
         self.kernel = StateKernel()
         self.kernel.get_screen = Mock(return_value=255)

@@ -9,6 +9,7 @@ def get_logger():
 
 
 class ThreadWithException(threading.Thread):
+
     def __init__(self, target, kwargs=None, name="My Thread", is_print=True, daemon=True):
         """
         重写的python threading线程方法.

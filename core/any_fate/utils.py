@@ -186,7 +186,6 @@ class FateUtils(RouteKernel):
 
     # example: self.wait_fig(lambda:self.check("strange",112,56), 1.4)
 
-
     def get_end_point(self, mask=0,device=0):
         self.get_screen()
         local_screen = self.get_local(964, 400, (715, 1399))
@@ -265,7 +264,6 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.wait()
         return 1
 
-
     def get_blank_state(self, save_debug_dir=None):
         local_screen = correct_rotation(get_minimap(self.screen, radius=MINIMAP_RADIUS, copy=True), center_radius=90)
         #作用是筛选掉蓝色，但会意外筛去一些颜色
@@ -296,7 +294,6 @@ class FateUtils(RouteKernel):
                 fp.write("dilate_kernel = 5x5, iterations=1\n")
 
         return non_black_pixels
-
 
     def good_f(self,run=True):
         """
@@ -392,6 +389,7 @@ class FateUtils(RouteKernel):
             return True
         else:
             return False
+
     def move_to_event(self,threshold = 0.85,rest=False):
         self.get_screen()
         if not self.is_run():
@@ -423,6 +421,7 @@ class FateUtils(RouteKernel):
             return True
         else:
             return False
+
     def move_to_shop(self,threshold = 0.925):
         self.get_screen()
         if not self.is_run():
@@ -519,6 +518,7 @@ class FateUtils(RouteKernel):
         self.mini_state=1
         # 换图后旧地图上的失败计数不再适用
         self.minimap_fail_count = 0
+
     def nof(self,must_be=None):
         """
         检查当前没有f交互
@@ -569,6 +569,7 @@ class FateUtils(RouteKernel):
         else:
             CUS_LOGGER.warning('……那我偏偏，绝不顺从……')
         return ava
+
     def update_direction_data(self,mode=None,target=None):
         self.rotation, d = self.pos_predictor.update_minimap_data(self.screen)
         if d is None:
@@ -704,7 +705,6 @@ class FateUtils(RouteKernel):
 
     # 寻路函数
 
-
     def cut_map(self, pos, map):
         """
         [左上x,左上y,右下x,右下y]
@@ -719,7 +719,6 @@ class FateUtils(RouteKernel):
         self.cut_pos=np.array(self.cut_pos, dtype=np.float64)
         self.cut_pos= np.round(self.cut_pos).astype(int)
         CUS_LOGGER.debug(f"裁剪地图范围{self.cut_pos}")
-
 
     def get_loc(self, fresh=True):
         """
@@ -768,7 +767,6 @@ class FateUtils(RouteKernel):
         CUS_LOGGER.debug(f"获取到新坐标{self.now_loc}")
         return True
 
-
     def write_map(self, map, map_num):
         """
         写入地图
@@ -799,7 +797,6 @@ class FateUtils(RouteKernel):
         self.floor+=1
         self.floor_change = True
 
-
     def is_run(self,check=True):
         if check:
             if not self.check("big_world",1875.5,332.5, threshold=0.98, fresh=True, pad=1):
@@ -818,6 +815,7 @@ class FateUtils(RouteKernel):
         self.debug_map = deepcopy(get_minimap(self.get_screen(), radius=MINIMAP_RADIUS))
         if self.pos_map is not None:
             self.pos_map=None
+
     def auto_update_map(self):
         if self.has_update:
             return
@@ -827,6 +825,7 @@ class FateUtils(RouteKernel):
             self.update_debug_map()
             time.sleep(2)
         self.has_update=False
+
     def get_event_only_minimap(self):
         """
         self.mini_state 含义
@@ -982,6 +981,7 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.wait()
             key_mouse_manager.click_point(960, 540)
             self.should_update_map = False
+
     def get_rest_only_minimap(self):
         """
         self.mini_state 含义
@@ -1149,6 +1149,7 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.wait()
             key_mouse_manager.click_point(960, 540)
             self.should_update_map = False
+
     def get_shop_only_minimap(self):
         """
         self.mini_state 含义
@@ -1316,6 +1317,7 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.wait()
             key_mouse_manager.click_point(960, 540)
             self.should_update_map = False
+
     def get_path_only_minimap(self,fixed=False):
         """
         self.mini_state 含义
@@ -1512,6 +1514,7 @@ class FateUtils(RouteKernel):
                 key_mouse_manager.wait()
             key_mouse_manager.click_point(960, 540)
             self.should_update_map = False
+
     def move_direct_to_text(self):
         find=False
         self.moving_direct = True
@@ -1531,6 +1534,7 @@ class FateUtils(RouteKernel):
         if not find:
             CUS_LOGGER.debug("旋转一周未检测到文字")
         return find
+
     def use_e(self,face=False,fixed=False):
         if not fixed:
             if self.quan:
@@ -1556,7 +1560,6 @@ class FateUtils(RouteKernel):
         else:
             key_mouse_manager.click_point(960, 540)
             key_mouse_manager.wait()
-
 
     def get_path_with_big_map(self,fixed=False):
         """

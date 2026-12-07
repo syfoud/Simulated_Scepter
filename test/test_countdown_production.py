@@ -45,6 +45,7 @@ def linear_map():
 
 
 class CountdownProductionTests(unittest.TestCase):
+
     def setUp(self):
         self.agent = CountdownDecisionAgent(MCConfig(
             control_rollouts=120, evaluation_rollouts=120,

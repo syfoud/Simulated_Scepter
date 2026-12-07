@@ -37,6 +37,7 @@ def detect_minimap_center(image):
     print("minimap center:", center_x, center_y)
     return (center_x, center_y)
 
+
 def get_minimap(image, radius, copy=False, rotation=False, center_radius=80):
     """
     裁剪图像中的小地图区域
@@ -84,6 +85,8 @@ def get_minimap(image, radius, copy=False, rotation=False, center_radius=80):
         # 掩膜掩盖非中心区域避免遇敌红色圈干扰敌人追踪
         image = mask_minimap_center(image, center_radius=center_radius)
     return image
+
+
 def update_rotation(or_image=None,minimap=None):
     """
     获取角色方向，耗时约0.66ms。
@@ -189,6 +192,7 @@ def update_rotation(or_image=None,minimap=None):
 
     return degree
 
+
 def update_direction(or_image=None, minimap=None):
     """
     获取角色方向，耗时约0.64ms。
@@ -251,6 +255,8 @@ def update_direction(or_image=None, minimap=None):
     direction = round(precise_loca % 360, 1)
     print('direction:', direction, 'confidence:', direction_similarity)
     return direction
+
+
 def get_now_direct(loc_scr):
     """
         计算小地图中蓝色箭头的角度，以正上为0度，逆时针增加
@@ -291,6 +297,8 @@ def get_now_direct(loc_scr):
     # cv2.waitKey(0)
     print(f"角度：{ang}行：{best_row}列：{best_col}")
     return -ang
+
+
 def show_minimap(image,rotation,direction=0):
     # image = cv2.cvtColor(self.assets_floor, cv2.COLOR_RGB2BGR)
     # direction=direction%360
@@ -308,6 +316,7 @@ def show_minimap(image,rotation,direction=0):
     cv2.imshow('MinimapTracking', image)
     cv2.waitKey(0)
 
+
 def update_minimap_data(image=None,rotation_minimap=None, direction_minimap=None):
     if rotation_minimap is None:
         rotation_minimap = get_minimap(image, radius=MINIMAP_RADIUS,copy=True)
@@ -316,6 +325,8 @@ def update_minimap_data(image=None,rotation_minimap=None, direction_minimap=None
     rotation = update_rotation(minimap=rotation_minimap)
     direction=update_direction(minimap=direction_minimap)
     return rotation, direction
+
+
 def analyze_red(img):
     red = [115, 100, 200]#[207,96,102] [232,46,46]
     minimap_img = get_minimap(img, radius=MINIMAP_RADIUS, copy=True)
@@ -356,6 +367,7 @@ def analyze_red(img):
     
     print(rd)
 
+
 def rotate_minimap(minimap, angle):
     """
     以(93,93)为中心旋转小地图
@@ -382,6 +394,7 @@ def rotate_minimap(minimap, angle):
                                      borderValue=(0, 0, 0))  # 使用黑色填充边界
     
     return rotated_minimap
+
 
 def mask_minimap_center(minimap, center_radius=40):
     """
@@ -410,6 +423,7 @@ def mask_minimap_center(minimap, center_radius=40):
     masked_minimap = cv2.bitwise_and(minimap, minimap, mask=mask)
     
     return masked_minimap
+
 
 def mask_minimap_outside(minimap, center_radius=40, outer_radius=None):
     """
@@ -491,6 +505,7 @@ def subtract_rotated_texture(image_path, zero_degree_texture_path):
     
     return background_diff
 
+
 def test_mask_minimap_center(image_path, center_radius=40):
     """
     测试函数：传入完整图片，提取小地图，应用中心区域掩码，并保存结果
@@ -530,6 +545,7 @@ def test_mask_minimap_center(image_path, center_radius=40):
         print(f"中心区域掩码小地图保存失败: {output_path}")
     
     return masked_minimap
+
 
 def test_mask_minimap_outside(image_path):
     """

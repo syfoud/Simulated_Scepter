@@ -89,6 +89,7 @@ class SampleView(QGraphicsView):
 
 
 class TriggerSample(QDialog):
+
     def __init__(self, sample, recognize, parent=None, *, event_name=""):
         super().__init__(parent)
         uic.loadUi(str(Path(PATHS["ui"]) / "TriggerSample.ui"), self)

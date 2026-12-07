@@ -6,6 +6,7 @@ from tool.log import CUS_LOGGER
 
 
 class PredictBase:
+
     def __init__(self, device):
         self.device = device
 

@@ -6,6 +6,7 @@ from core.currency.textmatch import best_match, normalize, similar
 
 
 class TextMatchTests(unittest.TestCase):
+
     def test_normalize_strips_separators(self):
         self.assertEqual(normalize("银•金•彩"), "银金彩")
         self.assertEqual(normalize(" 银 · 金 彩 "), "银金彩")

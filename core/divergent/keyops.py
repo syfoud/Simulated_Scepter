@@ -15,6 +15,7 @@ def keyUp(x):
 
 
 class KeyController:
+
     def __init__(self, father):
         self.events = []
         self.fff = 0

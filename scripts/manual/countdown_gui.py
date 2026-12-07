@@ -378,6 +378,7 @@ def _spin(minimum, maximum, value, step=1):
 
 
 class MainWindow(QMainWindow):
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle("倒计时最大化模拟器 — 纯 MC 当前状态控制")

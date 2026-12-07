@@ -204,10 +204,12 @@ class LogEmitter(QObject):
 
 log_emitter = LogEmitter()
 
+
 def set_debug(my_logger, debug: bool = False):
     my_logger.setLevel(DEBUG if debug else INFO)
 
 class UILogHandler(StreamHandler):
+
     def __init__(self):
         super().__init__()
         self.setFormatter(logging.Formatter('%(levelname)s - %(message)s'))
@@ -238,6 +240,7 @@ class KeywordFilter(logging.Filter):
 
 class PrintToFileLogger:
     """专门用于处理print输出并同时写入日志文件和原始输出的类"""
+
     def __init__(self, original_stdout):
         self.original_stdout = original_stdout
         self.linebuf = ''
@@ -384,6 +387,7 @@ class CusLogger(logging.Logger):
         console_formatter = colorlog.ColoredFormatter('%(log_color)s%(asctime)s - %(levelname)s - %(message)s')
 
         class ConsoleOnlyHandler(logging.Handler):
+
             def __init__(self, original_stdout):
                 super().__init__()
                 self.original_stdout = original_stdout

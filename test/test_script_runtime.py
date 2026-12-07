@@ -120,6 +120,7 @@ def script_fixture(kernel_id, path):
 
 
 class ScriptRuntimeTests(unittest.TestCase):
+
     def test_business_start_route_and_normal_advance_big_world_to_navigation_and_battle(self):
         with tempfile.TemporaryDirectory() as temporary, \
                 patch("tool.action_script.stop_requested", return_value=False):

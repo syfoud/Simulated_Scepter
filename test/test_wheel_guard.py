@@ -74,6 +74,7 @@ class WheelWindow(QWidget):
 
 
 class WheelGuardTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication(sys.argv)

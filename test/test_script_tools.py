@@ -29,6 +29,7 @@ from tool.utils import image_tool
 
 
 class ScriptToolsTests(unittest.TestCase):
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
@@ -260,6 +261,7 @@ class ScriptToolsTests(unittest.TestCase):
 
 
 class ScriptToolsGuiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

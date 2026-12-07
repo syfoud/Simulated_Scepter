@@ -27,6 +27,7 @@ def make_ring_mask(size=140, center=(70, 70), radius=30, thickness=2):
 
 
 class RingCoverageTest(unittest.TestCase):
+
     def test_full_ring_is_covered(self):
         mask = make_ring_mask()
         self.assertGreater(aim._ring_coverage(mask, (70, 70), 30), 0.9)
@@ -49,6 +50,7 @@ class RingCoverageTest(unittest.TestCase):
 
 
 class CenterRednessTest(unittest.TestCase):
+
     def test_red_center(self):
         redness = np.zeros((120, 120), dtype=np.int16)
         redness[50:71, 50:71] = 120
@@ -60,6 +62,7 @@ class CenterRednessTest(unittest.TestCase):
 
 
 class CenterYellownessTest(unittest.TestCase):
+
     def test_gold_center_is_yellow(self):
         yellowness = np.full((120, 120), 80, dtype=np.int16)
         self.assertGreaterEqual(aim._center_yellowness(yellowness, (60, 60), 40), 30)
@@ -70,6 +73,7 @@ class CenterYellownessTest(unittest.TestCase):
 
 
 class SceneryRejectTest(unittest.TestCase):
+
     def test_horizontal_red_bar_is_rejected(self):
         glow = np.zeros((401, 401), dtype=np.uint8)
         glow[195:206, 0:400] = 255
@@ -82,6 +86,7 @@ class SceneryRejectTest(unittest.TestCase):
 
 
 class HoughCropTest(unittest.TestCase):
+
     def test_circle_is_mapped_back_to_full_frame(self):
         white = np.zeros((300, 300), dtype=np.uint8)
         fake = np.array([[[110.0, 110.0, 30.0]]], dtype=np.float32)
@@ -97,6 +102,7 @@ class HoughCropTest(unittest.TestCase):
 
 
 class ParallelPredictTest(unittest.TestCase):
+
     def test_main_hit_takes_priority(self):
         main_result = ({"enemy": (10, 20), "item": None}, None, None)
         with patch.object(aim, "_predict_main", return_value=main_result), \

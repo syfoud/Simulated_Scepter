@@ -19,6 +19,7 @@ class PythonController(backend.MonteCarloController):
 
 
 class NativeCountdownTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         if load_library() is None:

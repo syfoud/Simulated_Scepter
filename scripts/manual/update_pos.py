@@ -41,6 +41,8 @@ class PositionPredictState:
     precise_loca: Any = None
 
     global_loca: Any = None
+
+
 def create_circular_mask(h, w, center=None, radius=None):
     # https://stackoverflow.com/questions/44865023/how-can-i-create-a-circular-mask-for-a-numpy-array
     if center is None:  # 使用图像的中心
@@ -53,6 +55,8 @@ def create_circular_mask(h, w, center=None, radius=None):
 
     mask = dist_from_center <= radius
     return mask
+
+
 def get_circle_mask(image):
     """
     Create a circle mask with the shape of given image,
@@ -66,6 +70,8 @@ def get_circle_mask(image):
         mask = (mask * 255).astype(np.uint8)
         dict_circle_mask[(w, h)] = mask
         return mask
+
+
 def map_image_preprocess(image):
     """
     在ResourceGenerate和_predict_position()中使用的共享预处理方法
@@ -80,6 +86,7 @@ def map_image_preprocess(image):
     image = cv2.GaussianBlur(image, (5, 5), 0)
     image = cv2.Canny(image, 15, 50)
     return image
+
 
 def image_center_crop(image, size):
     """
@@ -97,6 +104,8 @@ def image_center_crop(image, size):
     right, bottom = diff[0] - left, diff[1] - top
     image = image[top:-bottom, left:-right]
     return image
+
+
 def _predict_precise_position(state):
     """
     Args:
@@ -217,6 +226,8 @@ def _predict_position(image, scale=1.0):
     state.global_loca = global_loca
 
     return state
+
+
 def update_position(image,scale_list=[1.00, 1.05, 1.10, 1.15, 1.20, 1.25]):
     """
     获取GIMAP上的位置，耗时约6.57ms。
@@ -312,6 +323,8 @@ def draw_position_on_map(position, output_path="position_on_map.png", radius=90)
     print("按任意键关闭窗口...")
     cv2.waitKey(0)
     cv2.destroyAllWindows()
+
+
 @timer
 def match_multiple_maps(image):
     """

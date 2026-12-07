@@ -169,6 +169,7 @@ def get_session(controller, context):
 
 
 class NativeSession:
+
     def __init__(self, controller, library):
         self.owner = ref(controller)
         self.library = library

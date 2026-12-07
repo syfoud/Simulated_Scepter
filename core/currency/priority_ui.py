@@ -180,6 +180,7 @@ class CurrencyPriorityListWidget(QListWidget):
 
 
 class CurrencyPriorityDialog(QDialog):
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("自定义投资环境优先级")

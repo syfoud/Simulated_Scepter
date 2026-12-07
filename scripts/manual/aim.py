@@ -154,6 +154,7 @@ class Lines:
 
         return Lines(lines, is_horizontal=self.is_horizontal)
 class Points:
+
     def __init__(self, points):
         if points is None or len(points) == 0:
             self._bool = False
@@ -272,6 +273,8 @@ def create_circle(min_radius, max_radius):
     circle[distance < min_radius] = 0
     circle[distance > max_radius] = 0
     return circle
+
+
 def draw_circle(image, circle, points):
     """
     在图像上添加一个圆。
@@ -293,6 +296,8 @@ def draw_circle(image, circle, points):
         index = image[y + y1:y + y2, x + x1:x + x2]
         # print(index.shape)
         cv2.add(index, circle, dst=index)
+
+
 def inrange(image, lower=0, upper=255):
     """
     获取范围内像素的坐标。
@@ -318,6 +323,8 @@ def inrange(image, lower=0, upper=255):
         # Empty result
         # IndexError: too many indices for array: array is 0-dimensional, but 3 were indexed
         return np.array([])
+
+
 def remove_border(image, radius):
     """
     将边缘像素涂黑。
@@ -332,6 +339,8 @@ def remove_border(image, radius):
     image[:, width - radius:] = 0
     image[:radius + 1, :] = 0
     image[height - radius:, :] = 0
+
+
 def subtract_blur(image, radius=3, negative=False):
     """
     如果您更关心性能而非质量：
@@ -359,6 +368,8 @@ def subtract_blur(image, radius=3, negative=False):
     else:
         cv2.subtract(image, blur, dst=blur)
     return blur
+
+
 def image_size(image):
     """
     Args:
@@ -369,6 +380,8 @@ def image_size(image):
     """
     shape = image.shape
     return shape[1], shape[0]
+
+
 def dict_to_kv(dictionary, allow_none=True):
     """
     Args:
@@ -379,6 +392,8 @@ def dict_to_kv(dictionary, allow_none=True):
         str: Such as `path='Scheduler.ServerUpdate', value=True`
     """
     return ', '.join([f'{k}={repr(v)}' for k, v in dictionary.items() if allow_none or v is not None])
+
+
 def image_channel(image):
     """
     Args:
@@ -388,6 +403,8 @@ def image_channel(image):
         int: 0 for grayscale, 3 for RGB.
     """
     return image.shape[2] if len(image.shape) == 3 else 0
+
+
 def load_image(file, area=None):
     """
     Load an image like pillow and drop alpha channel.
@@ -411,6 +428,8 @@ def load_image(file, area=None):
         image = cv2.cvtColor(image, cv2.COLOR_RGBA2RGB)
 
     return image
+
+
 def predict_enemy(h, v,radius_enemy,mask_interact,circle_enemy):
     min_radius, max_radius = radius_enemy
     width, height = image_size(v)
@@ -495,6 +514,8 @@ def predict_item(v,radius_item,mask_interact,circle_item):
     points_item = points
     # print(points)
     return draw_item,points_item
+
+
 def aimed_enemy(points_enemy) -> tuple[int, int] | None:
     if points_enemy is None:
         return None
@@ -507,6 +528,8 @@ def aimed_enemy(points_enemy) -> tuple[int, int] | None:
         return tuple(point)
     except IndexError:
         return None
+
+
 def aimed_item(points_item) -> tuple[int, int] | None:
     if points_item is None:
         return None

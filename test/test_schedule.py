@@ -20,6 +20,7 @@ from tool.script_files import save_script
 
 
 class ScheduleTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

@@ -33,6 +33,7 @@ class NormalizeImage:
 
 
 class DetResizeForTest:
+
     def __init__(self, **kwargs):
         super().__init__()
         self.resize_type = 0
@@ -178,6 +179,7 @@ class ToCHWImage:
 
 
 class KeepKeys:
+
     def __init__(self, keep_keys, **kwargs):
         self.keep_keys = keep_keys
 
