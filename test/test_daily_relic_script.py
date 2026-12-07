@@ -282,6 +282,22 @@ class DailyRelicScriptTests(unittest.TestCase):
             kernel.set_runs()
             self.assertEqual(self.log, [("click_point", 1, 2)], module)
 
+    def test_training_limit_follows_row_cost(self):
+        """培养目标没有固定上限：上限 = 240 / 该行消耗（10→24、30→8、40→6）。"""
+        for cost, limit in ((10, 24), (30, 8), (40, 6)):
+            kernel = self.kernel(module="training", runs=60)
+            kernel.run_cost = cost
+            kernel._digits = Mock(side_effect=[400, limit])
+            kernel.set_runs()
+            self.assertEqual(kernel.state, "次数就绪", cost)
+            kernel = self.kernel(module="training", runs=60)
+            kernel.run_cost = cost
+            kernel._find_runs_plus = Mock(return_value=(1, 2))
+            kernel._digits = Mock(side_effect=[400, limit - 1])
+            self.log.clear()
+            kernel.set_runs()
+            self.assertEqual(self.log, [("click_point", 1, 2)], cost)
+
     def test_non_relic_mode_clicks_first_enter(self):
         """培养目标没有副本清单，直接点列表里第一个「进入」。"""
         kernel = self.kernel(module="training", target=None, runs=1, state="待进入",
