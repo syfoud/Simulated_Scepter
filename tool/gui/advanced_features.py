@@ -54,7 +54,7 @@ def show_unlock_dialog(parent):
 1. **访问本项目 GitHub 仓库**
    - 项目地址：[https://github.com/syfoud/Simulated_Scepter](https://github.com/syfoud/Simulated_Scepter)
    - 若因网络问题无法进入 或 访问缓慢，查看 QQ 群（见下文）置顶群公告的“常见问题文档”以解决
-   
+
 2. **点击 Star 按钮**
    - 在页面右上角找到 ⭐ Star 按钮
    - 点击即可为项目点亮 ⭐ Star

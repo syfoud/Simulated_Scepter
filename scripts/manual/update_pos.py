@@ -330,10 +330,10 @@ def match_multiple_maps(image):
     """
     在多个地图中匹配最佳位置
     使用image_tool的缓存机制加载图像
-    
+
     Args:
         image: 输入图像
-        
+
     Returns:
         dict: 包含最佳匹配信息的字典
     """
@@ -375,7 +375,7 @@ def match_multiple_maps(image):
         draw_position_on_map(best_match['position'])
     else:
         print("未找到匹配的地图")
-    
+
     return best_match
 
 if __name__ == "__main__":

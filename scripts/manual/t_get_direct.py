@@ -27,10 +27,10 @@ def detect_minimap_center(image):
     template = np.zeros((2*MINIMAP_RADIUS, 2*MINIMAP_RADIUS), dtype=np.uint8)
     cv2.circle(template, (MINIMAP_RADIUS, MINIMAP_RADIUS), MINIMAP_RADIUS, 255, 3)
     gray_template = template
-    
+
     result = cv2.matchTemplate(image, gray_template, cv2.TM_CCOEFF_NORMED)
     _, _, _, max_loc = cv2.minMaxLoc(result)
-    
+
     # 计算实际中心坐标
     center_x = max_loc[0] + MINIMAP_RADIUS
     center_y = max_loc[1] + MINIMAP_RADIUS
@@ -344,96 +344,96 @@ def analyze_red(img):
     squared_diff_gray = np.sum(squared_diff, axis=-1).astype(np.uint8)
     cv2.imshow('Minimap Squared Diff (Grayscale)', squared_diff_gray)
     cv2.waitKey(0)
-    
+
     # 原始彩色版本（如果您还需要对比）
     cv2.imshow('Minimap Squared Diff (Color)', squared_diff)
     cv2.waitKey(0)
-    
+
     rd = np.where(np.sum((minimap_img - red) ** 2, axis=-1) <= 512)
-    
+
     # 创建一个副本用于显示
     display_img = minimap_img.copy()
-    
+
     # 检查是否有检测到的红点
     if len(rd[0]) > 0 and len(rd[1]) > 0:
         # 仅在第一个检测到的红点位置标记
         y, x = rd[0][0], rd[1][0]
         cv2.circle(display_img, (x, y), 2, (0, 255, 0), -1)  # 用绿色圆圈标记第一个红点
-    
+
     # 显示图像
     cv2.imshow('First Detected Red Point', display_img)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
-    
+
     print(rd)
 
 
 def rotate_minimap(minimap, angle):
     """
     以(93,93)为中心旋转小地图
-    
+
     Args:
         minimap: 小地图图像数组
         angle: 旋转角度（度），正数为顺时针
-        
+
     Returns:
         旋转后的小地图图像
     """
     # 获取图像尺寸
     height, width = minimap.shape[:2]
-    
+
     # 定义旋转中心
     center = (93, 93)
-    
+
     # 计算旋转矩阵
     rotation_matrix = cv2.getRotationMatrix2D(center, -angle, 1.0)  # 负号是因为OpenCV中正角度是逆时针
-    
+
     # 执行旋转
-    rotated_minimap = cv2.warpAffine(minimap, rotation_matrix, (width, height), 
-                                     flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, 
+    rotated_minimap = cv2.warpAffine(minimap, rotation_matrix, (width, height),
+                                     flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
                                      borderValue=(0, 0, 0))  # 使用黑色填充边界
-    
+
     return rotated_minimap
 
 
 def mask_minimap_center(minimap, center_radius=40):
     """
     保留小地图圆心区域，其余部分用黑色遮蔽
-    
+
     Args:
         minimap: 小地图图像数组
         center_radius: 圆心区域的半径，默认为40
-        
+
     Returns:
         处理后的小地图图像，仅保留中心圆形区域
     """
     # 获取图像尺寸
     height, width = minimap.shape[:2]
-    
+
     # 定义中心点（根据代码中的信息，小地图中心为(93,93)）
     center = (93, 93)
-    
+
     # 创建一个黑色掩码
     mask = np.zeros((height, width), dtype=np.uint8)
-    
+
     # 在掩码上绘制一个白色圆形区域
     cv2.circle(mask, center, center_radius, (255), -1)
-    
+
     # 将掩码应用到原图像
     masked_minimap = cv2.bitwise_and(minimap, minimap, mask=mask)
-    
+
     return masked_minimap
 
 
 def mask_minimap_outside(minimap, center_radius=40, outer_radius=None):
     """
     保留小地图圆环区域（环形区域），圆心和外围部分用黑色遮蔽
-    
+
     Args:
         minimap: 小地图图像数组
         center_radius: 圆心区域的半径，默认为 40
         outer_radius: 外圆半径，默认为 None（使用图像最大半径减 5）
-        
+
     Returns:
         处理后的小地图图像，仅保留圆环区域
     """
@@ -449,7 +449,7 @@ def mask_minimap_outside(minimap, center_radius=40, outer_radius=None):
     cv2.circle(mask, center, outer_radius, (255), -1)
     cv2.circle(mask, center, min(center_radius, outer_radius - 5), (0), -1)
     masked_minimap = cv2.bitwise_and(minimap, minimap, mask=mask)
-    
+
     return masked_minimap
 
 
@@ -457,11 +457,11 @@ def subtract_rotated_texture(image_path, zero_degree_texture_path):
     """
     传入一张图片，获取其minimap与其视角，然后根据其视角旋转该视角纹理图，
     然后把传入的图片的minimap旋转对应角度的视角纹理相减以获取正确的小地图背景
-    
+
     Args:
         image_path (str): 输入图片路径
         zero_degree_texture_path (str): 0度视角纹理图路径
-        
+
     Returns:
         np.ndarray: 相减后的小地图背景
     """
@@ -470,26 +470,26 @@ def subtract_rotated_texture(image_path, zero_degree_texture_path):
     if img is None:
         print(f"无法读取图片: {image_path}")
         return None
-    
+
     # 获取输入图片的小地图区域
     input_minimap = get_minimap(img, radius=MINIMAP_RADIUS)
-    
+
     # 获取输入图片的视角角度
     input_rotation = update_rotation(minimap=input_minimap)
     print(f"输入图片的视角角度为: {input_rotation}度")
-    
+
     # 读取0度视角纹理图
     zero_texture = cv2.imread(zero_degree_texture_path)
     if zero_texture is None:
         print(f"无法读取0度视角纹理图: {zero_degree_texture_path}")
         return None
-    
+
     # 根据输入图片的视角旋转0度视角纹理图
     rotated_texture = rotate_minimap(zero_texture, input_rotation)
-    
+
     # 将输入图片的小地图与旋转后的视角纹理相减
     background_diff = cv2.subtract(input_minimap, rotated_texture)
-    
+
     # 显示结果
     cv2.imshow("Minimap Background Difference", background_diff)
     cv2.waitKey(0)
@@ -502,18 +502,18 @@ def subtract_rotated_texture(image_path, zero_degree_texture_path):
         print(f"小地图背景差异图已保存至: {output_path}")
     else:
         print(f"小地图背景差异图保存失败: {output_path}")
-    
+
     return background_diff
 
 
 def test_mask_minimap_center(image_path, center_radius=40):
     """
     测试函数：传入完整图片，提取小地图，应用中心区域掩码，并保存结果
-    
+
     Args:
         image_path (str): 完整图片路径
         center_radius (int): 圆心区域的半径，默认为40
-        
+
     Returns:
         np.ndarray: 应用掩码后的小地图图像
     """
@@ -522,19 +522,19 @@ def test_mask_minimap_center(image_path, center_radius=40):
     if img is None:
         print(f"无法读取图片: {image_path}")
         return None
-    
+
     # 从小地图中提取指定半径的区域
     minimap = get_minimap(img, radius=MINIMAP_RADIUS)
-    
+
     # 应用中心区域掩码
     masked_minimap = mask_minimap_center(minimap, center_radius=center_radius)
-    
+
     # 显示结果
     cv2.imshow("Original Minimap", minimap)
     cv2.imshow("Masked Minimap Center", masked_minimap)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
-    
+
     # 保存结果
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_path = f"masked_minimap_center_{timestamp}.png"
@@ -543,18 +543,18 @@ def test_mask_minimap_center(image_path, center_radius=40):
         print(f"中心区域掩码小地图已保存至: {output_path}")
     else:
         print(f"中心区域掩码小地图保存失败: {output_path}")
-    
+
     return masked_minimap
 
 
 def test_mask_minimap_outside(image_path):
     """
     测试函数：传入完整图片，提取小地图，应用非圆心区域掩码（圆环区域），并保存结果
-    
+
     Args:
         image_path (str): 完整图片路径
         center_radius (int): 圆心区域的半径，默认为40
-        
+
     Returns:
         np.ndarray: 应用掩码后的小地图图像
     """
@@ -563,13 +563,13 @@ def test_mask_minimap_outside(image_path):
     if img is None:
         print(f"无法读取图片: {image_path}")
         return None
-    
+
     # 从小地图中提取指定半径的区域
     minimap = get_minimap(img, radius=MINIMAP_RADIUS)
-    
+
     # 应用非圆心区域掩码（圆环区域）
     masked_minimap = mask_minimap_outside(minimap, center_radius=80)
-    
+
     # 在掩码后的小地图中查找红色点 [47, 47, 232]
     red = [47, 47, 232]
     rd = np.where(
@@ -579,10 +579,10 @@ def test_mask_minimap_outside(image_path):
     cv2.imshow("Masked Minimap Outside (Ring)", masked_minimap)
     cv2.waitKey(0)
     cv2.destroyAllWindows()
-    
+
     # 打印rd结果
     print('rd:', rd)
-    
+
     # 保存结果
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_path = f"masked_minimap_outside_{timestamp}.png"
@@ -591,7 +591,7 @@ def test_mask_minimap_outside(image_path):
         print(f"圆环区域掩码小地图已保存至: {output_path}")
     else:
         print(f"圆环区域掩码小地图保存失败: {output_path}")
-    
+
     return masked_minimap
 
 if __name__ == "__main__":

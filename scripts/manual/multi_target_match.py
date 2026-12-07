@@ -219,12 +219,12 @@ def max_weight_path(nodes, edges, start_idx, x_tol=1e-6):
 
 def compute_all_max_steps(nodes, edges, start_idx):
     """一次性计算从起点到所有节点的最长路径步数（经过的边数）。
-    
+
     Args:
         nodes: build_rightward_graph 返回的节点列表
         edges: 邻接表字典 idx -> 子节点 idx 列表
         start_idx: 起点索引
-    
+
     Returns:
         steps_dict: 字典 {节点 idx: 最长步数}，无法到达的节点值为 -1
     """
@@ -274,7 +274,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             if sn['idx'] == start_idx:
                 start_center = (float(sn['cx']), float(sn['cy']))
                 break
-    
+
     best_dist = float('inf')
     for n in nodes:
         idx = n['idx']
@@ -282,7 +282,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             continue
         if n['name'] in ['head', 'boss']:
             continue
-        
+
         orig_w = float(n.get('weight', 0.0))
         if orig_w >= target_weight:
             continue
@@ -291,7 +291,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             if nm['idx'] == idx:
                 nm['weight'] = target_weight
                 break
-        
+
         new_path, new_weight, new_end_idx = max_weight_path(nodes_mod, edges, start_idx)
         delta = new_weight - baseline_weight
         k = steps.get(idx, -1)
@@ -300,7 +300,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
         else:
             # 计算期权调整后的 delta: (1-t)^k * delta
             discounted_delta = ((1 - t) ** k) * delta
-        
+
         choose = False
         if discounted_delta > best_discounted_delta:
             choose = True
@@ -317,7 +317,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             best_replace_idx = idx
             if start_center is not None:
                 best_dist = ((float(n['cx']) - start_center[0]) ** 2 + (float(n['cy']) - start_center[1]) ** 2) ** 0.5
-    
+
     return best_path, best_weight, best_end_idx, best_replace_idx, float(best_delta), float(best_discounted_delta)
 
 

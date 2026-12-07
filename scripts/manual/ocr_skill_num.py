@@ -38,7 +38,7 @@ def match_skill_numbers_in_region(or_image, threshold=0.9):
     white_region = cv2.bitwise_and(gray, gray, mask=mask)
     best_match = None
     best_score = -1
-    
+
     for template_name in ["0","1","2","3","4","5","6","7","8"]:
         template = find_image_in_folder("gray_image/num", template_name)
         res = cv2.matchTemplate(white_region, template, cv2.TM_CCOEFF_NORMED)
@@ -46,7 +46,7 @@ def match_skill_numbers_in_region(or_image, threshold=0.9):
         if max_val > best_score:
             best_score = max_val
             best_match = int(template_name)
-    
+
     return best_match if best_score >= threshold else None
 
 
