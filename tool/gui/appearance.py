@@ -1,9 +1,11 @@
 """统一桌面界面的玻璃背景、按钮反馈与应用配色。"""
 
+import os
 from pathlib import Path
 
 from PyQt5.QtCore import (
     QEasingCurve,
+    QEvent,
     QPoint,
     QPropertyAnimation,
     QRect,
@@ -26,6 +28,7 @@ from PyQt5.QtWidgets import (
     QGraphicsBlurEffect,
     QGraphicsPixmapItem,
     QGraphicsScene,
+    QLineEdit,
     QPushButton,
     QStyle,
     QStyleOptionButton,
@@ -33,6 +36,27 @@ from PyQt5.QtWidgets import (
 )
 
 from route import PATHS
+from tool.gui.ui_scale import load_ui_scale
+
+
+def enable_high_dpi():
+    """在创建 QApplication 前让整个界面跟随系统缩放。
+
+    Qt5 默认不启用高 DPI 缩放，界面按 96 DPI 的逻辑像素绘制，Windows 150%/200%
+    缩放下会显得很小。启用后布局和字号都按缩放系数放大，文字重新变得清晰可读。
+    Qt5 默认把 1.5 倍取整为 2 倍，会让 2560x1440、150% 的窗口超出屏幕，因此保留
+    真实比例。用户的界面缩放系数会再乘在系统缩放上。必须在创建 QApplication 前
+    调用，应用已存在时无法再修改。
+    """
+    if QApplication.instance() is not None:
+        return
+    # QT_SCALE_FACTOR 是系统缩放之外的全局倍率，Qt 只在创建 QApplication 时读取。
+    os.environ["QT_SCALE_FACTOR"] = f"{load_ui_scale():.2f}"
+    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
+    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+    QApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
 
 
 def apply_appearance(theme="dark"):
@@ -176,6 +200,30 @@ class GlassPanel(QWidget):
         painter.drawPath(path)
 
 
+class AutoSizeEdit(QLineEdit):
+    """宽度随文本内容变化的单行输入框，避免固定宽度裁掉数字。"""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.textChanged.connect(self.fit_text)
+        self.fit_text()
+
+    def setPlaceholderText(self, text):
+        super().setPlaceholderText(text)
+        self.fit_text()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.FontChange:
+            self.fit_text()
+
+    def fit_text(self):
+        """按当前文本或占位提示调整宽度。"""
+        # application.qss 给输入框左右各 8px 内边距、1px 边框，再留出光标位置，共 22px。
+        text = self.text() or self.placeholderText()
+        self.setFixedWidth(max(40, self.fontMetrics().horizontalAdvance(text) + 22))
+
+
 class AnimatedButton(QPushButton):
     """按需播放短暂的悬停过渡，静止时不占用动画计时器。"""
 
@@ -186,6 +234,22 @@ class AnimatedButton(QPushButton):
         self.hover_animation.setDuration(130)
         self.hover_animation.setEasingCurve(QEasingCurve.OutCubic)
         self.setCursor(Qt.PointingHandCursor)
+
+    def showEvent(self, event):
+        self.update_fit_width()
+        super().showEvent(event)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() in (QEvent.FontChange, QEvent.DynamicPropertyChange):
+            self.update_fit_width()
+
+    def update_fit_width(self):
+        """按 fitText 声明的最长文案固定宽度，切换文案时不挤动相邻控件。"""
+        text = self.property("fitText")
+        if text:
+            # qss 左右内边距与边框共 22px，再留 10px 余量。
+            self.setFixedWidth(self.fontMetrics().horizontalAdvance(text) + 32)
 
     @pyqtProperty(float)
     def hover(self):

@@ -72,7 +72,7 @@ class VideoConvertUiTests(unittest.TestCase):
 
     def test_button_text(self):
         self.assertEqual(
-            self.widget("video_convert_btn").findtext("property/string"), "转换")
+            self.widget("video_convert_btn").findtext("property[@name='text']/string"), "转换")
 
     def test_only_combo_takes_extra_width(self):
         """加宽窗口时只有 combobox 变宽，标签与按钮不动。"""

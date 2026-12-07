@@ -39,6 +39,7 @@ from tool.gui.advanced_features import show_unlock_dialog
 from tool.gui.appearance import AnimatedButton
 from tool.gui.schedule_dialog import ScheduleDialog, ScheduleTimer
 from tool.gui.script_editor import ScriptEditor
+from tool.gui.ui_scale import UI_SCALE_MAX, UI_SCALE_MIN
 from tool.log import CUS_LOGGER, log_emitter
 from tool.registry import KernelRegistry
 from tool.script_files import (
@@ -742,6 +743,7 @@ class MainWindow(QMainWindowLog):
         self._pick_timer.start()
         self.stop_btn.clicked.connect(self.stop_task)
         self.general_settings_save_btn.clicked.connect(self.save_general_config)
+        self.ui_scale_save_btn.clicked.connect(self.save_ui_scale)
         self.ocr_settings_btn.clicked.connect(self.open_ocr_settings)
         self.hotkey_save_btn.clicked.connect(self.save_hotkey_config)
         self.custom_keybinding_btn.clicked.connect(self.open_game_keybinding)
@@ -753,6 +755,12 @@ class MainWindow(QMainWindowLog):
             "抢救模式：尽可能保留更多帧，结尾有概率出现异常帧", "rescue")
 
         self.opt = data = load_settings()
+        try:
+            ui_scale = float(data.get("ui_scale", 1.0))
+        except (TypeError, ValueError):
+            ui_scale = 1.0
+        self.ui_scale_input.setRange(UI_SCALE_MIN, UI_SCALE_MAX)
+        self.ui_scale_input.setValue(ui_scale)
         self.start_game_checkbox.setChecked(data.get("start_game_on_task", False))
         self.game_path_input.setText(data.get("game_executable_path", ""))
         self.focus_reclaim_wait_input.setText(str(data.get("game_focus_reclaim_wait_seconds", 600)))
@@ -1158,6 +1166,10 @@ class MainWindow(QMainWindowLog):
         for spec in self.registry.runnable():
             self.engine_combo.addItem(spec.name, spec.id)
             self.engine_combo.setItemData(self.engine_combo.count() - 1, spec.description, Qt.ToolTipRole)
+        # 下拉框在布局里是伸缩项，默认宽度可能小于最长内核名；按内容给最小宽度，
+        # 字体/DPI 放大后也不会把名字裁掉，空间不足时由侧栏水平滚动条兜底。
+        self.engine_combo.setSizeAdjustPolicy(self.engine_combo.AdjustToContents)
+        self.engine_combo.setMinimumWidth(self.engine_combo.sizeHint().width())
         available = self.engine_combo.count() > 0
         for widget in (self.engine_combo, self.engine_settings_btn, self.test_btn, self.print_btn):
             widget.setEnabled(available)
@@ -1595,6 +1607,17 @@ class MainWindow(QMainWindowLog):
             QMessageBox.warning(self, "保存失败", f"通用设置无法保存：{error}")
             return
         QMessageBox.information(self, "提示", "通用设置已保存")
+
+
+    def save_ui_scale(self):
+        """保存界面缩放系数；Qt 只在启动时读取缩放，需重启程序生效。"""
+        value = round(self.ui_scale_input.value(), 2)
+        try:
+            self.update_settings({"ui_scale": value})
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "保存失败", f"界面缩放设置无法保存：{error}")
+            return
+        QMessageBox.information(self, "提示", "界面缩放设置已保存，重启程序后生效。")
 
 
     def save_cleanup_config(self):
