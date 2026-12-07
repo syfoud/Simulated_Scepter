@@ -7,7 +7,7 @@ import win32api
 import win32con
 
 from tool.background_input import BackgroundKeyboard
-from tool.log import CUS_LOGGER
+from tool.log import CUS_LOGGER, caller_context, find_core_caller
 from tool.thread import ThreadWithException
 
 # 程序目前仅支持 1920x1080 这一种游戏分辨率；
@@ -292,7 +292,8 @@ class KeyMouseManager:
                 break
 
             if operation != "stop" and operation is not None:
-                self._execute_operation(operation)
+                with caller_context(operation.get('_caller')):
+                    self._execute_operation(operation)
                 with self.queue_lock:
                     self.ending = True
             else:
@@ -335,8 +336,9 @@ class KeyMouseManager:
         Args:
             operation: 操作字典，包含操作类型和参数
         """
+        display = {key: value for key, value in operation.items() if key != '_caller'}
         op_type = operation['type']
-        CUS_LOGGER.debug(f"执行操作{operation}，当前队列长度{len(self.operation_queue)}")
+        CUS_LOGGER.debug(f"执行操作{display}，当前队列长度{len(self.operation_queue)}")
         if op_type in ('keyDown', 'keyUp', 'press'):
             self._key_operation(op_type, operation)
 
@@ -491,7 +493,8 @@ class KeyMouseManager:
 
             # 如果还有剩余时间，将其作为sleep操作插入队首
             if remaining > 0.01:
-                CUS_LOGGER.debug(f"强制操作{operation}，剩余睡眠时间{remaining}秒")
+                display = {key: value for key, value in operation.items() if key != '_caller'}
+                CUS_LOGGER.debug(f"强制操作{display}，剩余睡眠时间{remaining}秒")
                 sleep_operation = {
                     'type': 'sleep',
                     'duration': remaining
@@ -517,10 +520,12 @@ class KeyMouseManager:
         强制操作插到队首，并抢在可中断的 sleep 之前执行。
 
         Args:
-            operation: 操作字典，需自带 force 字段
+            operation: 操作字典，需自带 force 字段；入队时补充 _caller 供执行日志使用
         """
+        operation['_caller'] = find_core_caller()
         if operation['force']:
-            self._handle_force_operation(operation)
+            with caller_context(operation['_caller']):
+                self._handle_force_operation(operation)
         else:
             with self.queue_lock:
                 self.operation_queue.append(operation)

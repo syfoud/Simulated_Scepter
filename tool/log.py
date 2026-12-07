@@ -1,8 +1,10 @@
+import contextvars
 import io
 import logging
 import os
 import sys
 import traceback
+from contextlib import contextmanager
 from datetime import datetime
 from logging import (
     DEBUG,
@@ -18,6 +20,7 @@ from PyQt5.QtCore import QObject, pyqtSignal
 from PyQt5.QtWidgets import QApplication
 
 from route import PATHS
+from tool.gui.appearance import enable_high_dpi
 
 # 日志 UI 出口与调试模式由本模块持有，避免日志设施反向依赖业务模块。
 _ui_sink = None
@@ -89,6 +92,104 @@ def current_log_file() -> str:
         形如 log_年-月-日-时-分.txt 的文件名（测试运行时带 test_ 前缀），与 logs 目录下的实际文件同名。
     """
     return timed_log_filename()
+
+
+TOOL_DIR = Path(__file__).resolve().parent
+# pathname 到显示路径的映射只取决于项目根目录，运行期不会变化，可以直接缓存。
+_relative_path_cache = {}
+_caller_context = contextvars.ContextVar("tool_log_caller", default=None)
+
+
+def _relative_source_path(pathname: str) -> str:
+    """把源码路径转成相对项目根目录的路径，项目外路径只保留文件名。
+
+    日志里的位置需要区分不同路径下的同名文件，
+    因此统一以项目根目录为基准并改用正斜杠；虚拟环境、标准库等外部路径
+    仍然只显示文件名，避免日志里出现一长串 ``..``。
+    """
+    cached = _relative_path_cache.get(pathname)
+    if cached is not None:
+        return cached
+    if pathname.startswith("<") and pathname.endswith(">"):
+        result = pathname
+    else:
+        try:
+            relative = os.path.relpath(pathname, PATHS["root"])
+        except ValueError:
+            # Windows 下不同盘符无法计算相对路径
+            result = os.path.basename(pathname)
+        else:
+            if relative == os.pardir or relative.startswith(os.pardir + os.sep):
+                result = os.path.basename(pathname)
+            else:
+                result = relative.replace(os.sep, "/")
+    _relative_path_cache[pathname] = result
+    return result
+
+
+def _is_under(pathname: str, directory) -> bool:
+    """判断源码路径是否位于指定目录下。"""
+    pathname = os.path.normcase(os.path.abspath(pathname))
+    directory = os.path.normcase(os.path.abspath(directory))
+    try:
+        return os.path.commonpath([pathname, directory]) == directory
+    except ValueError:
+        return False
+
+
+def _find_core_caller(frame):
+    """从 frame 向上找最近的 core/ 调用位置，找不到时返回 None。"""
+    while frame is not None:
+        filename = frame.f_code.co_filename
+        if not filename.startswith("<") and _is_under(filename, PATHS["core"]):
+            return f"{_relative_source_path(filename)}:{frame.f_lineno}"
+        frame = frame.f_back
+    return None
+
+
+def find_core_caller():
+    """返回调用栈中最近的 core/ 源码位置，供工具层在入队时记录调用方。"""
+    return _find_core_caller(sys._getframe(1))
+
+
+@contextmanager
+def caller_context(caller):
+    """在 with 块内让 tool 层日志使用指定的 core 调用位置。"""
+    token = _caller_context.set(caller)
+    try:
+        yield
+    finally:
+        _caller_context.reset(token)
+
+
+class ToolCallerFilter(logging.Filter):
+    """给 tool 层日志补充 core 调用位置。
+
+    同步 warning 沿当前调用栈找最近的 core 帧；worker 线程里执行的操作没有
+    core 栈，由提交方通过 caller_context() 提供入队时记录的位置。
+    """
+
+    def filter(self, record):
+        caller = _caller_context.get()
+        if caller is None and record.levelno != logging.WARNING:
+            return True
+        if not _is_under(record.pathname, TOOL_DIR):
+            return True
+        if caller is None:
+            caller = _find_core_caller(sys._getframe(1))
+        if caller:
+            record.caller = caller
+        return True
+
+
+class CusLogFormatter(Formatter):
+    """文件日志的 Formatter：输出相对路径，并追加可选的调用者位置。"""
+
+    def format(self, record):
+        record.relpath = _relative_source_path(record.pathname)
+        caller = getattr(record, "caller", None)
+        record.caller_suffix = f"，调用者[{caller}]" if caller else ""
+        return super().format(record)
 
 
 class LogEmitter(QObject):
@@ -223,13 +324,17 @@ class CusLogger(logging.Logger):
 
         # 固定 Logger 级别为 DEBUG，让所有日志都能产生
         set_debug(self, True)
+        self.addFilter(ToolCallerFilter())
 
         # 其他原有处理器配置...
         keywords = ["property", "widget", "push", "layout"]
         keyword_filter = KeywordFilter(keywords)
 
-        logging_format = "%(levelname)s [%(asctime)s] [%(filename)s:%(lineno)d] %(message)s"
-        formatter = Formatter(logging_format)
+        logging_format = (
+            "%(levelname)s [%(asctime)s] [%(relpath)s:%(lineno)d] "
+            "%(message)s%(caller_suffix)s"
+        )
+        formatter = CusLogFormatter(logging_format)
 
         # --------- 常规日志文件处理器 ---------
 
@@ -306,6 +411,8 @@ class CusLogger(logging.Logger):
         self.critical("未捕获的严重异常发生! ", exc_info=(exc_type, exc_value, exc_traceback))
 # 保留上面的PrintToUILogger类，这里不再需要PrintCaptureLogger类
 
+# 日志模块在导入时创建 QApplication；高 DPI 缩放必须赶在此之前启用。
+enable_high_dpi()
 app = QApplication.instance() or QApplication(sys.argv)
 logging.setLoggerClass(CusLogger)
 CUS_LOGGER = logging.getLogger('my customize logger')
@@ -329,8 +436,9 @@ pyqt_file_handler = FileHandler(
     encoding="utf-8"
 )
 pyqt_file_handler.setFormatter(
-    Formatter(
-        "%(levelname)s [%(asctime)s] [%(filename)s:%(lineno)d] %(message)s"
+    CusLogFormatter(
+        "%(levelname)s [%(asctime)s] [%(relpath)s:%(lineno)d] "
+        "%(message)s%(caller_suffix)s"
     )
 )
 pyqt_logger.addHandler(pyqt_file_handler)
