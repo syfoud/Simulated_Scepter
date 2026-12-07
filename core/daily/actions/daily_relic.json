@@ -47,6 +47,22 @@
         "actions": [
             "enter_dungeon"
         ]
+    },{
+        "name": "关卡列表进入",
+        "trigger": {
+            "text": "生存索引",
+            "box": [
+                101,
+                63,
+                203,
+                99
+            ],
+            "interval": 2,
+            "condition": "待进入"
+        },
+        "actions": [
+            "enter_dungeon"
+        ]
     },
     {
         "name": "生存索引分类",
@@ -57,7 +73,8 @@
                 63,
                 203,
                 99
-            ]
+            ],
+            "interval": 2
         },
         "actions": [
             "select_category"
@@ -332,6 +349,47 @@
                     710
                 ]
             }
+        ]
+    },
+    {
+        "name": "详情页开挑战",
+        "trigger": {
+            "text": "难度",
+            "box": [
+                1100,
+                140,
+                1420,
+                215
+            ],
+            "condition": "次数就绪",
+            "interval": 2
+        },
+        "actions": [
+            {
+                "text": "挑战",
+                "box": [
+                    1450,
+                    940,
+                    1920,
+                    1040
+                ]
+            }
+        ]
+    },
+    {
+        "name": "详情页调次数",
+        "trigger": {
+            "text": "难度",
+            "box": [
+                1100,
+                140,
+                1420,
+                215
+            ],
+            "interval": 1
+        },
+        "actions": [
+            "set_runs"
         ]
     },
     {

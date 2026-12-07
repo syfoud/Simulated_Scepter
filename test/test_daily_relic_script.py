@@ -75,7 +75,7 @@ class DailyRelicScriptTests(unittest.TestCase):
             self.log.append((name,) + args)
         return recorder
 
-    def kernel(self, texts=(), photos=(), state=None, **relic):
+    def kernel(self, texts=(), photos=(), state=None, **setting):
         kernel = object.__new__(DailyKernel)
         # 跳过 ScriptKernel.__init__：测试不等待游戏窗口、不创建截图器
         kernel._stop = False
@@ -94,7 +94,7 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.action_time = 0
         kernel.list_miss = 0
         kernel.moving = False
-        kernel.relic = dict(RELIC, **relic)
+        kernel.setting = dict(RELIC, **setting)
         visible = set(photos)
         kernel.check = Mock(side_effect=lambda name, *a, **kw: name in visible)
         kernel.click_box = lambda box: self.log.append(("click_box", list(box)))
@@ -266,6 +266,30 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.set_runs()
         self.assertEqual(self.log, [("click_point", 1, 2)])
 
+    def test_non_relic_mode_clicks_first_enter(self):
+        """花萼这类模式没有副本清单，直接点列表里第一个「进入」。"""
+        kernel = self.kernel(module="calyx_gold", target="回忆之蕾", runs=1,
+                             texts=[("回忆之蕾", [900, 300, 1010, 330]),
+                                    ("10", [1300, 305, 1340, 330]),
+                                    ("进入", [1530, 300, 1585, 330])])
+        self.dispatch(kernel)
+        self.assertEqual(self.log, [("click_point", 1557, 315)])
+
+    def test_run_cost_differs_per_mode(self):
+        """每个模式单价不同：花萼 10、凝滞虚影 30、遗器本 40。"""
+        for module, cost in (("calyx_gold", 10), ("stagnant", 30), ("inner", 40)):
+            kernel = self.kernel(module=module, runs=6)
+            kernel._digits = Mock(side_effect=[100, 1])   # 100 开拓力 → 按单价能打几次
+            kernel._find_runs_plus = Mock(return_value=(1, 2))
+            self.log.clear()
+            kernel.set_runs()
+            # 次数没到目标时点一次加号；到目标就置「次数就绪」
+            expected_ready = 100 // cost <= 1
+            if expected_ready:
+                self.assertEqual(kernel.state, "次数就绪", module)
+            else:
+                self.assertEqual(self.log, [("click_point", 1, 2)], module)
+
     def test_approach_enemy_holds_key_then_attacks(self):
         """接敌是一帧一步：远则按住前进（不重复按），到位松手并点画面中心。"""
         kernel = self.kernel(texts=DUNGEON)
@@ -316,6 +340,25 @@ class DailyRelicScriptTests(unittest.TestCase):
         kernel.list_miss = 16
         with self.assertRaises(RuntimeError):
             kernel.enter_dungeon()
+
+    def test_category_not_skipped_by_menu_text(self):
+        """左菜单里的分类名不算“已在目标页”：没选到就继续点/滚。"""
+        kernel = self.kernel(module="stagnant", target="",
+                             texts=[("生存索引", [101, 62, 203, 99]),
+                                    ("饰品提取", [303, 439, 428, 471]),
+                                    ("拟造花萼 (金)", [303, 570, 505, 602]),
+                                    ("凝滞虚影", [303, 833, 429, 869])])
+        self.dispatch(kernel)
+        self.assertEqual(self.log, [("click_box", [303, 833, 429, 869])])
+
+    def test_bottom_button_is_not_taken_as_menu_item(self):
+        """「更换培养目标」在菜单下方，不能被当成「培养目标」菜单项点掉。"""
+        kernel = self.kernel(module="training",
+                             texts=[("生存索引", [101, 62, 203, 99]),
+                                    ("培养目标", [306, 301, 436, 342]),
+                                    ("更换培养目标", [391, 911, 536, 942])])
+        self.dispatch(kernel)
+        self.assertEqual(self.log, [("click_box", [306, 301, 436, 342])])
 
     def test_list_direction_follows_configured_order(self):
         """列表滚动按配置清单的顺序判断方向：目标在上面就往回滚，不无脑往下。"""

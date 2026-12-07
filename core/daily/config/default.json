@@ -2,6 +2,7 @@
     "daily_relic": {
         "module": "inner",
         "target": "虫虫来袭",
+        "scene": "",
         "support": false,
         "support_slot": 1,
         "skill_order": "",

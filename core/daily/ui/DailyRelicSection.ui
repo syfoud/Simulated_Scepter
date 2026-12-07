@@ -9,14 +9,12 @@
      <property name="text"><string>日常遗器本</string></property>
    </widget></item>
    <item><widget class="QLabel" name="hint_label">
-     <property name="text"><string>选择刷取副本与战斗参数；内圈、外圈共用一份设置，切换模式即切换副本清单。</string></property>
+     <property name="text"><string>选择要刷的模式与战斗参数；遗器本两种模式共用一份副本设置，切换模式即切换副本清单。</string></property>
      <property name="wordWrap"><bool>true</bool></property>
    </widget></item>
    <item><layout class="QHBoxLayout" name="mode_row">
      <item><widget class="QLabel" name="mode_label"><property name="text"><string>当前运行模式：</string></property></widget></item>
-     <item><widget class="QRadioButton" name="inner_radio"><property name="text"><string>内圈</string></property></widget></item>
-     <item><widget class="QRadioButton" name="outer_radio"><property name="text"><string>外圈</string></property></widget></item>
-     <item><spacer name="mode_spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QComboBox" name="mode_combo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
    </layout></item>
    <item><widget class="QGroupBox" name="target_group">
      <property name="title"><string>副本选择</string></property>
