@@ -126,6 +126,8 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         for index in range(engine.count()):
             self.assertGreaterEqual(
                 text_rect.width(), engine.fontMetrics().horizontalAdvance(engine.itemText(index)))
+        # 最小宽度按最长内核名计算，字体或 DPI 放大后布局不会把文本区压到裁切。
+        self.assertGreaterEqual(engine.minimumWidth(), engine.sizeHint().width())
 
         script = self.window.script_combo
         script.initStyleOption(option)
@@ -201,7 +203,9 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
     def test_focus_reclaim_wait_setting_is_nonnegative_integer_and_persists(self):
         wait_label = self.window.focus_reclaim_wait_label
         wait_input = self.window.focus_reclaim_wait_input
-        self.assertEqual(wait_label.text(), "游戏窗口失焦时，自动重新聚焦的等待秒数（默认600）")
+        self.assertEqual(wait_label.text(), "游戏窗口失焦后，等待")
+        self.assertEqual(self.window.focus_reclaim_wait_suffix.text(),
+                         "秒后自动重新聚焦（默认值 600）")
         self.assertEqual(wait_input.text(), "600")
         self.window.tabWidget.setCurrentWidget(self.window.AbyssTab)
         self.show_window()
@@ -209,12 +213,33 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         self.assertGreater(wait_label.width(), 0)
         self.assertLessEqual(wait_label.y() - self.window.ocr_row.geometry().bottom(), 20)
         self.assertLessEqual(abs(wait_label.geometry().center().y() - wait_input.geometry().center().y()), 1)
+        # 输入框按内容调整宽度：600 能完整显示，更长的数字继续变宽。
+        self.assertGreaterEqual(
+            wait_input.width(), wait_input.fontMetrics().horizontalAdvance("600") + 22)
+        short_width = wait_input.width()
+        wait_input.setText("12345")
+        self.app.processEvents()
+        self.assertGreater(wait_input.width(), short_width)
         wait_input.setText("123")
         with patch.object(QMessageBox, "information"):
             self.window.general_settings_save_btn.click()
 
         self.assertEqual(load_settings()["game_focus_reclaim_wait_seconds"], 123)
         self.assertIs(type(load_settings()["game_focus_reclaim_wait_seconds"]), int)
+
+    def test_ui_scale_setting_is_saved_below_cleanup(self):
+        self.window.tabWidget.setCurrentWidget(self.window.AbyssTab)
+        self.show_window()
+        layout = self.window.advanced_settings_scroll_contents.layout()
+        self.assertGreater(layout.indexOf(self.window.ui_scale_panel),
+                           layout.indexOf(self.window.cleanup_panel))
+        self.assertTrue(self.window.ui_scale_panel.isVisible())
+        self.assertAlmostEqual(self.window.ui_scale_input.value(), 1.0)
+        self.window.ui_scale_input.setValue(0.9)
+        with patch.object(QMessageBox, "information") as information:
+            self.window.ui_scale_save_btn.click()
+        self.assertEqual(load_settings()["ui_scale"], 0.9)
+        self.assertIn("重启", information.call_args.args[2])
 
     def test_empty_module_directory_disables_run_and_diagnostics(self):
         self.dispose_window()

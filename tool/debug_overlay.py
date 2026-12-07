@@ -8,12 +8,13 @@
 红框和状态名会被一起截进画面，实机测试时会对模板匹配与 OCR 造成一定干扰，因此它只用于调试观察。
 """
 
+import ctypes
 import time
 
 import win32gui
 from PyQt5.QtCore import QObject, QRect, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QPainter, QPen
-from PyQt5.QtWidgets import QWidget
+from PyQt5.QtWidgets import QApplication, QWidget
 
 from tool.log import CUS_LOGGER, debug_mode
 from tool.utils.game_window import find_game_window
@@ -45,13 +46,19 @@ def publish_match(name, box):
 def ui_client_rect(hwnd):
     """客户区在程序界面坐标系中的矩形 (左, 上, 宽, 高)。
 
-    这里不能像截图那样临时切到物理像素上下文：Qt 的窗口坐标跟随进程的 DPI 感知级别，
-    进程不感知 DPI 时系统会连尺寸一起缩放，只有用同一套坐标，遮罩才能贴住游戏画面。
+    Win32 返回物理像素，开启 Qt 高 DPI 缩放后 Qt 的窗口坐标是逻辑像素，必须按窗口
+    所在屏幕的 DPI 换算，否则遮罩在高缩放下会偏移并放大。
     """
     left, top, right, bottom = win32gui.GetClientRect(hwnd)
     x0, y0 = win32gui.ClientToScreen(hwnd, (left, top))
     x1, y1 = win32gui.ClientToScreen(hwnd, (right, bottom))
-    return x0, y0, x1 - x0, y1 - y0
+    dpi = ctypes.windll.user32.GetDpiForWindow(hwnd)
+    scale = dpi / 96 if dpi else 1.0
+    # 仅当 Qt 确实启用了缩放时才把物理像素换成逻辑像素；未启用时窗口坐标仍是物理像素。
+    if scale > 1 and not QApplication.testAttribute(Qt.AA_EnableHighDpiScaling) \
+            and QApplication.primaryScreen().devicePixelRatio() <= 1:
+        scale = 1.0
+    return x0 / scale, y0 / scale, (x1 - x0) / scale, (y1 - y0) / scale
 
 
 class DebugOverlay(QWidget):

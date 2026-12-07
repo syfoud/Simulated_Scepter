@@ -1229,21 +1229,9 @@
                         </widget>
                        </item>
                        <item>
-                        <widget class="QLineEdit" name="focus_reclaim_wait_input">
+                        <widget class="AutoSizeEdit" name="focus_reclaim_wait_input">
                          <property name="alignment">
                           <set>Qt::AlignCenter</set>
-                         </property>
-                         <property name="minimumSize">
-                          <size>
-                           <width>40</width>
-                           <height>0</height>
-                          </size>
-                         </property>
-                         <property name="maximumSize">
-                          <size>
-                           <width>40</width>
-                           <height>16777215</height>
-                          </size>
                          </property>
                          <property name="placeholderText">
                           <string>600</string>
@@ -1367,8 +1355,8 @@
                        </item>
                        <item>
                         <widget class="AnimatedButton" name="video_convert_btn">
-                         <property name="FixedWidth">
-                          <number>96</number>
+                         <property name="fitText" stdset="0">
+                          <string>转换中...</string>
                          </property>
                          <property name="text">
                           <string>转换</string>
@@ -1994,6 +1982,128 @@
                    </widget>
                   </item>
                   <item>
+                   <widget class="GlassPanel" name="ui_scale_panel">
+                    <layout class="QVBoxLayout" name="ui_scale_panel_layout">
+                     <property name="leftMargin">
+                      <number>18</number>
+                     </property>
+                     <property name="topMargin">
+                      <number>18</number>
+                     </property>
+                     <property name="rightMargin">
+                      <number>18</number>
+                     </property>
+                     <property name="bottomMargin">
+                      <number>18</number>
+                     </property>
+                     <property name="spacing">
+                      <number>12</number>
+                     </property>
+                     <item>
+                      <widget class="QLabel" name="ui_scale_panel_title">
+                       <property name="text">
+                        <string>界面缩放</string>
+                       </property>
+                       <property name="role" stdset="0">
+                        <string>heading</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="ui_scale_panel_note">
+                       <property name="text">
+                        <string>在系统缩放基础上再乘以下系数。保存后需重启程序生效。</string>
+                       </property>
+                       <property name="role" stdset="0">
+                        <string>muted</string>
+                       </property>
+                       <property name="wordWrap">
+                        <bool>true</bool>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <layout class="QHBoxLayout" name="ui_scale_row">
+                       <item>
+                        <widget class="QLabel" name="ui_scale_label">
+                         <property name="text">
+                          <string>缩放系数</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QDoubleSpinBox" name="ui_scale_input">
+                         <property name="toolTip">
+                          <string>150% 系统缩放配 0.80，实际界面缩放为 120%。</string>
+                         </property>
+                         <property name="decimals">
+                          <number>2</number>
+                         </property>
+                         <property name="minimum">
+                          <double>0.500000000000000</double>
+                         </property>
+                         <property name="maximum">
+                          <double>2.000000000000000</double>
+                         </property>
+                         <property name="singleStep">
+                          <double>0.050000000000000</double>
+                         </property>
+                         <property name="value">
+                          <double>1.000000000000000</double>
+                         </property>
+                         <property name="suffix">
+                          <string> ×</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="ui_scale_hint">
+                         <property name="text">
+                          <string>1.00 表示跟随系统缩放，范围 0.50～2.00</string>
+                         </property>
+                         <property name="role" stdset="0">
+                          <string>muted</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <spacer name="ui_scale_space">
+                         <property name="orientation">
+                          <enum>Qt::Horizontal</enum>
+                         </property>
+                         <property name="sizeHint" stdset="0">
+                          <size>
+                           <width>0</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                        </spacer>
+                       </item>
+                       <item>
+                        <widget class="AnimatedButton" name="ui_scale_save_btn">
+                         <property name="text">
+                          <string>保存界面缩放</string>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>160</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </item>
+                    </layout>
+                   </widget>
+                  </item>
+                  <item>
                    <widget class="GlassPanel" name="debug_group">
                     <layout class="QVBoxLayout" name="verticalLayout_debug_group">
                      <item>
@@ -2046,21 +2156,9 @@
                         </widget>
                        </item>
                        <item>
-                        <widget class="QLineEdit" name="recording_keep_long_run_threshold_input">
+                        <widget class="AutoSizeEdit" name="recording_keep_long_run_threshold_input">
                          <property name="alignment">
                           <set>Qt::AlignCenter</set>
-                         </property>
-                         <property name="maximumSize">
-                          <size>
-                           <width>40</width>
-                           <height>16777215</height>
-                          </size>
-                         </property>
-                         <property name="minimumSize">
-                          <size>
-                           <width>40</width>
-                           <height>0</height>
-                          </size>
                          </property>
                         </widget>
                        </item>
@@ -2408,6 +2506,11 @@
   <customwidget>
    <class>AnimatedButton</class>
    <extends>QPushButton</extends>
+   <header>tool.gui.appearance</header>
+  </customwidget>
+  <customwidget>
+   <class>AutoSizeEdit</class>
+   <extends>QLineEdit</extends>
    <header>tool.gui.appearance</header>
   </customwidget>
   <customwidget>

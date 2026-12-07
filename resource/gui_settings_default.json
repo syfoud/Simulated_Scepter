@@ -76,5 +76,6 @@
     "record_overlay_map": false,
     "debug_overlay": false,
     "appearance": "dark",
+    "ui_scale": 1.0,
     "resources_visible": true
 }

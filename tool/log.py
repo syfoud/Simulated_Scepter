@@ -20,6 +20,7 @@ from PyQt5.QtCore import QObject, pyqtSignal
 from PyQt5.QtWidgets import QApplication
 
 from route import PATHS
+from tool.gui.appearance import enable_high_dpi
 
 # 日志 UI 出口与调试模式由本模块持有，避免日志设施反向依赖业务模块。
 _ui_sink = None
@@ -410,6 +411,8 @@ class CusLogger(logging.Logger):
         self.critical("未捕获的严重异常发生! ", exc_info=(exc_type, exc_value, exc_traceback))
 # 保留上面的PrintToUILogger类，这里不再需要PrintCaptureLogger类
 
+# 日志模块在导入时创建 QApplication；高 DPI 缩放必须赶在此之前启用。
+enable_high_dpi()
 app = QApplication.instance() or QApplication(sys.argv)
 logging.setLoggerClass(CusLogger)
 CUS_LOGGER = logging.getLogger('my customize logger')

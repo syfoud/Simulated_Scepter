@@ -39,10 +39,18 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QDateTimeEdit, QTimeEdit, QDateEdit, QCombo
 }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: #86afe7; }
 QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled { color: #718096; border-color: #273347; background: rgba(13, 22, 36, 110); }
-QComboBox { padding-right: 22px; }
+QComboBox { padding-right: 4px; }
 QComboBox::drop-down { width: 20px; border: none; }
 QComboBox::down-arrow { image: url("@ui/chevron.svg"); width: 10px; height: 7px; }
 QComboBox QAbstractItemView { background: #1a273b; color: #dce5f2; selection-background-color: #354f74; outline: 0; border: 1px solid #3b506e; padding: 4px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    width: 16px; background: #24334a; border-left: 1px solid #344259;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button { border-top-right-radius: 5px; }
+QSpinBox::down-button, QDoubleSpinBox::down-button { border-bottom-right-radius: 5px; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow { image: url("@ui/chevron-up.svg"); width: 8px; height: 6px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow { image: url("@ui/chevron.svg"); width: 8px; height: 6px; }
 QLineEdit[role="metric"] { background: transparent; border: none; padding: 2px 0px; color: #e4efff; font-weight: 600; }
 QTextBrowser, QTextEdit, QPlainTextEdit { background: #111a29; color: #d0dceb; border: 1px solid #2d3c52; border-radius: 9px; padding: 10px; selection-background-color: #385b8a; }
 QTextBrowser#TextBrowser { background: transparent; border: none; padding: 0px; }

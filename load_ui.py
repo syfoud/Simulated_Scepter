@@ -8,7 +8,7 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QMenu, QSystemTrayIcon
 
 from route import PATHS
-from tool.gui.appearance import apply_appearance
+from tool.gui.appearance import apply_appearance, enable_high_dpi
 from tool.gui.wheel_guard import install_wheel_guard
 from tool.scripts.createicon import create_qt_icon
 from tool.settings import ensure_settings, update_settings
@@ -378,6 +378,7 @@ class QMainWindowLoadUI(QtWidgets.QMainWindow):
 
 if __name__ == "__main__":
     def main():
+        enable_high_dpi()
         app = QtWidgets.QApplication(sys.argv)
         my_main_window = QMainWindowLoadUI()
         my_main_window.show()
