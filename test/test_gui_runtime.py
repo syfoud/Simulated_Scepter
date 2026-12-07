@@ -821,6 +821,26 @@ class RuntimeGuiLayoutTests(unittest.TestCase):
         self.assertEqual(second_seen, [False])
         self.assertIsNot(first_token, second_token)
 
+    def test_main_window_position_is_saved_and_validated(self):
+        self.window.move(120, 80)
+        self.app.processEvents()
+        self.window.save_main_position()
+        self.assertEqual(load_settings()["window_state"]["main"],
+                         [self.window.x(), self.window.y()])
+        self.assertTrue(self.window.position_on_screen((10, 10)))
+        self.assertFalse(self.window.position_on_screen((-99999, -99999)))
+
+    def test_elevated_console_flag_enables_console_state(self):
+        args = self.module.parse_startup_args(["--elevated-console"])
+        self.assertIsNone(args.error)
+        self.assertTrue(args.elevated_console)
+        self.assertTrue(self.module.should_persist_console(args))
+        args = self.module.parse_startup_args(
+            ["--start-task", "--engine:Divergent", "--elevated-console"])
+        self.assertIsNone(args.error)
+        self.assertTrue(args.start_task)
+        self.assertTrue(args.elevated_console)
+
 
 if __name__ == "__main__":
     unittest.main()

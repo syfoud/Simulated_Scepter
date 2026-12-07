@@ -15,6 +15,12 @@ from core.any_fate.ocr import AnyFateTS
 from core.any_fate.text_key import FATES
 from tool.settings import load_settings
 from tool.storage import resource_path
+from tool.gui.window_state import (
+    load_window_position,
+    lock_window_size,
+    native_window_rect,
+    save_window_position,
+)
 from tool.constants import FACTOR
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
@@ -2257,7 +2263,7 @@ class AnyFateUniverse(FateUtils):
 
         该方法在一个独立线程中运行，创建一个OpenCV窗口用于显示当前游戏地图，
         并实时更新玩家位置、目标位置和朝向等信息。主要包括以下功能：
-        1. 创建可缩放且不自动聚焦的OpenCV窗口
+        1. 创建尺寸固定的 OpenCV 窗口，避免录像左下角的地图叠加区域随窗口比例失效
         2. 监控角色位置、目标位置和朝向等状态变化，仅在有更新时重绘地图
         3. 在地图上绘制当前位置（绿色）、目标位置（根据类型着色）及朝向箭头
         4. 显示当前角度和目标坐标，并通过颜色变化提示角度更新时间
@@ -2271,6 +2277,13 @@ class AnyFateUniverse(FateUtils):
             # 设置窗口初始大小
             win_width, win_height = 600, 600
             cv.resizeWindow("Map", win_width, win_height)
+            # 录像叠加依赖固定比例的地图画面，禁止手动拖拽改变窗口大小。
+            map_locked = lock_window_size("Map")
+            if not map_locked:
+                CUS_LOGGER.warning("Map 窗口未创建，无法锁定窗口尺寸")
+            position = load_window_position("map")
+            if position is not None:
+                cv.moveWindow("Map", *position)
             cv.startWindowThread()
             set_forground()
             # 缓存上一次的状态，避免不必要的重绘
@@ -2278,8 +2291,21 @@ class AnyFateUniverse(FateUtils):
             last_target_loc = None
             last_target_type = None
             last_ang = None
+            last_map_pos = position
+            last_map_check = time.monotonic()
 
             while not self._stop:
+                now = time.monotonic()
+                if now - last_map_check >= 0.5:
+                    if not map_locked:
+                        map_locked = lock_window_size("Map")
+                    rect = native_window_rect("Map")
+                    if rect is not None:
+                        map_pos = (rect[0], rect[1])
+                        if map_pos != last_map_pos:
+                            save_window_position("map", *map_pos)
+                            last_map_pos = map_pos
+                    last_map_check = now
                 if self.debug_map is not None:
                     pass
                 elif self.big_map is None or self.now_loc is None or self.target_loc is None :
@@ -2430,6 +2456,9 @@ class AnyFateUniverse(FateUtils):
         finally:
             # 无论如何都要确保窗口被关闭
             try:
+                rect = native_window_rect("Map")
+                if rect is not None:
+                    save_window_position("map", rect[0], rect[1])
                 cv.destroyAllWindows()
                 cv.waitKey(1)
             except Exception as e:
