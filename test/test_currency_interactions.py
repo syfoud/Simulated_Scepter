@@ -1,9 +1,9 @@
 import unittest
+from collections import Counter
 from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock, call, patch
 
 import numpy as np
-from collections import Counter
-from unittest.mock import MagicMock, Mock, call, patch
 
 from core.currency.engine import SimulatedCurrency
 
@@ -25,6 +25,7 @@ def _protagonist_click_text(panel_after=1):
 
 
 class CurrencyInteractionTests(unittest.TestCase):
+
     @staticmethod
     def make_currency():
         currency = object.__new__(SimulatedCurrency)
@@ -525,7 +526,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         clicked = [c for c in manager.mock_calls if c[0] == "click_point"]
         self.assertNotIn(call.click_point(1189, 671), clicked)
 
-
     @patch("core.currency.engine.key_mouse_manager")
     def test_blank_prompt_clicks_the_detected_text_wherever_it_is(self, manager):
         currency = object.__new__(SimulatedCurrency)
@@ -611,7 +611,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertEqual(currency.choose_tea_break_option(), 0)
         currency.click_box.assert_not_called()
 
-
     def test_exit_is_driven_by_json_action(self):
         """退出流程交给动作表：ESC 由「退出按ESC」按条件触发，内核不再自己跑循环。"""
         import json
@@ -688,7 +687,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         self.assertFalse(currency._maybe_exit_by_stage())
         self.assertFalse(currency.exit_requested)
 
-
     @patch("core.currency.engine.key_mouse_manager")
     def test_hack_effect_picks_rightmost_option_then_confirms(self, manager):
         """银狼面板的选项名字会变，按位置取最右边那张，再点确认选择。"""
@@ -755,7 +753,6 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_hack_effect(), 0)
 
-
     @patch("core.currency.engine.key_mouse_manager")
     def test_clara_enhance_clicks_above_leftmost_detail(self, manager):
         """选项数量会变，用「详情」按钮当锚点：点最左那个详情正上方 60px。"""
@@ -815,7 +812,6 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_clara_enhance(), 0)
 
-
     @patch("core.currency.engine.key_mouse_manager")
     def test_dragon_bond_clicks_above_leftmost_detail(self, manager):
         """四张卡位置固定，但仍用「详情」锚点，避免以后重排点空。"""
@@ -874,7 +870,6 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_dragon_enhance(), 0)
 
-
     @patch("core.currency.engine.time.sleep")
     @patch("core.currency.engine.key_mouse_manager")
     def test_black_market_closes_with_escape(self, manager, _sleep):
@@ -901,7 +896,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.reset_mock()
 
         self.assertEqual(currency.close_black_market(), 0)
-
 
     @patch("core.currency.engine.key_mouse_manager")
     def test_ranger_hero_clicks_above_leftmost_detail(self, manager):
@@ -961,7 +955,6 @@ class CurrencyInteractionTests(unittest.TestCase):
 
         self.assertEqual(currency.choose_ranger_hero(), 0)
 
-
     @patch("core.currency.engine.key_mouse_manager")
     def test_beast_panel_clicks_above_leftmost_detail(self, manager):
         """三张宽卡，用「详情」锚点：点最左详情正上方 60px 再确认。"""
@@ -1019,7 +1012,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         manager.reset_mock()
 
         self.assertEqual(currency.choose_beast_chimera(), 0)
-
 
     @patch("core.currency.engine.key_mouse_manager")
     def test_card_picker_uses_leftmost_detail_anchor(self, manager):
@@ -1343,7 +1335,6 @@ class CurrencyInteractionTests(unittest.TestCase):
         currency.prepare_battle()
 
         self.assertFalse(currency.exit_requested)
-
 
     @patch("core.currency.engine.key_mouse_manager")
     def test_battle_short_handed_clicks_confirm_directly(self, manager):

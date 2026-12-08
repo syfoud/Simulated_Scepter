@@ -17,6 +17,7 @@ from tool.screenshot import (
 
 
 class ResolveCaptureBackendTests(unittest.TestCase):
+
     def test_auto_follows_mode(self):
         self.assertEqual(resolve_capture_backend({}, False), "screen")
         self.assertEqual(resolve_capture_backend({}, True), "printwindow")
@@ -59,6 +60,7 @@ class FakeWgcCapture:
 
 
 class WgcScreenTests(unittest.TestCase):
+
     def test_adapter_returns_latest_frame_and_stops_capture(self):
         FakeWgcCapture.width, FakeWgcCapture.height = 64, 32
         with patch("tool.window_recorder.wgc_capture.WgcCapture", FakeWgcCapture), \
@@ -73,6 +75,7 @@ class WgcScreenTests(unittest.TestCase):
         instance = []
 
         class Capture(FakeWgcCapture):
+
             def __init__(self, hwnd, region, interval):
                 super().__init__(hwnd, region, interval)
                 instance.append(self)
@@ -113,6 +116,7 @@ class WgcCaptureReadTests(unittest.TestCase):
 
 
 class PrintWindowCaptureTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         if os.environ.get("QT_QPA_PLATFORM", "").startswith("offscreen"):

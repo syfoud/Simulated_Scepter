@@ -25,6 +25,7 @@ def make_engine(count_line, count=0):
 
 
 class CountLineTest(unittest.TestCase):
+
     def test_each_kernel_owns_a_different_line(self):
         self.assertEqual(FateUtils.count_line, 2)
         self.assertEqual(IronBloodUniverse.count_line, 0)
@@ -37,6 +38,7 @@ class CountLineTest(unittest.TestCase):
 
 
 class UpdateCountTest(unittest.TestCase):
+
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)

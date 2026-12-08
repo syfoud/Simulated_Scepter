@@ -37,6 +37,7 @@ def make_config_file(path: Path) -> None:
 
 
 class CleanupServiceTestBase(unittest.TestCase):
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
@@ -77,6 +78,7 @@ class CleanupServiceTestBase(unittest.TestCase):
 
 
 class CollectFilesTests(CleanupServiceTestBase):
+
     def test_collects_only_program_named_files(self):
         self.write_video(video_name(NOW - timedelta(days=2)))
         self.write_video("用户自己录的视频.mp4")
@@ -160,6 +162,7 @@ class CollectFilesTests(CleanupServiceTestBase):
 
 
 class CleanupBehaviourTests(CleanupServiceTestBase):
+
     def test_manual_cleanup_deletes_only_files_past_the_limit(self):
         old_video = self.write(self.paths["video"], video_name(NOW - timedelta(days=2)))
         recent_video = self.write(self.paths["video"], video_name(NOW - timedelta(hours=2)))
@@ -333,6 +336,7 @@ class CleanupBehaviourTests(CleanupServiceTestBase):
 
 
 class PeriodCheckTests(CleanupServiceTestBase):
+
     def test_first_cleanup_runs_immediately(self):
         config = self.config(value=1, unit="day", last_cleanup="")
 
@@ -381,6 +385,7 @@ class PeriodCheckTests(CleanupServiceTestBase):
 
 
 class ScheduledCleanupTests(CleanupServiceTestBase):
+
     def setUp(self):
         super().setUp()
         make_config_file(self.config_path)
@@ -477,6 +482,7 @@ class ScheduledCleanupTests(CleanupServiceTestBase):
 
 
 class RunCleanupTests(CleanupServiceTestBase):
+
     def test_overlapping_trigger_is_skipped(self):
         self.write(self.paths["logs"], log_name(NOW - timedelta(days=2)))
         cleanup_config.write_config(self.config(value=1, unit="day", mode="automatic"),

@@ -9,6 +9,7 @@ from .utils import get_minarea_rect_crop, get_rotate_crop_image
 
 
 class TextSystem:
+
     def __init__(self, args):
         choice = 'cpu' if args.cpu or not args.use_gpu else args.ocr_device
         device = select_device(choice, args.gpu_id)
@@ -18,7 +19,6 @@ class TextSystem:
 
         self.args = args
         self.crop_image_res_index = 0
-
 
     def draw_crop_rec_res(self, output_dir, img_crop_list, rec_res):
         os.makedirs(output_dir, exist_ok=True)

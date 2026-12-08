@@ -14,6 +14,7 @@ except ImportError:
 
 
 class CountdownDPTests(unittest.TestCase):
+
     def test_resource_available_makes_initial_observation_irrelevant_to_upper_bound(self):
         model = linear_map()
         for cheat, reroll in ((1, 0), (0, 1)):

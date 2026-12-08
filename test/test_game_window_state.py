@@ -7,6 +7,7 @@ from tool.utils import game_window
 
 
 class GameWindowStateTests(unittest.TestCase):
+
     def state(self, kind="local", window=True, iconic=False, visible=True, foreground=100):
         with patch.object(game_window, "get_window_kind", return_value=kind), \
                 patch.object(game_window.win32gui, "IsWindow", return_value=window), \

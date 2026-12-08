@@ -98,6 +98,7 @@ class FakeEngine:
 
 
 class BossRetryTest(unittest.TestCase):
+
     def patch_analysis(self, matches, clock=None):
         """打桩识图、建图依赖、日志与时钟，返回（识图桩，睡眠桩，日志桩）。"""
         matcher = self.enterContext(

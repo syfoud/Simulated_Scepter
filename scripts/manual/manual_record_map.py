@@ -39,7 +39,6 @@ from collections import deque
 
 import cv2 as cv
 import numpy as np
-
 from _bootstrap import ensure_project_root
 
 ensure_project_root()

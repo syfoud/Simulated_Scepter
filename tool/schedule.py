@@ -49,6 +49,7 @@ def next_run(when, now, repeat):
 
 
 class ScheduleBook:
+
     def __init__(self, path=None):
         self.path = Path(path or Path(PATHS["user"]) / "schedules.json")
         self.plans = []

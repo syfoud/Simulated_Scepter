@@ -174,6 +174,7 @@ class _StubCheatEngine(AnyFateUniverse):
 
 
 class CheatDialogTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         # 内核已统一改用 *_point 接口（1920x1080 像素坐标），替身与断言都跟着迁过来
@@ -212,6 +213,7 @@ class CheatDialogTest(unittest.TestCase):
 
 # ---------------------------------------------------------------- 列表识别
 class CheatOptionEntriesTest(CheatDialogTest):
+
     def test_cheat_option_entries_keep_only_row_titles(self):
         engine = self.make_engine([[CIHUAI_TITLE, CIHUAI_DESC]], dialog_open=True)
         entries = engine.cheat_option_entries()
@@ -242,6 +244,7 @@ class CheatOptionEntriesTest(CheatDialogTest):
 
 # ---------------------------------------------------------------- 点击与高亮
 class CheatOptionClickTest(CheatDialogTest):
+
     def test_click_cheat_option_clicks_the_text_center(self):
         engine = self.make_engine([[CIHUAI_TITLE]], dialog_open=True)
         selected = engine.click_cheat_option(CIHUAI_TITLE)
@@ -278,6 +281,7 @@ class CheatOptionClickTest(CheatDialogTest):
 
 # ---------------------------------------------------------------- 找目标行
 class SelectCheatOptionTest(CheatDialogTest):
+
     def test_select_finds_the_row_without_scrolling(self):
         engine = self.make_engine([[CIHUAI_TITLE, CIHUAI_DESC]] * 3, dialog_open=True)
         self.assertEqual(engine.select_cheat_option(("慈怀",)), CIHUAI_TITLE["raw_text"])
@@ -366,6 +370,7 @@ class SelectCheatOptionTest(CheatDialogTest):
 
 # ---------------------------------------------------------------- 确认
 class ConfirmCheatDialogTest(CheatDialogTest):
+
     def test_confirm_clicks_the_ocr_text_position(self):
         engine = self.make_engine([[CIHUAI_TITLE]] * 2, dialog_open=True)
         self.assertTrue(engine.confirm_cheat_dialog())
@@ -422,6 +427,7 @@ class ConfirmCheatDialogTest(CheatDialogTest):
 
 # ---------------------------------------------------------------- 完整流程
 class CheatFlowTest(CheatDialogTest):
+
     def test_cheat_selects_then_confirms(self):
         engine = self.make_engine([[CIHUAI_TITLE, CIHUAI_DESC]] * 3,
                                   dialog_open=True, cheat_target="慈怀")

@@ -5,11 +5,10 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import numpy as np
-
 import collect_snow_masks as gallery
 import divine_treasure_entry as entry
 import divine_treasure_masks as masks
+import numpy as np
 
 
 def screen(state):
@@ -18,6 +17,7 @@ def screen(state):
 
 
 class MaskFlowTests(unittest.TestCase):
+
     def run_sequence(self, results, error=None):
         frame = np.zeros((2, 2, 3), dtype=np.uint8)
         rect = (0, 0, 1920, 1080)
@@ -178,6 +178,7 @@ class MaskFlowTests(unittest.TestCase):
 
 
 class GalleryTests(unittest.TestCase):
+
     def test_detail_extraction_requires_all_ten_cards_and_excludes_other_ui(self):
         rows = [(name.replace("雪鸮", "雪鸡"), 250 + (i % 5) * 216, 490 + (i // 5) * 245)
                 for i, name in enumerate(gallery.BRANCHES)]

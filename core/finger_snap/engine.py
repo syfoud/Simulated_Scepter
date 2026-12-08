@@ -3,30 +3,6 @@ import os
 import shutil
 import time
 
-from route import PATHS
-from tool.storage import load_module_settings, resource_path
-from core.any_fate.engine import AnyFateUniverse
-from core.finger_snap.config import (
-    EARLY_STOP_FIELDS, MC_SETTING_FIELDS, load_finger_snap_settings,
-)
-from core.finger_snap.countdown_evaluator import (
-    CountdownDecisionAgent,
-    DECISION_MC,
-    DECISION_WIN_RATE,
-    DECISION_WIN_RATE_DP,
-    EFFECT_NAMES,
-    EFFECT_NOTHING,
-    EFFECT_SELECT,
-    MCConfig,
-    PHASE_EFFECT,
-    PHASE_TARGET,
-    format_action,
-    parse_effect_text,
-)
-from tool.key_mouse_manager import key_mouse_manager
-from tool.log import CUS_LOGGER
-from tool.public_ocr import merge_text
-from core.any_fate.text_key import FATES, text_keys
 from core.any_fate.analysis_map import (
     build_rightward_graph2,
     compute_start_point_from_crop,
@@ -35,12 +11,38 @@ from core.any_fate.analysis_map import (
     match_multiple_targets,
     save_analysis_map_debug,
 )
-from tool.utils.Error import NoMatchError
-from tool.utils.image_tool import find_image_by_name
+from core.any_fate.engine import AnyFateUniverse
 from core.any_fate.ocr_num import (
     extract_number,
     match_numbers_in_region,
 )
+from core.any_fate.text_key import FATES, text_keys
+from core.finger_snap.config import (
+    EARLY_STOP_FIELDS,
+    MC_SETTING_FIELDS,
+    load_finger_snap_settings,
+)
+from core.finger_snap.countdown_evaluator import (
+    DECISION_MC,
+    DECISION_WIN_RATE,
+    DECISION_WIN_RATE_DP,
+    EFFECT_NAMES,
+    EFFECT_NOTHING,
+    EFFECT_SELECT,
+    PHASE_EFFECT,
+    PHASE_TARGET,
+    CountdownDecisionAgent,
+    MCConfig,
+    format_action,
+    parse_effect_text,
+)
+from route import PATHS
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER
+from tool.public_ocr import merge_text
+from tool.storage import load_module_settings, resource_path
+from tool.utils.Error import NoMatchError
+from tool.utils.image_tool import find_image_by_name
 
 
 class FingerSnap(AnyFateUniverse):
@@ -77,6 +79,7 @@ class FingerSnap(AnyFateUniverse):
 
         with open(event_finger_snap, encoding="utf-8", errors="ignore") as f:
             self.event_prior = json.load(f)["event"]
+
     def restart_recording(self):
         super().restart_recording()
         self.countdown = 15
@@ -112,6 +115,7 @@ class FingerSnap(AnyFateUniverse):
 
     def select_fate(self):
         key_mouse_manager.click_point(850, 798)
+
     def end_of_university(self):
         # 本局的开始时间与用时必须在父类之前取：父类会把 run_start_time 重置为下一局的开始时间
         elapsed = int(time.time() - self.run_start_time)
@@ -389,6 +393,7 @@ class FingerSnap(AnyFateUniverse):
             self.path.append(self.next_node)
             self.expectation_weight = advice.expected_countdown
         return True
+
     def calculated_roll(self):
         if self.nodes is None or self.plane_floor == -1 or not self.countdown_agent.ready:
             self.click_target(find_image_by_name("inmap"), 0.9, flag=False, click=True)

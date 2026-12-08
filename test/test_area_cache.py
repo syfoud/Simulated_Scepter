@@ -53,6 +53,7 @@ def make_key_mouse_manager():
 
 
 class AnyFateSelectGoTest(unittest.TestCase):
+
     def make_engine(self, click_effect=click_text_side_effect, new_node=False):
         engine = AnyFateUniverse.__new__(AnyFateUniverse)
         engine.area = AREA
@@ -93,6 +94,7 @@ class AnyFateSelectGoTest(unittest.TestCase):
 
 
 class IronBloodSelectGoTest(unittest.TestCase):
+
     def setUp(self):
         self.key_mouse_manager = make_key_mouse_manager()
         self.enterContext(
@@ -142,6 +144,7 @@ class IronBloodSelectGoTest(unittest.TestCase):
 
 
 class FingerSnapSelectGoTest(unittest.TestCase):
+
     def setUp(self):
         self.key_mouse_manager = make_key_mouse_manager()
         self.enterContext(
@@ -192,6 +195,7 @@ class FingerSnapSelectGoTest(unittest.TestCase):
 
 
 class FingerSnapInitingMapTest(unittest.TestCase):
+
     def setUp(self):
         self.key_mouse_manager = make_key_mouse_manager()
         self.enterContext(

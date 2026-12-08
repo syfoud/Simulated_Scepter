@@ -20,6 +20,7 @@ from tool.storage import config_path, resource_path
 
 
 class DeploymentDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("角色上阵优先级", parent)
         self.path = config_path(__file__)

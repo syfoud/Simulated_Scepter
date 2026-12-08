@@ -118,6 +118,7 @@ def event_index(events, name):
 
 
 class AwayBeforeMovementTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch("core.any_fate.engine.key_mouse_manager", self.manager))
@@ -272,6 +273,7 @@ class AwayBeforeMovementTest(unittest.TestCase):
 
 
 class AwayActionJsonTest(unittest.TestCase):
+
     def test_leaving_event_calls_leave_universe(self):
         events = load_insect()
         event = events[event_index(events, "离开模拟宇宙")]

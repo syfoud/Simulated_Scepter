@@ -9,6 +9,7 @@ from .utils import infer_args as init_args
 
 
 class ONNXPaddleOcr(TextSystem):
+
     def __init__(self, **kwargs):
         # 默认参数
         parser = init_args()

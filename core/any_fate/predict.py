@@ -432,6 +432,8 @@ def aimed_enemy(points_enemy) -> tuple[int, int] | None:
         return tuple(point)
     except IndexError:
         return None
+
+
 def aimed_item(points_item) -> tuple[int, int] | None:
     if points_item is None:
         return None
@@ -517,6 +519,8 @@ def show_aim(draw_enemy,draw_item):
 
     cv2.imshow('AimDetector', image)
     cv2.waitKey(0)
+
+
 def get_text_position(image):
     CUS_LOGGER.info('「众人将与一人离别，惟其人将觐见奇迹」')
     scr = image[:497]

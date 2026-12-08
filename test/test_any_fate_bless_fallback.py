@@ -16,6 +16,7 @@ from core.any_fate.engine import AnyFateUniverse
 
 
 class BlessFallbackTests(unittest.TestCase):
+
     def make_engine(self, calls):
         engine = object.__new__(AnyFateUniverse)
         engine._stop = False

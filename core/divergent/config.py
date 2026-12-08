@@ -2,12 +2,13 @@ import json
 import os
 
 from route import PATHS
+from tool.log import CUS_LOGGER
 from tool.public_ocr import clean_text as public_clean_text
 from tool.storage import config_path, save_json_values
-from tool.log import CUS_LOGGER
 
 
 class Config:
+
     def __init__(self):
         self.difficult = "5"
         self.allow_difficult = [1, 2, 3, 4, 5]
@@ -60,7 +61,6 @@ class Config:
                 self.skill_char.append(i)
         self.skill_char.append("银狼LV.999") # 增加银狼名字
         CUS_LOGGER.info(f"载入特殊秘技计算因子:{self.skill_char}")
-
 
     def read(self):
         """读取用户配置；缺失字段已由存储层按默认配置补齐。"""

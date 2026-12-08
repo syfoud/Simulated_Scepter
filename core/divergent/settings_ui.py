@@ -7,6 +7,7 @@ from tool.storage import resource_path
 
 
 class SettingsDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("差分宇宙配置", parent)
         config.read()

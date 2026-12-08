@@ -11,8 +11,8 @@ import time
 import keyboard
 from PyQt5.QtGui import QFont
 
-from route import PATHS
 from logger_printer import QMainWindowLog
+from route import PATHS
 from tool.action_script import run_script as run_action_script
 from tool.cleanup import (
     CATEGORIES,
@@ -40,6 +40,7 @@ from tool.gui.appearance import AnimatedButton
 from tool.gui.schedule_dialog import ScheduleDialog, ScheduleTimer
 from tool.gui.script_editor import ScriptEditor
 from tool.gui.ui_scale import UI_SCALE_MAX, UI_SCALE_MIN
+from tool.gui.window_state import restore_console_window
 from tool.log import CUS_LOGGER, log_emitter
 from tool.registry import KernelRegistry
 from tool.script_files import (
@@ -51,7 +52,8 @@ from tool.script_files import (
 )
 from tool.script_tools import capture_sample, debug_events
 from tool.settings import load_default_settings, load_settings, update_settings
-from tool.stop import StopToken, install as install_stop_token, stop_requested
+from tool.stop import StopToken, stop_requested
+from tool.stop import install as install_stop_token
 from tool.thread import ThreadWithException
 from tool.utils.game_install import (
     find_star_rail_executable,
@@ -65,7 +67,6 @@ from tool.window_recorder.video_remux import (
     convert_with_tail_trimmed,
     needs_conversion,
 )
-from tool.gui.window_state import restore_console_window
 
 load_all_images_from_directory()
 import faulthandler
@@ -733,7 +734,6 @@ class MainWindow(QMainWindowLog):
         # 等待用户关闭弹窗
         msg.exec_()
 
-
     def init_ui(self):
         self.registry = KernelRegistry()
         for module, error in self.registry.errors.items():
@@ -818,7 +818,6 @@ class MainWindow(QMainWindowLog):
                 self.opt = load_settings()
         finally:
             dialog.deleteLater()
-
 
     def open_ocr_settings(self):
         from tool.gui.ocr_settings import OcrSettingsDialog
@@ -1045,11 +1044,9 @@ class MainWindow(QMainWindowLog):
                        self.debug_overlay_checkbox):
             widget.setEnabled(debug_enabled)
 
-
     def connect_dependency_signals(self):
         self.start_game_checkbox.toggled.connect(self.update_dependent_controls_state)
         self.game_path_input.editingFinished.connect(self.save_game_path_config)
-
 
     def save_game_path_config(self):
         """路径有效时自动保存，保留合并写入避免覆盖其他设置。"""
@@ -1064,7 +1061,6 @@ class MainWindow(QMainWindowLog):
         except (OSError, ValueError) as error:
             CUS_LOGGER.warning("崩铁路径自动保存失败：%s", error)
             QMessageBox.warning(self, "保存失败", f"崩铁路径无法自动保存：{error}")
-
 
     def closeEvent(self, event):
         """
@@ -1398,7 +1394,6 @@ class MainWindow(QMainWindowLog):
         except RuntimeError as error:
             QMessageBox.warning(self, "警告", str(error))
 
-
     def calibrate(self):
         """执行角度校准。
 
@@ -1430,7 +1425,6 @@ class MainWindow(QMainWindowLog):
             QMessageBox.information(self, "成功", "校准成功！")
         else:
             QMessageBox.warning(self, "失败", "校准失败，请重试。")
-
 
     def open_record_stats(self):
         os.startfile(os.path.join(PATHS["html"], "record_stats.html"))
@@ -1495,7 +1489,6 @@ class MainWindow(QMainWindowLog):
         QMessageBox.information(
             self, "异常视频封装",
             f"转换成功：{succeeded}个文件，转换失败：{failed}个文件")
-
 
     def save_hotkey_config(self):
         """
@@ -1619,7 +1612,6 @@ class MainWindow(QMainWindowLog):
             return
         QMessageBox.information(self, "提示", "通用设置已保存")
 
-
     def save_ui_scale(self):
         """保存界面缩放系数；Qt 只在启动时读取缩放，需重启程序生效。"""
         value = round(self.ui_scale_input.value(), 2)
@@ -1629,7 +1621,6 @@ class MainWindow(QMainWindowLog):
             QMessageBox.warning(self, "保存失败", f"界面缩放设置无法保存：{error}")
             return
         QMessageBox.information(self, "提示", "界面缩放设置已保存，重启程序后生效。")
-
 
     def save_cleanup_config(self):
         """校验并保存自动清理设置，参数非法时拒绝写入配置文件。"""
@@ -1733,6 +1724,7 @@ class MainWindow(QMainWindowLog):
     def set_find_path_state(self, text:str):
         self.state_text.setText(text)
         self.state_text.setToolTip(text)
+
     def set_kill_num(self, num:str):
         self.kill_num_text.setText(num)
 
@@ -1894,6 +1886,7 @@ class MainWindow(QMainWindowLog):
 
 **使用本软件即表示您已阅读并同意以上条款。**
 """
+
 
 def main(show):
     # 自提权（runas）启动的实例 cwd 会被重置为 C:\Windows\System32，统一切回项目根目录，

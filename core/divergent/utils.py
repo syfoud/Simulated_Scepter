@@ -5,9 +5,9 @@ import numpy as np
 
 import core.divergent.keyops as keyops
 import core.divergent.ocr as ocr
-from core.divergent.text_key import text_keys
 from core.common.runtime import RouteKernel
 from core.divergent.config import config
+from core.divergent.text_key import text_keys
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER
 from tool.mask import MASK, crop_region
@@ -165,7 +165,6 @@ class UniverseUtils(RouteKernel):
             self.last_info = path
         return max_val > threshold
 
-
     def check_f(self, is_in=[], check_text=1):
         if self.check("interact", mask=MASK["interact_icon"], threshold=0.95):
             if not check_text:
@@ -180,7 +179,6 @@ class UniverseUtils(RouteKernel):
             return 0
         else:
             return None
-
 
     # 视角转动 degrees 度（正数向右），同步等待转动生效
     def turn(self, degrees, fine=1):

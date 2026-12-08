@@ -43,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class GuiPreferencesTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

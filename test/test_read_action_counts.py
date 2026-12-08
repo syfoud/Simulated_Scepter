@@ -38,6 +38,7 @@ class _StubAnyFate(AnyFateUniverse):
 
 
 class ReadActionCountsTest(unittest.TestCase):
+
     def setUp(self):
         self.roll = self.enterContext(
             patch("core.any_fate.engine.match_roll_count_in_region", Mock(return_value=None)))

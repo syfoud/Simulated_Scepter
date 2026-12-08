@@ -246,7 +246,6 @@ class QMainWindowLog(QMainWindowLoadUI):
             self.TextBrowser.verticalScrollBar().maximum()
         )
 
-
     def image_to_ui(self, image_ndarray: numpy.ndarray):
         """
         :param image_ndarray: 必须是 numpy.ndarray 对象

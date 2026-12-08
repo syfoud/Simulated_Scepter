@@ -284,6 +284,7 @@ class _StubEngine:
 
 
 class SelectSecretTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch("core.any_fate.engine.key_mouse_manager", self.manager))
@@ -753,7 +754,6 @@ class SelectEventTest(unittest.TestCase):
         AnyFateUniverse.select_event(engine)
 
         self.assertEqual([call.args for call in self.manager.click_point.call_args_list], [OPTION_POINT])
-
 
     def test_fate_icon_option_is_matched_after_the_star_pass_misses(self):
         """命途图标（「虫巢」的优选项用的是 fate6）只在 ※ 那遍没命中优选项时补认，认到的文字照常参与匹配。"""

@@ -23,6 +23,7 @@ DEFAULT_CONFIG = ROOT / "core" / "divergent" / "config" / "default.json"
 
 
 class DivergentReuseTest(unittest.TestCase):
+
     def test_base_class_is_the_shared_script_kernel(self):
         self.assertTrue(issubclass(divergent_utils.UniverseUtils, common_runtime.ScriptKernel))
 
@@ -54,6 +55,7 @@ class DivergentReuseTest(unittest.TestCase):
 
 
 class DivergentConfigTest(unittest.TestCase):
+
     def test_clean_text_reuses_public_ocr_rules(self):
         config = divergent_config.config
         raw = " 流萤 A1! "
@@ -75,6 +77,7 @@ class DivergentConfigTest(unittest.TestCase):
 
 
 class DivergentOcrTest(unittest.TestCase):
+
     def test_ocr_wrapper_extends_the_common_one(self):
         self.assertTrue(issubclass(divergent_ocr.My_TS, common_ocr.My_TS))
 
@@ -86,6 +89,7 @@ class DivergentOcrTest(unittest.TestCase):
 
 
 class SharedOcrHookTest(unittest.TestCase):
+
     def test_default_hook_returns_the_global_wrapper(self):
         sentinel = Mock()
 

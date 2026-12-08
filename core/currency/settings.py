@@ -31,9 +31,11 @@ PRIORITY_KEYS = (
     "envir_4",
 )
 
+
 def default_priority():
     """默认优先级：五个级别都留空（旧的内置列表已随 4.7 环境改名作废）。"""
     return {key: [] for key in PRIORITY_KEYS}
+
 
 def normalize_currency_settings(values=None):
     """Validate currency-war settings and return serializable values.
@@ -167,6 +169,7 @@ def normalize_currency_settings(values=None):
             if isinstance(entry, str) and entry.strip()
         )),
     }
+
 
 def resolve_priority(deployment):
     """把上阵优先级里的角色名换成模板文件名，直接写模板文件名也可以。

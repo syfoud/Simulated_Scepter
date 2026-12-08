@@ -33,6 +33,7 @@ def write_settings(path: Path, content) -> None:
 
 
 class CleanupConfigTests(unittest.TestCase):
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)

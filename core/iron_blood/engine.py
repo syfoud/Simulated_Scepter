@@ -4,20 +4,20 @@ import os
 import shutil
 import time
 
-from route import PATHS
-from tool.storage import load_module_settings, resource_path
-from core.any_fate.engine import AnyFateUniverse
-from tool.key_mouse_manager import key_mouse_manager
-from tool.log import CUS_LOGGER
-from tool.public_ocr import merge_text
-from core.any_fate.text_key import FATES, text_keys
-from tool.utils.Error import NoBossError, NoMatchError
 from core.any_fate.analysis_map import evaluate_best_single_replacement
-from tool.utils.image_tool import find_image_by_name
+from core.any_fate.engine import AnyFateUniverse
 from core.any_fate.ocr_num import (
     extract_number,
     match_numbers_in_region,
 )
+from core.any_fate.text_key import FATES, text_keys
+from route import PATHS
+from tool.key_mouse_manager import key_mouse_manager
+from tool.log import CUS_LOGGER
+from tool.public_ocr import merge_text
+from tool.storage import load_module_settings, resource_path
+from tool.utils.Error import NoBossError, NoMatchError
+from tool.utils.image_tool import find_image_by_name
 
 
 class IronBloodUniverse(AnyFateUniverse):

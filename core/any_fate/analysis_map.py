@@ -1,5 +1,5 @@
-import os
 import json
+import os
 from datetime import datetime
 
 import cv2
@@ -9,8 +9,6 @@ from PIL import Image, ImageDraw, ImageFont
 from route import PATHS
 from tool.log import CUS_LOGGER
 from tool.utils.image_tool import find_image_in_folder
-
-
 
 GREEN_HALO_HUE_MIN = 35
 GREEN_HALO_HUE_MAX = 80
@@ -31,6 +29,7 @@ ROLE_SLOT_RECTS = (
 # 校准显示最优缩放均落在 0.88~0.92，统一取 0.90；游戏 UI 缩放改变时需要
 # 重新校准。
 ROLE_TPL_SCALE = 0.90
+
 
 def _green_halo_ratio(roi):
     """Return the share of bright green pixels used by an infected-node halo."""
@@ -167,6 +166,7 @@ def match_multiple_targets(processed_image, mode=1, threshold=0.5, color_image=N
 
     return results
 
+
 def build_rightward_graph(matches, start=None, max_gap=90.0, max_overlap=40.0, max_dy=120.0,
                           plane=1, chaoyan_seen=False, battle_weight=1.2):
     """构建一个只能向右走（右 / 右上 / 右下）的有向图并返回节点与边。
@@ -244,6 +244,8 @@ def build_rightward_graph(matches, start=None, max_gap=90.0, max_overlap=40.0, m
         start_idx = leftmost['idx']
 
     return nodes, edges, start_idx
+
+
 def build_rightward_graph2(matches, start=None, max_gap=90.0, max_overlap=40.0, max_dy=120.0,
                           plane=1, chaoyan_seen=False):
     """构建一个只能向右走（右 / 右上 / 右下）的有向图并返回节点与边。
@@ -305,6 +307,7 @@ def build_rightward_graph2(matches, start=None, max_gap=90.0, max_overlap=40.0, 
         start_idx = leftmost['idx']
 
     return nodes, edges, start_idx
+
 
 def max_weight_path(nodes, edges, start_idx, x_tol=1e-6):
     """在有向无环图上（边只指向右边）求从 start 到最右端点的最大权重路径。
@@ -388,6 +391,8 @@ def compute_all_max_steps(nodes, edges, start_idx):
         for c in edges.get(idx, []):
             dp[c] = max(dp[c], dp[idx] + 1)
     return {i: (int(dp[i]) if dp[i] != NEG else -1) for i in ordered}
+
+
 def evaluate_best_single_replacement(nodes, edges, start_idx, battle_weight, t=0.2):
     """尝试将每个节点的权重替换为目标类型权重并返回最佳改进的路径。
 
@@ -466,6 +471,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, battle_weight, t=0
                 best_dist = ((float(n['cx']) - start_center[0]) ** 2 + (float(n['cy']) - start_center[1]) ** 2) ** 0.5
 
     return best_path, best_weight, best_end_idx, best_replace_idx, float(best_delta), float(best_discounted_delta)
+
 
 def compute_start_point_from_crop(image, mode=2, th=0.85, return_details=False, preferred_slot=None):
     """通过队伍栏头像匹配定位角色当前所在节点。

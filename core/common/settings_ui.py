@@ -6,6 +6,7 @@ from tool.gui.settings_dialog import SettingsDialog as BaseDialog
 
 
 class SettingsDialog(BaseDialog):
+
     def __init__(self, parent=None):
         super().__init__("通用内核配置", parent)
         self.section = QLabel(

@@ -3,35 +3,37 @@
 import json
 import tempfile
 import unittest
-from xml.etree import ElementTree
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
+from core.finger_snap.config import (
+    DECISION_MODES,
+    EARLY_STOP_FIELDS,
+    load_finger_snap_settings,
+    save_finger_snap_settings,
+)
 from core.finger_snap.countdown_evaluator import (
-    CountdownDecisionAgent,
     DECISION_DP,
     DECISION_MC,
     DECISION_WIN_RATE,
     DECISION_WIN_RATE_DP,
+    CountdownDecisionAgent,
     parse_effect_text,
 )
 from core.finger_snap.countdown_model import (
-    DecisionContext,
     EFFECT_ADJACENT,
     EFFECT_NOTHING,
     EFFECT_SELECT,
     EFFECT_SPREAD,
+    PHASE_EFFECT,
+    PHASE_PATH,
+    PHASE_TARGET,
+    PHASE_TERMINAL,
+    DecisionContext,
     MCConfig,
     MCRecommendation,
     MCSampleStats,
-    PHASE_PATH,
-    PHASE_EFFECT,
-    PHASE_TARGET,
-    PHASE_TERMINAL,
-)
-from core.finger_snap.config import (
-    DECISION_MODES, EARLY_STOP_FIELDS, load_finger_snap_settings,
-    save_finger_snap_settings,
 )
 
 
@@ -45,6 +47,7 @@ def linear_map():
 
 
 class CountdownProductionTests(unittest.TestCase):
+
     def setUp(self):
         self.agent = CountdownDecisionAgent(MCConfig(
             control_rollouts=120, evaluation_rollouts=120,

@@ -30,6 +30,7 @@ INCIDENT_Y = 1095
 
 
 class KeyMouseBoundaryTests(unittest.TestCase):
+
     def setUp(self):
         self.manager = KeyMouseManager()
         self.manager.set_screen_params(WINDOW_RIGHT, WINDOW_BOTTOM, CLIENT_WIDTH, CLIENT_HEIGHT)
@@ -188,6 +189,7 @@ class KeyMouseBoundaryTests(unittest.TestCase):
 
 
 class KeyMouseCallerTests(unittest.TestCase):
+
     def setUp(self):
         self.stream = io.StringIO()
         self.logger = logging.getLogger(f"key-mouse-caller-test-{id(self)}")

@@ -7,6 +7,7 @@ from core.currency.investment_state import (
 
 
 class InvestmentSelectionTrackerTests(unittest.TestCase):
+
     def complete(
         self,
         tracker: InvestmentSelectionTracker,

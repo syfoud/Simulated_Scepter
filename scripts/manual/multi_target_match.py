@@ -5,11 +5,13 @@ ensure_project_root()
 
 import cv2
 import numpy as np
+from importing import load_img
 from PIL import Image, ImageDraw, ImageFont
 
-from importing import load_img
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder
+
+
 def match_multiple_targets(processed_image, mode=1, threshold=0.5):
     """对一组模板在单张灰度图上做多目标匹配，并使用 cv2.dnn.NMSBoxes 进行非极大值抑制。
 
@@ -217,12 +219,12 @@ def max_weight_path(nodes, edges, start_idx, x_tol=1e-6):
 
 def compute_all_max_steps(nodes, edges, start_idx):
     """一次性计算从起点到所有节点的最长路径步数（经过的边数）。
-    
+
     Args:
         nodes: build_rightward_graph 返回的节点列表
         edges: 邻接表字典 idx -> 子节点 idx 列表
         start_idx: 起点索引
-    
+
     Returns:
         steps_dict: 字典 {节点 idx: 最长步数}，无法到达的节点值为 -1
     """
@@ -272,7 +274,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             if sn['idx'] == start_idx:
                 start_center = (float(sn['cx']), float(sn['cy']))
                 break
-    
+
     best_dist = float('inf')
     for n in nodes:
         idx = n['idx']
@@ -280,7 +282,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             continue
         if n['name'] in ['head', 'boss']:
             continue
-        
+
         orig_w = float(n.get('weight', 0.0))
         if orig_w >= target_weight:
             continue
@@ -289,7 +291,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             if nm['idx'] == idx:
                 nm['weight'] = target_weight
                 break
-        
+
         new_path, new_weight, new_end_idx = max_weight_path(nodes_mod, edges, start_idx)
         delta = new_weight - baseline_weight
         k = steps.get(idx, -1)
@@ -298,7 +300,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
         else:
             # 计算期权调整后的 delta: (1-t)^k * delta
             discounted_delta = ((1 - t) ** k) * delta
-        
+
         choose = False
         if discounted_delta > best_discounted_delta:
             choose = True
@@ -315,7 +317,7 @@ def evaluate_best_single_replacement(nodes, edges, start_idx, t=0.2):
             best_replace_idx = idx
             if start_center is not None:
                 best_dist = ((float(n['cx']) - start_center[0]) ** 2 + (float(n['cy']) - start_center[1]) ** 2) ** 0.5
-    
+
     return best_path, best_weight, best_end_idx, best_replace_idx, float(best_delta), float(best_discounted_delta)
 
 
@@ -359,6 +361,7 @@ def compute_start_point_from_crop(image, mode=2, th=0.9):
         return float(cx), float(cy)
     else:
         return None
+
 
 def display_matches(image, matches, path=None, highlight_idx=None, save_path=None, wait_ms=0, font_size_override=None, alt_path=None):
     """简化可视化：绘制检测框、中心点（带索引）、路径和可选的高亮标记。

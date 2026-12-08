@@ -3,15 +3,17 @@
 OCR 数字识别模块
 功能：裁剪图像区域，进行多目标模板匹配，NMS 去重并按从左到右排序
 """
-import cv2
-import numpy as np
 import os
 import re
+
+import cv2
+import numpy as np
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
 from importing import load_img
+
 from route import PATHS
 from tool.utils.image_tool import find_image_in_folder
 
@@ -25,7 +27,7 @@ def extract_number(s):
 def match_numbers_in_region(or_image, threshold=0.9):
     """
     在指定区域匹配数字模板
-    
+
     Args:
         or_image: 输入图像数组
         threshold: 匹配阈值
@@ -49,7 +51,7 @@ def match_numbers_in_region(or_image, threshold=0.9):
         ys, xs = np.where(res >= threshold)
         for x, y in zip(xs, ys):
             all_matches.append({'name': template_name, 'location': (x + 80, y + 691), 'similarity': round(float(res[y, x]), 3), 'size': (tw, th)})
-    
+
     # NMS 去重
     boxes = [[m['location'][0] - 80, m['location'][1] - 691, m['size'][0], m['size'][1]] for m in all_matches]
     scores = [m['similarity'] for m in all_matches]

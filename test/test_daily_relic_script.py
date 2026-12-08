@@ -60,6 +60,7 @@ class FakeTS:
 
 
 class DailyRelicScriptTests(unittest.TestCase):
+
     def setUp(self):
         self.log = []
         for name in ("click_point", "scroll_point", "press", "sleep", "keyDown", "keyUp"):
@@ -229,7 +230,6 @@ class DailyRelicScriptTests(unittest.TestCase):
         self.assertEqual(kernel._digits(r"(\d+)\s*/\s*\d{3}"), 44)
         kernel.ts = FakeTS([])
         self.assertIsNone(kernel._digits(r"次数\D*(\d)"))
-
 
     def test_find_runs_plus_locates_button_by_image(self):
         """加号靠图像定位：以「挑战次数」文字行为锚点，取右侧最亮的按钮块。"""

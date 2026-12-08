@@ -19,6 +19,7 @@ from tool.process_metrics import (
 
 
 class ProcessorTopologyTests(unittest.TestCase):
+
     def read_cores(self, classes):
         records = bytearray(48 * len(classes))
         for index, efficiency in enumerate(classes):
@@ -52,6 +53,7 @@ class ProcessorTopologyTests(unittest.TestCase):
 
 
 class GpuCapacityTests(unittest.TestCase):
+
     def setUp(self):
         self.descriptions = [AdapterDesc(dedicated=12 * 1024**3, shared=32 * 1024**3,
                                          luid_low=0xAB, luid_high=-1),
@@ -94,6 +96,7 @@ class GpuCapacityTests(unittest.TestCase):
 
 
 class CounterArrayTests(unittest.TestCase):
+
     def test_native_array_preserves_duplicate_names_and_invalid_values(self):
         records = (CounterItem * 3)(
             CounterItem("python", CounterValue(0, 12)),
@@ -119,6 +122,7 @@ class CounterArrayTests(unittest.TestCase):
 
 
 class ProcessMetricsTests(unittest.TestCase):
+
     def setUp(self):
         self.enterContext(patch("tool.process_metrics.os.getpid", return_value=12))
         self.enterContext(patch("tool.process_metrics.performance_cores", return_value=6))

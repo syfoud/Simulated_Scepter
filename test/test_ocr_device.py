@@ -20,6 +20,7 @@ finally:
 
 
 class OcrDeviceTests(unittest.TestCase):
+
     def setUp(self):
         self.fast = device.Adapter(0, "独立显卡", "0x00000000_0x00000011", "pci:fast")
         self.slow = device.Adapter(3, "集成显卡", "0x00000000_0x00000022", "pci:slow")

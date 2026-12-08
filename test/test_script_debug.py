@@ -12,6 +12,7 @@ from tool.script_tools import debug_events
 
 
 class ScriptDebugTests(unittest.TestCase):
+
     def setUp(self):
         self.manager = KeyMouseManager()
         self.manager.set_screen_params(1920, 1080, 1920, 1080)
@@ -141,6 +142,7 @@ class ScriptDebugTests(unittest.TestCase):
 
 
 class KeyMouseWaitTests(unittest.TestCase):
+
     def setUp(self):
         self.manager = KeyMouseManager()
         self.addCleanup(self.manager.stop)
@@ -188,6 +190,7 @@ class KeyMouseWaitTests(unittest.TestCase):
         popped, release, executing, finish_action, finished = (Event() for _ in range(5))
 
         class PausedQueue(deque):
+
             def popleft(queue):
                 operation = super().popleft()
                 popped.set()

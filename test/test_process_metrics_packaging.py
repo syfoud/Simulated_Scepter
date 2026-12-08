@@ -12,6 +12,7 @@ from pathlib import Path
 
 @unittest.skipUnless(sys.platform == "win32", "资源采样仅支持 Windows")
 class MetricsPackagingTests(unittest.TestCase):
+
     def test_frozen_metrics_keep_native_timezone_dependency(self):
         root = Path(__file__).resolve().parents[1]
         (root / "temp").mkdir(exist_ok=True)

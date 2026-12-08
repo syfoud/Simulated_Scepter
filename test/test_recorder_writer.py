@@ -58,6 +58,7 @@ def decode_frame_count(path):
 
 
 class RecorderWriterTests(unittest.TestCase):
+
     def setUp(self):
         self.test_dir = os.path.dirname(os.path.abspath(__file__))
         self.writers = []

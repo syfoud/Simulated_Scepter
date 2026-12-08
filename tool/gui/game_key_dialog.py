@@ -5,10 +5,21 @@ from pathlib import Path
 from PyQt5 import uic
 from PyQt5.QtCore import QEvent, QObject, Qt, pyqtSignal
 from PyQt5.QtGui import QPalette
-from PyQt5.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QLineEdit, QSizePolicy
+from PyQt5.QtWidgets import (
+    QApplication,
+    QDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QSizePolicy,
+)
 
 from route import PATHS
-from tool.key_mouse_manager import DETECTION_LOCKED_KEYS, is_valid_key_name, normalize_key_name
+from tool.key_mouse_manager import (
+    DETECTION_LOCKED_KEYS,
+    is_valid_key_name,
+    normalize_key_name,
+)
 
 # 与游戏内「设置-按键说明」逐项对应：(界面文案, 游戏键位逻辑名, 游戏内固定的物理键)。
 # 逻辑名就是配置文件 game_keys 的字段名。不可改变的键位分两类，都不写进配置表：

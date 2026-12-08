@@ -181,6 +181,7 @@ def load_recorder_module(stubs):
 
 
 class WindowRecorderTests(unittest.TestCase):
+
     def setUp(self):
         # 录制文件写到工作区根目录：新建子目录在部分环境下不可写，测试只需唯一前缀。
         self.test_dir = Path(__file__).resolve().parents[1]

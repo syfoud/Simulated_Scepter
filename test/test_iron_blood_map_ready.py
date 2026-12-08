@@ -27,10 +27,10 @@ from tool.utils.image_tool import load_all_images_from_directory
 load_all_images_from_directory()
 
 from core.any_fate import engine as any_fate_engine
-from core.iron_blood import engine as iron_blood_engine
-from core.iron_blood.engine import IronBloodUniverse
 from core.any_fate.engine import AnyFateUniverse
 from core.any_fate.utils import FateUtils
+from core.iron_blood import engine as iron_blood_engine
+from core.iron_blood.engine import IronBloodUniverse
 
 EMPTY = "empty"      # 节点图还没出现
 PARTIAL = "partial"  # 节点图正在逐个生成节点
@@ -141,6 +141,7 @@ def analysis_patches(clock=None, max_weight_path=None):
 
 
 class MapReadyTest(unittest.TestCase):
+
     def patch_analysis(self, clock=None):
         """打桩识图、建图与时钟，返回（识图桩，日志桩）。"""
         for patcher in analysis_patches(clock):

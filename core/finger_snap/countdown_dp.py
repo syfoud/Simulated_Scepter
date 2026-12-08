@@ -12,10 +12,20 @@ from itertools import combinations
 from typing import Callable, Mapping, Optional
 
 from core.finger_snap.countdown_model import (
-    ALL_EFFECTS, CountdownMap, CountdownState, DecisionContext,
-    EFFECT_ADJACENT, EFFECT_BONUS, EFFECT_NOTHING, EFFECT_RANDOM_INFECT,
-    EFFECT_SELECT, EFFECT_SPREAD, PHASE_EFFECT, PHASE_PATH, PHASE_TARGET,
+    ALL_EFFECTS,
+    EFFECT_ADJACENT,
+    EFFECT_BONUS,
+    EFFECT_NOTHING,
+    EFFECT_RANDOM_INFECT,
+    EFFECT_SELECT,
+    EFFECT_SPREAD,
+    PHASE_EFFECT,
+    PHASE_PATH,
+    PHASE_TARGET,
     PHASE_TERMINAL,
+    CountdownMap,
+    CountdownState,
+    DecisionContext,
 )
 
 

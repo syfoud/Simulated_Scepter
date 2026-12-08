@@ -9,6 +9,7 @@ from core.currency.run_history import RUN_END_ACTION
 
 
 class CurrencyWarActionsTest(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         config_path = Path(__file__).resolve().parents[1] / "core" / "currency" / "actions" / "currencywar.json"
@@ -205,7 +206,6 @@ class CurrencyWarActionsTest(unittest.TestCase):
         for low, high in ((689, 718), (746, 746), (778, 807), (948, 975)):
             self.assertLessEqual(top, low)
             self.assertGreaterEqual(bottom, high)
-
 
     def test_tea_break_actions_cover_the_whole_flow(self):
         """幕后茶歇要走的六步：入口、聊一聊、推进对话、选项、确认、领奖。"""

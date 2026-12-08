@@ -5,17 +5,18 @@ import time
 import cv2 as cv
 import numpy as np
 
-from tool.debug_overlay import publish_match
+from tool.action_script import load_actions
 from tool.constants import FACTOR
+from tool.debug_overlay import publish_match
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, log_emitter
 from tool.mask import MASK, crop_region, region_center_point, union_boxes
-from tool.action_script import load_actions
 from tool.public_ocr import merge_text
 from tool.utils.image_tool import find_image_by_name
 
 
 class StateKernel:
+
     def __init__(self):
         self.state = None
         self.last_state = None

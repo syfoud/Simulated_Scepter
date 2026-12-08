@@ -6,6 +6,7 @@ from tool.coordinate_picker import format_point, to_base
 
 
 class TestCoordinatePicker(unittest.TestCase):
+
     def test_same_size_window_is_identity(self):
         rect = (100, 50, 2020, 1130)  # 正好 1920x1080
         self.assertEqual(to_base(100, 50, rect), (0, 0))

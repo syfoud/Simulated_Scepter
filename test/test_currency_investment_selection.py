@@ -4,6 +4,7 @@ from core.currency.investment_selection import choose_fallback_investment
 
 
 class InvestmentFallbackSelectionTests(unittest.TestCase):
+
     def test_middle_reincarnation_with_icon_keeps_original_middle_choice(self):
         selected = choose_fallback_investment(
             ["普通投资甲", "轮回不止", "普通投资乙"],

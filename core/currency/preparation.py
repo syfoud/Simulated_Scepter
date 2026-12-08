@@ -184,6 +184,7 @@ def badge_detected(tile):
 
 
 class BattlePreparation:
+
     def __init__(self, catalog=None):
         self.catalog = Path(catalog) if catalog is not None else resource_path(
             __file__, "templates/bench"

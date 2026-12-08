@@ -77,6 +77,7 @@ window.close()
 
 
 class HighDpiLayoutTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         with tempfile.TemporaryDirectory() as folder:

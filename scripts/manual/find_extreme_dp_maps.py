@@ -77,10 +77,15 @@ def _worker(args: tuple) -> dict:
               "final_cheat": cheat, "final_reroll": reroll, "states": 0, "error": None}
 
     try:
+        from countdown_map_loader import load_countdown_map
+
         from core.finger_snap.countdown_dp import ExactCountdownDP
         from core.finger_snap.countdown_evaluator import (
-            ALL_EFFECTS, CountdownState, DecisionContext, PHASE_EFFECT)
-        from countdown_map_loader import load_countdown_map
+            ALL_EFFECTS,
+            PHASE_EFFECT,
+            CountdownState,
+            DecisionContext,
+        )
 
         prepared = load_countdown_map(image_path, plane=plane)
         model = prepared.model

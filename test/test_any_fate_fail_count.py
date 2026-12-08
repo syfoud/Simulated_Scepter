@@ -18,6 +18,7 @@ from test.test_any_fate_away import AREA, make_engine  # noqa: E402
 
 
 class FailCountTestBase(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         self.enterContext(patch("core.any_fate.engine.key_mouse_manager", self.manager))
@@ -31,6 +32,7 @@ class FailCountTestBase(unittest.TestCase):
 
 
 class SameMapCountingTest(FailCountTestBase):
+
     def test_same_map_timeouts_increment_and_do_not_end_the_run(self):
         """同一张地图连续暂离只累计次数，达到 3 次也不强制结束本局，而是保留录像。"""
         engine = make_engine()
@@ -114,6 +116,7 @@ class ResetTriggerTest(FailCountTestBase):
 
 
 class VideoRetentionTest(unittest.TestCase):
+
     def make_iron_blood(self, keep_round_video, kill_count=0):
         engine = IronBloodUniverse.__new__(IronBloodUniverse)
         engine.recorder = Mock()

@@ -1,14 +1,20 @@
-import numpy as np
 import cv2 as cv
+import numpy as np
 from _bootstrap import ensure_project_root
 
 ensure_project_root()
 
 from importing import load_img
+
 load_img()
-from tool.utils.tool import get_dis
-from tool.utils.minimap_util import get_minimap, re_get_position, MINIMAP_RADIUS, POSITION_SEARCH_SCALE
+from tool.utils.minimap_util import (
+    MINIMAP_RADIUS,
+    POSITION_SEARCH_SCALE,
+    get_minimap,
+    re_get_position,
+)
 from tool.utils.mminimap import correct_rotation
+from tool.utils.tool import get_dis
 
 red = [47, 47, 232]
 now_loc=(800.3,317.9)

@@ -40,6 +40,7 @@ print("SCALE_ENV", os.environ["QT_SCALE_FACTOR"])
 
 
 class UiScaleValueTests(unittest.TestCase):
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -72,6 +73,7 @@ class UiScaleValueTests(unittest.TestCase):
 
 
 class UiScaleStartupTests(unittest.TestCase):
+
     def test_user_scale_multiplies_system_scale(self):
         """系统 200% 配 1.25 倍，窗口应按 250% 缩放。"""
         with tempfile.TemporaryDirectory() as folder:

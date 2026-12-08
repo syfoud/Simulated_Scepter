@@ -17,6 +17,7 @@ from core.currency.settings import (
 
 
 class CurrencySettingsTests(unittest.TestCase):
+
     def test_default_exit_keeps_partial_and_empty_priority_groups(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "currency.json"
@@ -146,6 +147,7 @@ class CurrencySettingsTests(unittest.TestCase):
 
 
 class CurrencyEnvirTableTest(unittest.TestCase):
+
     def test_envir_names_cover_current_season(self):
         self.assertEqual(len(ENVIR_NAMES), 72)
         self.assertEqual(len(set(ENVIR_NAMES)), len(ENVIR_NAMES))

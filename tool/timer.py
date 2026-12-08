@@ -88,6 +88,7 @@ def time_range_active(time_range):
 
 
 class Timer:
+
     def __init__(self, limit, count=0):
         """
         Args:

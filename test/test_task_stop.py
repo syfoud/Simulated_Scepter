@@ -9,6 +9,7 @@ from tool.stop import StopToken, install, stop_requested
 
 
 class StopTokenTests(unittest.TestCase):
+
     def test_token_belongs_to_the_thread_that_installed_it(self):
         token = StopToken()
         seen = []
@@ -41,6 +42,7 @@ class StopTokenTests(unittest.TestCase):
 
 
 class ConstructionStopTests(unittest.TestCase):
+
     def test_requested_token_stops_window_wait_before_capture_is_created(self):
         token = StopToken()
         token.request()

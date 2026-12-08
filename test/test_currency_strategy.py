@@ -18,6 +18,7 @@ from core.currency.strategy_stats import StrategySampler
 
 
 class StrategyListTest(unittest.TestCase):
+
     def test_list_covers_the_season(self):
         self.assertEqual(len(STRATEGIES), 298)
         self.assertEqual(len(set(STRATEGY_NAMES)), 298)
@@ -47,6 +48,7 @@ class StrategyListTest(unittest.TestCase):
 
 
 class StrategySamplerTest(unittest.TestCase):
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.csv = os.path.join(self.temp.name, "strategy_samples.csv")
@@ -84,6 +86,7 @@ class StrategySamplerTest(unittest.TestCase):
 
 
 class StrategyChoiceTest(unittest.TestCase):
+
     @staticmethod
     def make(targets=(), avoid=()):
         currency = object.__new__(SimulatedCurrency)
@@ -124,6 +127,7 @@ class StrategyChoiceTest(unittest.TestCase):
 
 
 class StrategySettingsTest(unittest.TestCase):
+
     def test_new_fields_default_and_sanitised(self):
         values = normalize_currency_settings({})
         self.assertEqual(values["strategy_targets"], [])

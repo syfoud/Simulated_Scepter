@@ -16,6 +16,7 @@ UI_PATH = Path(__file__).resolve().parents[1] / "resource" / "ui" / "UI.ui"
 
 
 class VideoConvertUiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.root = ET.parse(UI_PATH).getroot()

@@ -1,13 +1,14 @@
 import os
 import unittest
 import xml.etree.ElementTree as ET
-from unittest.mock import Mock
 from pathlib import Path
+from unittest.mock import Mock
 
 UI_PATH = Path(__file__).resolve().parents[1] / "resource" / "ui" / "UI.ui"
 
 
 class CurrencyGuiUiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.root = ET.parse(UI_PATH).getroot()
@@ -38,7 +39,6 @@ class CurrencyGuiUiTests(unittest.TestCase):
             "Currency_gather_mode_checkbox",
         ):
             self.assertIsNotNone(tab.find(f".//widget[@name='{widget}']"), widget)
-
 
     def test_strategy_collection_controls_exist(self):
         tab = self.currency

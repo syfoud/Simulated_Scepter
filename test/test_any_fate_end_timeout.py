@@ -13,6 +13,7 @@ from core.any_fate.utils import FateUtils  # noqa: E402
 
 
 class EndInteractionRetryTest(unittest.TestCase):
+
     def make_utils(self):
         utils = FateUtils.__new__(FateUtils)
         utils._stop = False

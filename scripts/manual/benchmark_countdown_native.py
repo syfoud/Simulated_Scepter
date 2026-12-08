@@ -10,12 +10,15 @@ from time import perf_counter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from countdown_maps import high_target_map
+
 from core.finger_snap import countdown_evaluator as backend
 from core.finger_snap.countdown_model import (
-    ALL_EFFECTS, DecisionContext, MCConfig,
+    ALL_EFFECTS,
+    DecisionContext,
+    MCConfig,
 )
 from core.finger_snap.countdown_native import load_library
-from countdown_maps import high_target_map
 
 
 class PythonController(backend.MonteCarloController):

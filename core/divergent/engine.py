@@ -15,19 +15,21 @@ import win32api
 import win32con
 
 import core.divergent.keyops as keyops
-from route import PATHS
-from tool.storage import resource_path
 from core.divergent.config import config
 from core.divergent.keyops import KeyController
 from core.divergent.utils import UniverseUtils
+from route import PATHS
+from tool.action_script import load_actions
 from tool.key_mouse_manager import key_mouse_manager
 from tool.log import CUS_LOGGER, print_exc, set_debug_mode
 from tool.mask import MASK
-from tool.action_script import load_actions
 from tool.public_ocr import clean_text, merge_text
+from tool.storage import resource_path
 from tool.utils.image_tool import find_image_by_name
 
+
 class DivergentUniverse(UniverseUtils):
+
     def run_static(self, json_path=None, json_file=None, action_list=None, skip_check=0):
         # 差分原调用方只需要名字，不经过模拟宇宙的黑屏等待。
         name, result = self.match_actions(json_path, json_file, action_list, skip_check)
@@ -157,8 +159,6 @@ class DivergentUniverse(UniverseUtils):
             time.sleep(2)
             self.press('esc')
             self.stop()
-
-
 
     def select_difficulty(self):
         time.sleep(0.5)
@@ -1146,8 +1146,6 @@ def main():
         print_exc()
     finally:
         su.stop()
-
-
 
 
 def create_engine(*, script=False):

@@ -251,6 +251,7 @@ class StubFingerSnap(FingerSnap):
 
 
 class FingerSnapCheatSelectTest(unittest.TestCase):
+
     def setUp(self):
         self.manager = Mock()
         # 作弊窗助手在 core.any_fate.engine，弹指自己的 calculated_roll/cheat 在

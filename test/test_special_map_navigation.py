@@ -19,6 +19,7 @@ FateUtils = importlib.import_module("core.any_fate.utils").FateUtils
 
 
 class SpecialMapTargetParsingTest(unittest.TestCase):
+
     def test_special_target_parser_ignores_green_start(self):
         image = np.zeros((80, 80, 3), dtype=np.uint8)
         cv.circle(image, (10, 10), 1, (0, 255, 0), -1)
@@ -35,6 +36,7 @@ class SpecialMapTargetParsingTest(unittest.TestCase):
 
 
 class RecordedSpecialMapNavigationTest(unittest.TestCase):
+
     @staticmethod
     def make_universe(targets):
         universe = IronBloodUniverse.__new__(IronBloodUniverse)
@@ -336,6 +338,7 @@ class RecordedSpecialMapNavigationTest(unittest.TestCase):
 
 
 class HertaInteractionTest(unittest.TestCase):
+
     @staticmethod
     def make_universe(text="黑塔", global_herta_match=False, quit_time=0):
         universe = AnyFateUniverse.__new__(AnyFateUniverse)

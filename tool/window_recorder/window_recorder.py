@@ -35,6 +35,7 @@ def is_remote_session():
 
 
 class WindowRecorder:
+
     def __init__(self, output_path=PATHS["video"], handle=None, fps=30.0, window_title=None, window_class_name=None, info_label=False, offsets=None, overlay_map=False, map_alpha=0.7, simul_instance=None, task_owner=None):
         self.output_path = output_path
         # 成片帧率：采集按 0.1 秒固定节拍进行，两者之比即成片的加速倍数

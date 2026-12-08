@@ -12,7 +12,6 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Optional
 
-
 EFFECT_SPREAD = 1
 EFFECT_BONUS = 2
 EFFECT_ADJACENT = 3

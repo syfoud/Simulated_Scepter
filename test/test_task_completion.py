@@ -53,6 +53,7 @@ def load_classes(definitions, namespace):
 
 
 class TaskCompletionTests(unittest.TestCase):
+
     def setUp(self):
         self.pending = []
         self.executed = []

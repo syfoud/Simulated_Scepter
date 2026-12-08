@@ -4,6 +4,8 @@ from _bootstrap import ensure_project_root
 ensure_project_root()
 
 from tool.utils.image_tool import find_image_in_folder
+
+
 def map_image_preprocess(image):
  """
  在ResourceGenerate和_predict_position()中使用的共享预处理方法

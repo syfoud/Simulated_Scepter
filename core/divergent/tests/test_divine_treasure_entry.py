@@ -3,12 +3,12 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-import numpy as np
-
 import divine_treasure_entry as entry
+import numpy as np
 
 
 class EntryTests(unittest.TestCase):
+
     def run_sequence(self, states, protocol=5, error=None):
         frame = np.zeros((2, 2, 3), dtype=np.uint8)
         rect = (0, 0, 1920, 1080)

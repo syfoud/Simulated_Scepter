@@ -16,6 +16,7 @@ def advanced_user_file_exists():
 
 
 class AnyFateFamilySettings(QWidget):
+
     def __init__(self, data, parent=None):
         super().__init__(parent)
         uic.loadUi(str(resource_path(__file__, "ui/AnyFateFamilySettings.ui")), self)

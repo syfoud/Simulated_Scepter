@@ -85,6 +85,7 @@ def decode_count(path):
 
 
 class VideoRemuxTests(unittest.TestCase):
+
     def setUp(self):
         self.test_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -225,7 +226,6 @@ class VideoRemuxTests(unittest.TestCase):
         thread.join(timeout=30)
 
         self.assertEqual(results, [False])
-
 
     def test_needs_conversion_detects_fragmented_only(self):
         # 分片格式需要封装；封装成标准 mp4 之后不再需要

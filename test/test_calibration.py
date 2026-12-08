@@ -8,6 +8,7 @@ import tool.settings as tool_settings
 
 
 class GetMultiTest(unittest.TestCase):
+
     def settings(self, **values):
         return self.enterContext(
             patch.object(tool_settings, "load_settings", return_value=values)
@@ -29,6 +30,7 @@ class GetMultiTest(unittest.TestCase):
 
 
 class CreateKernelTest(unittest.TestCase):
+
     def test_kernel_is_a_common_script_kernel_with_direction_predictor(self):
         kernel = Mock()
         with patch("core.common.runtime.ScriptKernel", return_value=kernel) as factory:
@@ -73,6 +75,7 @@ class MainLifecycleTest(unittest.TestCase):
 
 
 class CalibrateResultTest(unittest.TestCase):
+
     def test_measured_multiplier_is_passed_to_settings(self):
         kernel = Mock()
         manager = self.enterContext(patch.object(calibration, "key_mouse_manager", Mock()))

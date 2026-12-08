@@ -17,8 +17,7 @@ for _path in (_PROJECT_ROOT, os.path.dirname(os.path.abspath(__file__))):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from core.finger_snap.countdown_evaluator import CountdownMap, DEFAULT_MAP_FILES
-
+from core.finger_snap.countdown_evaluator import DEFAULT_MAP_FILES, CountdownMap
 
 _images_loaded = False
 
@@ -73,9 +72,12 @@ def load_countdown_map(image_path: str, plane: int = 1, match_mode: int = 1,
     import cv2
     import numpy as np
     from importing import load_img
+
     from core.any_fate.analysis_map import (
-        build_rightward_graph, compute_start_point_from_crop,
-        detect_infectable_nodes, match_multiple_targets,
+        build_rightward_graph,
+        compute_start_point_from_crop,
+        detect_infectable_nodes,
+        match_multiple_targets,
     )
 
     global _images_loaded

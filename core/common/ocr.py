@@ -30,6 +30,7 @@ def is_edit_distance_at_most_one(str1, str2, ch):
 # 全局唯一的 OCR 包装器实例
 _global_my_ts_instance = None
 
+
 def get_global_my_ts(father=None):
     """
     获取全局唯一的 My_TS 实例
@@ -108,6 +109,7 @@ class My_TS:
             self.text=self.ocr_one_row(img).lower()
         except Exception:
             self.text=''
+
     def similar_list(self, text_list, img=None):
         """
         列表逐个模糊匹配，匹配到则返回对应的

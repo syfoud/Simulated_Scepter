@@ -51,6 +51,7 @@ def event_index(events, name):
 
 
 class SpecificBlankClickTest(unittest.TestCase):
+
     def test_specific_blank_events_match_their_own_text(self):
         """每个细化事件的识别文字与事件名一致，避免复制后忘记改文字。"""
         events = load_insect()
@@ -81,6 +82,7 @@ class SpecificBlankClickTest(unittest.TestCase):
 
 
 class PlainBlankClickTest(unittest.TestCase):
+
     def test_plain_blank_events_recognize_the_line_drawn_around_the_box(self):
         """识别文字与识别框要和实机截图校准出来的值一致，否则事件永远命不中。"""
         events = load_insect()

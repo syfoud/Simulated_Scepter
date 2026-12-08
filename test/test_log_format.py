@@ -9,6 +9,7 @@ from tool.log import CusLogFormatter, _relative_source_path
 
 
 class RelativeSourcePathTests(unittest.TestCase):
+
     def test_project_file_is_relative_to_root(self):
         """项目内文件输出相对仓库根目录的路径，分隔符统一为正斜杠。"""
         path = os.path.join(PATHS["root"], "core", "any_fate", "engine.py")

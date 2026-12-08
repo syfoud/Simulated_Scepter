@@ -17,6 +17,7 @@ from tool.onnxocr import device
 
 
 class OcrSettingsGuiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

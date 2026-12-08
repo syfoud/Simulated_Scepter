@@ -9,6 +9,7 @@ import core.finger_snap.countdown_model as model
 
 
 class CountdownBackendBoundaryTests(unittest.TestCase):
+
     def test_dp_implementation_is_separate_from_mc_backend(self):
         self.assertNotIn("class ExactCountdownDP", inspect.getsource(backend))
         self.assertNotIn("class MonteCarloController", inspect.getsource(dp))

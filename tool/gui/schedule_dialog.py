@@ -194,6 +194,7 @@ class ScheduleTimer(QObject):
 
 
 class ScheduleDialog(QDialog):
+
     def __init__(self, scheduler, registry, parent=None):
         super().__init__(parent)
         uic.loadUi(str(Path(PATHS["ui"]) / "Schedule.ui"), self)

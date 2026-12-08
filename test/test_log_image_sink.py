@@ -7,6 +7,7 @@ from tool import log
 
 
 class LogImageSinkTests(unittest.TestCase):
+
     def setUp(self):
         self.addCleanup(log.set_image_sink, None)
 

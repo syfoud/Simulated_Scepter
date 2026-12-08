@@ -38,6 +38,7 @@ def wait_hover_finished(button, target, timeout_ms=5000):
 
 
 class AppearanceTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CaptureSettingsUiTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.ui = ET.parse(ROOT / "resource" / "ui" / "UI.ui").getroot()
@@ -31,6 +32,7 @@ class CaptureSettingsUiTests(unittest.TestCase):
 
 
 class CaptureSettingsRoundTripTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         original = load_settings()

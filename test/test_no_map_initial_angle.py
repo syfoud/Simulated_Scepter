@@ -14,6 +14,7 @@ from core.any_fate.utils import FateUtils  # noqa: E402
 
 
 class InitialAngleRestoreTest(unittest.TestCase):
+
     def make_utils(self, mini_state):
         utils = FateUtils.__new__(FateUtils)
         utils.mini_state = mini_state
@@ -100,6 +101,7 @@ class InitialAngleRestoreTest(unittest.TestCase):
         utils.update_state = Mock()
 
         class ImmediateThread:
+
             def __init__(self, *args, **kwargs):
                 pass
 

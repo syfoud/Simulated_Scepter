@@ -3,7 +3,6 @@
 import unittest
 
 import numpy as np
-
 from divine_treasure_entry import TEAM_EMPTY_SLOT_BOX, match_in_box
 
 
@@ -13,6 +12,7 @@ def noisy_template(seed=0, height=14, width=27):
 
 
 class TestMatchInBox(unittest.TestCase):
+
     def setUp(self):
         self.image = np.zeros((1080, 1920, 3), np.uint8)
         self.template = noisy_template()

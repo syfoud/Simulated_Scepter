@@ -33,6 +33,7 @@ def make_map(marker_name, scale):
 
 
 class CornerMarkerScaleTest(unittest.TestCase):
+
     def test_overview_screen_detects_scaled_marker(self):
         image, node = make_map('pig1', OVERVIEW_SCALE)
 
