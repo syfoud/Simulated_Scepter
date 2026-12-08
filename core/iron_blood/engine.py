@@ -185,10 +185,11 @@ class IronBloodUniverse(AnyFateUniverse):
                 self.need_end=True
 
     def on_plane_detected(self):
-        # 达到第三面暂停需求数时停止程序
+        # 进入第三位面时，如果战斗数达到转手操阈值，停止程序
         if (self.plane_floor == 3 and self.third_plane_pause_count > 0
                 and self.third_plane_pause_count <= (self.kill_count + 1)):
-            CUS_LOGGER.info(f"当前击杀数：{self.kill_count+1}，已达到第三面暂停需求数：{self.third_plane_pause_count}，停止程序")
+            self.set_kill_num(str(self.kill_count + 1))
+            CUS_LOGGER.info(f"正在进入第三位面，当前战斗数：{self.kill_count+1}，已达到转手操的设置阈值：{self.third_plane_pause_count}，停止程序")
             self.stop()
             return False
         return True
@@ -326,10 +327,10 @@ class IronBloodUniverse(AnyFateUniverse):
             self.abandon_confirm(confirm=True)
 
     def before_move_to_next_node(self, node):
-        # 进入最终首领格前暂停
+        # 进入最终首领格前，如果战斗数达到转手操阈值，停止程序
         if (node["name"] == "boss" and self.boss_before_pause_count > 0
                 and self.boss_before_pause_count <= self.kill_count):
-            CUS_LOGGER.debug(f"当前击杀数：{self.kill_count}，即将进入最终首领格，停止程序")
+            CUS_LOGGER.debug(f"即将进入最终首领格，当前战斗数：{self.kill_count}，已达到转手操的设置阈值：{self.boss_before_pause_count}，停止程序")
             if self.kill_count >= 39:
                 CUS_LOGGER.info("恭喜，您即将获得铁血战士！")
             self.stop()
