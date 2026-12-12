@@ -229,6 +229,8 @@ On the "Currency War Settings" page, select the exit plane and save, then click 
 4. Enter the QQ group ID in the search bar at the top (it is recommended to join Group 2, which includes other members from Non- Chinese mainland), and request to join;
 5. When answering the group questions, use **Simplified Chinese**; otherwise, the group's moderation bot may fail to recognize your response correctly.
 
+Note: Please use QQ accounts registered through this method with caution. Try to avoid triggering pop-ups for “identity verification” or “real-name verification” due to certain factors, as this may result in restrictions on the use of some features.
+
 ----------------------------------------------------------------------------------------------
 
 # Support Development | Star or Buy Coffee
