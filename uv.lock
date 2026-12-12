@@ -31,7 +31,7 @@ wheels = [
 
 [[package]]
 name = "auto-difficult-achievement"
-version = "1.5.80"
+version = "1.5.81"
 source = { virtual = "." }
 dependencies = [
     { name = "av" },
