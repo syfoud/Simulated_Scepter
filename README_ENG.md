@@ -128,9 +128,8 @@ Set the text language to Simplified Chinese. Ensure the game interface is not ob
 
 **Method 1: Download the packaged build (recommended)**
 
-- QQ group files / Simulated Scepter program & key / SimSce-v1.x.x.zip
-  - ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+- QQ group files / Simulated Scepter program & Advanced features / SimSce-v1.x.x.zip
+  - For information about the QQ Group, see [QQ Groups](#QQGroups).
   - This is the in-group release (stable version). It is relatively stable and has fewer bugs, but it does not include the latest features and bug fixes.
 - GitHub: [Release](https://github.com/syfoud/Simulated_Scepter/releases), latest release - Assets - SimSce-v1.x.x.zip
   - This is the latest packaged test build. It is updated frequently, is relatively unstable, and has more bugs. It includes the latest updates, whose details can be found on the same page.
@@ -213,9 +212,22 @@ On the "Currency War Settings" page, select the exit plane and save, then click 
 ----------------------------------------------------------------------------------------------
 
 # Development Chat - Player Community - Aid Destruction | Destruction
-- Contains stable releases of this Scepter system.
-- ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+
+## QQGroups
+
+- QQ Group 1: **Group ID: 1072802257**, Name: "「Huimian」Research Institute", Max members: 500
+- QQ Group 2: **Group ID: 870863632**, Name: "Living on Dirt Destroys People", Max members: 2,000
+- (Choose either group; there is no difference between them. If you apply to join both groups at the same time, you will be randomly added to the group's blacklist.)
+- The group questions are intended only to verify that you are indeed a Honkai: Star Rail player and possess the basic attitude and ability to attempt to solve problems independently. They are unrelated to the storyline. Therefore, if you provide abnormal answers to the group questions, give irrelevant responses, or appear to be a bot/advertiser, you may be rejected or added to the group's blacklist depending on the severity.
+
+## Process for Registering a QQ Account and Joining Groups from Non- Chinese mainland
+
+(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number or a QQ account)
+1. Download the WeChat app and register a WeChat account;
+2. Refer to the Bilibili video: [How Taiwanese Users Register for QQ](https://www.bilibili.com/video/BV1UfYE6nE71/);
+3. Search for and download the latest version of QQ in your browser (the QQ app in your phone's built-in app store may be an outdated version that does not work properly), then log in using the QQ account you just registered;
+4. Enter the QQ group ID in the search bar at the top (it is recommended to join Group 2, which includes other members from Non- Chinese mainland), and request to join;
+5. When answering the group questions, use **Simplified Chinese**; otherwise, the group's moderation bot may fail to recognize your response correctly.
 
 ----------------------------------------------------------------------------------------------
 
