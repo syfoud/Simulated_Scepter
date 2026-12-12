@@ -1,4 +1,4 @@
-[简体中文](README.md) | [繁体中文](README_CHT.md) | [English](README_ENG.md)
+[简体中文](README.md) | [繁體中文](README_CHT.md) | [English](README_ENG.md)
 
 # 模拟权杖 | Simulated_Scepter
 模拟权杖 ω - u13.exe
@@ -128,9 +128,8 @@ python -c "import sqlite3; print('\n'.join(map(str, sqlite3.connect('user/backup
 
 **方法一：直接下载打包好的版本（推荐）**
 
-- QQ群文件/模拟权杖程序&密钥/SimSce-v1.x.x.zip
-  - ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+- QQ群文件 / 权杖程序 & 高级功能 / SimSce-v1.x.x.zip
+  - 关于QQ群，详见[QQ群](docs/QQ_group/QQ_group.md)。
   - 这是群内发行版（稳定版），相对较为稳定，bug较少。但不包含最新功能和bug修复内容。
 - Github：[Release](https://github.com/syfoud/Simulated_Scepter/releases) ，最新版本Release - Assets - SimSce-v1.x.x.zip
   - 这是最新打包测试版，更新频繁，相对不稳定，bug较多。包含最新更新内容，可从同页面中查看更新详情。
@@ -213,9 +212,8 @@ uv run python scripts/build_countdown_native.py
 ----------------------------------------------------------------------------------------------
 
 # 开发交流-玩家社区-助力毁灭 | Destruction
-- 包含本权杖系统稳定发行版.
-- ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+
+详见[QQ群](docs/QQ_group/QQ_group.md)。
 
 ----------------------------------------------------------------------------------------------
 

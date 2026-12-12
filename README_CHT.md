@@ -128,9 +128,8 @@ python -c "import sqlite3; print('\n'.join(map(str, sqlite3.connect('user/backup
 
 **方法一：直接下載打包好的版本（推薦）**
 
-- QQ群檔案/模擬權杖程式&密鑰/SimSce-v1.x.x.zip
-  - ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+- QQ群文件 / 權杖程序 & 高級功能 / SimSce-v1.x.x.zip
+  - 關於QQ群，詳見[QQ群](docs/QQ_group/QQ_group_CHT.md)。
   - 這是群內發行版（穩定版），相對較為穩定，bug較少。但不包含最新功能和bug修復內容。
 - Github：[Release](https://github.com/syfoud/Simulated_Scepter/releases) ，最新版本Release - Assets - SimSce-v1.x.x.zip
   - 這是最新打包測試版，更新頻繁，相對不穩定，bug較多。包含最新更新內容，可從同頁面中查看更新詳情。
@@ -213,9 +212,8 @@ uv run python scripts/build_countdown_native.py
 ----------------------------------------------------------------------------------------------
 
 # 開發交流-玩家社群-助力毀滅 | Destruction
-- 包含本權杖系統穩定發行版.
-- ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+
+詳見[QQ群](docs/QQ_group/QQ_group_CHT.md)。
 
 ----------------------------------------------------------------------------------------------
 

@@ -128,9 +128,8 @@ Set the text language to Simplified Chinese. Ensure the game interface is not ob
 
 **Method 1: Download the packaged build (recommended)**
 
-- QQ group files / Simulated Scepter program & key / SimSce-v1.x.x.zip
-  - ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+- QQ group files / Simulated Scepter program & Advanced features / SimSce-v1.x.x.zip
+  - For information about the QQ Group, see [QQ Groups](docs/QQ_group/QQ_group_ENG.md).
   - This is the in-group release (stable version). It is relatively stable and has fewer bugs, but it does not include the latest features and bug fixes.
 - GitHub: [Release](https://github.com/syfoud/Simulated_Scepter/releases), latest release - Assets - SimSce-v1.x.x.zip
   - This is the latest packaged test build. It is updated frequently, is relatively unstable, and has more bugs. It includes the latest updates, whose details can be found on the same page.
@@ -213,9 +212,8 @@ On the "Currency War Settings" page, select the exit plane and save, then click 
 ----------------------------------------------------------------------------------------------
 
 # Development Chat - Player Community - Aid Destruction | Destruction
-- Contains stable releases of this Scepter system.
-- ![](https://img.shields.io/badge/QQ%201群-1072802257-4e4c97)
-![](https://img.shields.io/badge/QQ%202群-870863632-4e4c97)
+
+See [QQ Groups](docs/QQ_group/QQ_group_ENG.md).
 
 ----------------------------------------------------------------------------------------------
 
