@@ -1,4 +1,4 @@
-[简体中文](QQ_group.md) | [繁体中文](QQ_group_CHT.md) | [English](QQ_group_ENG.md)
+[简体中文](QQ_group.md) | [繁體中文](QQ_group_CHT.md) | [English](QQ_group_ENG.md)
 
 # QQ群
 
