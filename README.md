@@ -1,4 +1,4 @@
-[简体中文](README.md) | [繁体中文](README_CHT.md) | [English](README_ENG.md)
+[简体中文](README.md) | [繁體中文](README_CHT.md) | [English](README_ENG.md)
 
 # 模拟权杖 | Simulated_Scepter
 模拟权杖 ω - u13.exe
