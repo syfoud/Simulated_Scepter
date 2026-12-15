@@ -9,7 +9,7 @@
 
 ## Process for Registering a QQ Account and Joining Groups from Non- Chinese mainland
 
-(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number or a QQ account)
+(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number and a QQ account)
 1. Download the WeChat app and register a WeChat account;
 2. Refer to the Bilibili video: [How Taiwanese Users Register for QQ](https://www.bilibili.com/video/BV1UfYE6nE71/);
 3. Search for and download the latest version of QQ in your browser (the QQ app in your phone's built-in app store may be an outdated version that does not work properly), then log in using the QQ account you just registered;
@@ -20,6 +20,7 @@ Note: Please use QQ accounts registered through this method with caution. Try to
 
 ### How to Resolve the “Identity Verification”/“Real-Name Authentication” Pop-up for QQ Accounts in Non- Chinese Mainland Regions
 
+(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number and a Chinese mainland ID card)
 1. In the WeChat app, search for the “Tencent Health System” mini program and open it.
 2. Tap the “Switch to QQ Lookup” button, then log in to your QQ account on the pop-up screen.
 3. Tap the “Real-Name Authentication Lookup” button, follow the instructions, and complete real-name registration using your local ID card (this may take a few days for review).
