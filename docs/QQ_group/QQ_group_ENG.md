@@ -9,11 +9,19 @@
 
 ## Process for Registering a QQ Account and Joining Groups from Non- Chinese mainland
 
-(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number or a QQ account)
+(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number and a QQ account)
 1. Download the WeChat app and register a WeChat account;
 2. Refer to the Bilibili video: [How Taiwanese Users Register for QQ](https://www.bilibili.com/video/BV1UfYE6nE71/);
 3. Search for and download the latest version of QQ in your browser (the QQ app in your phone's built-in app store may be an outdated version that does not work properly), then log in using the QQ account you just registered;
 4. Enter the QQ group ID in the search bar at the top (it is recommended to join Group 2, which includes other members from Non- Chinese mainland), and request to join;
 5. When answering the group questions, use **Simplified Chinese**; otherwise, the group's moderation bot may fail to recognize your response correctly.
 
-Note: Please use QQ accounts registered through this method with caution. Try to avoid triggering pop-ups for “identity verification” or “real-name verification” due to certain factors, as this may result in restrictions on the use of some features.
+Note: Please use QQ accounts registered through this method with caution. Try to avoid triggering pop-ups for “identity verification” or “real-name authentication” due to certain factors, as this may result in restrictions on the use of some features.
+
+### How to Resolve the “Identity Verification”/“Real-Name Authentication” Pop-up for QQ Accounts in Non- Chinese Mainland Regions
+
+(Applicable to: users located in Non- Chinese mainland who do not have a +86 phone number and a Chinese mainland ID card)
+1. In the WeChat app, search for the “Tencent Health System” mini program and open it.
+2. Tap the “Switch to QQ Lookup” button, then log in to your QQ account on the pop-up screen.
+3. Tap the “Real-Name Authentication Lookup” button, follow the instructions, and complete real-name registration using your local ID card (this may take a few days for review).
+4. Once the review is approved, return to the QQ app and follow the instructions to complete identity verification.
