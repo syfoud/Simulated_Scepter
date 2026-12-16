@@ -2238,6 +2238,22 @@ class AnyFateUniverse(FateUtils):
                     merged.append(rep)
             CUS_LOGGER.debug(f"聚类合并: {len(res)}-> {len(merged)}")
             res = set(merged)
+        # 路线点独立于图片标注，保留其顺序和精度，避免被聚类或最近点规则跳过。
+        self.route_points = ()
+        self.route_radius = 13
+        route_path = os.path.join(os.path.dirname(pth), "route.json")
+        if os.path.isfile(route_path):
+            with open(route_path, encoding="utf-8") as file:
+                route = json.load(file)
+            self.route_radius = float(route["arrival_radius"])
+            if not 0 < self.route_radius <= 13:
+                raise ValueError(f"路线到达范围必须在 (0, 13] 内：{route_path}")
+            self.route_points = tuple(
+                tuple(re_get_position((px + x, py + y), re=True))
+                for px, py in route["waypoints"]
+            )
+            res = {point for point in res if point[1] != 0}
+            res.update((point, 0) for point in self.route_points)
         return res
 
     def show_map(self):

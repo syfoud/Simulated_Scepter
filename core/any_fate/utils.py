@@ -48,6 +48,8 @@ class FateUtils(RouteKernel):
     # count.txt 中本内核占用的行号：ironblood第 1 行、fingersnap第 2 行、anyfate第 3 行
     # 同一文件按行区分各内核的累计运行次数，互不覆盖
     count_line = 2
+    route_points = ()
+    route_radius = 13
 
     def __init__(self, *, fate=None, debug=False, max_run_time=0):
         # 自动化会把鼠标频繁移到屏幕角落；pyautogui 的 fail-safe 会据此抛异常并终止键鼠线程
@@ -339,6 +341,11 @@ class FateUtils(RouteKernel):
         if recent_loc == 0:
             recent_loc = self.last
             recent_type = 3
+        # 显式路线中的点按顺序消费；敌人的识别和出手仍沿用原流程。
+        if recent_type in (0, 3):
+            for point in self.route_points:
+                if (point, 0) in self.target:
+                    return point, 0
         if (recent_type == 1 and mn_dis < 40
                 and not self.trust_annotated_attack_targets):
             red = [47, 47, 232]
@@ -507,6 +514,8 @@ class FateUtils(RouteKernel):
 
     # 初始化地图，刚进图时调用
     def init_map(self):
+        self.route_points = ()
+        self.route_radius = 13
         self.big_map=None
         self.big_map_init = False
         self.now_loc = (93,93)
@@ -1618,7 +1627,7 @@ class FateUtils(RouteKernel):
                 add_round = 0
         else:
             add_round=0
-        threshold_distance = [13, 19 + add_round, 11, 7]
+        threshold_distance = [self.route_radius, 19 + add_round, 11, 7]
         # 基于距离的位置卡住检测
         last_locs = []
         STUCK_DISTANCE_THRESHOLD = 2.0  # 卡住判定的距离阈值
