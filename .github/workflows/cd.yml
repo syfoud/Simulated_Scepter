@@ -175,7 +175,7 @@ jobs:
                   # 版本号回写用的 PR（分支名 version-change-vX.Y.Z）是打包流程自己产生的，
                   # 与本次发布的内容无关，不能出现在 Release Notes 里
                   $_.headRefName -notmatch '^version-change-v' -and
-                  -not ($_.labels.name -match '^(?i:chore|build|构建与工具链|chore & build / 构建与工具链)$') -and
+                  -not ($_.labels.name -match '^(?i:chore|build|构建与工具链|chore & build / 构建与工具链|docs?|documentation|文档更新|documentation / 文档更新|style|代码风格|style / 代码风格|test|测试|test / 测试)$') -and
                   ([DateTimeOffset]::Parse($_.mergedAt) -gt $SinceDate)
                 } |
                 Sort-Object {
