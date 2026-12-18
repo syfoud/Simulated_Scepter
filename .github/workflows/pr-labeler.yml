@@ -18,11 +18,14 @@ jobs:
           script: |
             const title = context.payload.pull_request.title;
             const rules = [
+              { pattern: /\brevert(?:s|ed)?\b/i, labels: ['Revert / 回滚改动'] },
               { pattern: /\b(?:bug|fix(?:es|ed)?)\b/i, labels: ['Bug Fix / Bug 修复'] },
               { pattern: /\bfeat(?:ure)?\b/i, labels: ['Feature / 增加功能'] },
               { pattern: /\bperf(?:ormance)?\b/i, labels: ['Performance / 性能优化'] },
               { pattern: /\brefactor(?:ing)?\b/i, labels: ['Refactor / 代码重构'] },
               { pattern: /\bdocs?(?:umentation)?\b/i, labels: ['Documentation / 文档更新'] },
+              { pattern: /\bstyle\b/i, labels: ['Style / 代码风格'] },
+              { pattern: /\btest(?:s|ing)?\b/i, labels: ['Test / 测试'] },
               { pattern: /\b(?:chore|build)\b/i, labels: ['Chore & Build / 构建与工具链'] },
             ];
             const rule = rules.find(({ pattern }) => pattern.test(title));

@@ -23,12 +23,53 @@ permissions:
   pull-requests: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    outputs:
+      skip: ${{ steps.title.outputs.skip }}
+
+    steps:
+      - name: Check merged pull request title
+        id: title
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $skip = "false"
+
+          # 标题包含 chore/test/style/docs 的 PR 不触发打包；这些 PR 仍会在下一次正常打包时
+          # 进入 Release Notes（chore 按标签排除）。手动触发始终打包。
+          if ($env:EVENT_NAME -eq "push" -and $env:REPOSITORY -eq "syfoud/Simulated_Scepter") {
+            $json = gh api "repos/$($env:REPOSITORY)/commits/$($env:HEAD_SHA)/pulls"
+
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to list pull requests for commit $($env:HEAD_SHA)."
+            }
+
+            $pullRequests = @($json | ConvertFrom-Json)
+
+            if (@($pullRequests | Where-Object { $_.title -match '\b(?:chore|test|style|docs?)\b' }).Count -gt 0) {
+              $skip = "true"
+            }
+          }
+
+          "skip=$skip" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
   prepare:
+    needs: check
     # 仅主仓库被 push 时才触发打包；手动触发本 workflow 不受上述限制。
+    # PR 标题命中 chore/test/style/docs 时由 check 任务标记跳过。
     if: >
-      github.event_name == 'workflow_dispatch' ||
+      needs.check.outputs.skip != 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
-      github.repository == 'syfoud/Simulated_Scepter')
+      github.repository == 'syfoud/Simulated_Scepter'))
 
     runs-on: windows-latest
 
