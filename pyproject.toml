@@ -1,6 +1,6 @@
 [project]
 name = "auto-difficult-achievement"
-version = "1.5.83"
+version = "1.5.84"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
