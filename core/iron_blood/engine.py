@@ -348,29 +348,37 @@ class IronBloodUniverse(AnyFateUniverse):
             CUS_LOGGER.debug(f"当前极限值{self.kill_count + self.max_limited}无法达到第二位面推荐值{self.second_plane_count},终止本次演算")
 
     def select_go(self):
-        num = extract_number(match_numbers_in_region(self.screen))
-        if num is not None:
-            num=int(num)
-            if num%8==0:
-                self.kill_count=num//8
-            else:
-                CUS_LOGGER.warning("不能整除8的参数")
-                return
-        else:
-            CUS_LOGGER.warning("未知的被动效果参数")
+        now = time.time()
+        # 击杀数变化的动画需要 1.5 s，在此期间先把节点图识别完，
+        # 期间的时间就不白等了；击杀数校验通过后再点节点并确认移动
+        ok, node = self.choose_next_node(path_mode=1)
+        if not ok:
             return
-        time.sleep(2)#阻塞式等待播完动画，有待优化
-        num = extract_number(match_numbers_in_region(self.get_screen()))
-        if num is None or int(num)%8!=0:
+        # 动画播完前读到的是旧值；节点图识别通常已花掉这段时间，这里只补等不足的部分
+        remain = 1.5 - (time.time() - now)
+        if remain > 0:
+            time.sleep(remain)  # 读数必须等到动画播完，没有可靠的完成判据，只能阻塞等剩余时间
+        # 识别或校验失败时重复读取；限制在 3 秒内并响应停止，避免偶发识别失败就放弃这次移动
+        deadline = time.time() + 3
+        num = None
+        raw = None
+        while not self._stop and time.time() < deadline:
+            raw = extract_number(match_numbers_in_region(self.get_screen()))
+            if raw is not None:
+                value = int(raw)
+                if value % 8 == 0:
+                    num = value
+                    break
+            time.sleep(0.2)  # 两次识别之间留出间隔，避免连续截图识别占满 CPU
+        if self._stop:
             return
-        else:
-            num = int(num)
-            kill_count=num // 8
-            if kill_count!=self.kill_count:
-                return
+        if num is None:
+            CUS_LOGGER.warning(f"限时内未识别到合法的被动效果参数（最后一次读数：{raw}），等待下一轮重试")
+            return
+        self.kill_count = num // 8
         CUS_LOGGER.debug(f"当前击杀数{self.kill_count}")
         self.set_kill_num(str(self.kill_count))
-        self.move_to_next_node(path_mode=1)
+        self.move_to_node(node)
 
     def calculated_roll(self):
         # 点过「作弊」按钮后窗口约 0.3 s 才弹出来，这期间「重投界面」还会反复触发，

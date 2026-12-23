@@ -13,6 +13,7 @@
 新位面的第一个节点上。
 """
 
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -41,6 +42,11 @@ SCREEN = np.zeros((1080, 1920, 3), dtype=np.uint8)
 def click_text_side_effect(text=None, **kwargs):
     """只有「选择移动目标」与「确认移动」命中；「点击空白处关闭」不命中，表示没进入下一世对话。"""
     return text != "点击空白处关闭"
+
+
+def fake_time():
+    """等数值动画时的 time：时间照常走，sleep 只打桩，测试不会真的等。"""
+    return SimpleNamespace(time=time.time, sleep=Mock())
 
 
 def make_key_mouse_manager():
@@ -103,8 +109,8 @@ class IronBloodSelectGoTest(unittest.TestCase):
         self.enterContext(
             patch("core.any_fate.engine.key_mouse_manager", self.key_mouse_manager))
         self.enterContext(patch("core.iron_blood.engine.CUS_LOGGER", Mock()))
-        self.enterContext(patch(
-            "core.iron_blood.engine.time", SimpleNamespace(sleep=Mock())))
+        # 被动效果动画的补等和读数重试发生在铁血的 select_go 里，换成假时钟避免真的等
+        self.enterContext(patch("core.iron_blood.engine.time", fake_time()))
         self.enterContext(patch(
             "core.iron_blood.engine.match_numbers_in_region",
             Mock(return_value=[])))
@@ -113,6 +119,7 @@ class IronBloodSelectGoTest(unittest.TestCase):
 
     def make_engine(self):
         engine = IronBloodUniverse.__new__(IronBloodUniverse)
+        engine._stop = False
         engine.area = AREA
         engine.now_map = NOW_MAP
         engine.new_node = False

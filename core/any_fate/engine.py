@@ -1390,35 +1390,59 @@ class AnyFateUniverse(FateUtils):
         Args:
             path_mode: 节点图构图方式，含义同 try_analysis_map。
         """
+        ok, node = self.choose_next_node(path_mode)
+        if not ok:
+            return False
+        return self.move_to_node(node)
+
+    def choose_next_node(self, path_mode=2):
+        """识别节点图并确定下一个移动节点，不点击节点、不确认移动。
+
+        Args:
+            path_mode: 节点图构图方式，含义同 try_analysis_map。
+
+        Returns:
+            tuple[bool, dict | None]: 第一个值为是否可以继续移动，False 表示本次不移动
+                （已进入下一世对话或识别失败）；第二个值为待点击的目标节点，界面本来就
+                停在「确认移动」时为 None。
+        """
         key_mouse_manager.clean()
         key_mouse_manager.keyUp("move_w")
         key_mouse_manager.wait()
-        node = None
-        if self.click_text(text="选择移动目标", box=[1609, 965, 1759, 996],click=False,allow_fail=True):
-            if self.click_text(text="点击空白处关闭", box=[876, 1008, 1047, 1035],click=False,allow_fail=True):
-                CUS_LOGGER.info("「下一世，真理定会解明，死生……将有序流转。」")
-                key_mouse_manager.wait()
-                return False
-            if not self.try_analysis_map(mode=2, path_mode=path_mode):
-                return False
-            self.after_map_analyzed()
-            node = self.next_node
-            if node is None:
-                CUS_LOGGER.error("未找到下一步路径点")
-                return False
+        if not self.click_text(text="选择移动目标", box=[1609, 965, 1759, 996],click=False,allow_fail=True):
+            return True, None
+        if self.click_text(text="点击空白处关闭", box=[876, 1008, 1047, 1035],click=False,allow_fail=True):
+            CUS_LOGGER.info("「下一世，真理定会解明，死生……将有序流转。」")
+            key_mouse_manager.wait()
+            return False, None
+        if not self.try_analysis_map(mode=2, path_mode=path_mode):
+            return False, None
+        self.after_map_analyzed()
+        node = self.next_node
+        if node is None:
+            CUS_LOGGER.error("未找到下一步路径点")
+            return False, None
+        return True, node
+
+    def move_to_node(self, node):
+        """点击目标节点并确认移动，返回是否已离开当前地图。
+
+        Args:
+            node: 要点击的目标节点；界面本来就停在「确认移动」时为 None，只点确认按钮。
+        """
+        if node is not None:
             if not self.before_move_to_next_node(node):
                 return False
             self.start_nodes = node
             x, y = int(node["cx"]), int(node["cy"])
             key_mouse_manager.click_point(x, y)
             key_mouse_manager.wait()
-            self.click_text(text="确认移动", box=[1611, 964, 1759, 998])
+        self.click_text(text="确认移动", box=[1611, 964, 1759, 998])
+        if node is not None:
             if self.area != "" and self.now_map != -1:
                 visit_count = self.record_map_visit(self.now_map)
                 CUS_LOGGER.debug(f"上次地图编号{self.now_map}, 累计访问次数: {visit_count}")
             self.after_move_to_next_node(node)
-        else:
-            self.click_text(text="确认移动", box=[1611, 964, 1759, 998])
         # 移动后原节点的区域名已失效：init_map 只在 new_node 为真时清 area，
         # 而它通常已被上一节点消费掉，这里必须自己清
         self.area = ""
